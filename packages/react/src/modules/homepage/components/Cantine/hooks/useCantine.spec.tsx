@@ -55,6 +55,26 @@ describe('useCantine', () => {
     expect(result.current.status).toBe('loading');
   });
 
+  it('reports the first load only, not the reload of another school', async () => {
+    get.mockResolvedValueOnce({ menu: [] });
+    get.mockReturnValue(new Promise(() => {}));
+
+    const { result, rerender } = renderHook(
+      ({ selectedSchool }) => useCantine(selectedSchool),
+      { wrapper, initialProps: { selectedSchool: school } },
+    );
+
+    expect(result.current.isLoading).toBe(true);
+    await waitFor(() => expect(result.current.status).toBe('empty'));
+
+    rerender({
+      selectedSchool: { ...school, id: 'school-2', UAI: '2222999H' },
+    });
+
+    expect(result.current.status).toBe('loading');
+    expect(result.current.isLoading).toBe(false);
+  });
+
   it('queries the endpoint of the selected school for today', async () => {
     get.mockResolvedValue({ menu: [] });
 

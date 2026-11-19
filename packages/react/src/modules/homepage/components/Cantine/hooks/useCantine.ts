@@ -1,4 +1,5 @@
 import type { School } from '@edifice.io/client';
+import { useState } from 'react';
 import { useCantineMenu } from './useCantineMenu';
 import { useDate } from '../../../../../hooks';
 
@@ -16,5 +17,14 @@ export function useCantine(school?: School) {
     formatDate(new Date(), 'YYYY-MM-DD'),
   );
 
-  return { sections, status };
+  // Only the first load hides the whole card: a later reload, after a
+  // school change, keeps the card and shows its own loading state.
+  const [hasLoaded, setHasLoaded] = useState(false);
+  if (!hasLoaded && status !== 'loading') setHasLoaded(true);
+
+  return {
+    sections,
+    status,
+    isLoading: !hasLoaded && status === 'loading',
+  };
 }

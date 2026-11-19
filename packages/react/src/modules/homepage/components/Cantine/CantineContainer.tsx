@@ -8,7 +8,7 @@ import { useCantine } from './hooks/useCantine';
 export function CantineContainer() {
   const { schools, selectedSchool, handleSelectedSchoolChange } =
     useUserSchools(WIDGET_NAME.CANTINE);
-  const { sections, status } = useCantine(selectedSchool);
+  const { sections, status, isLoading } = useCantine(selectedSchool);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   const handleSchoolChange = (schoolId: string) => {
@@ -21,6 +21,7 @@ export function CantineContainer() {
     <>
       <Cantine
         status={status}
+        isLoading={isLoading}
         sections={sections}
         handleFullScreenClick={() => setIsModalOpen(true)}
         schools={schools}
