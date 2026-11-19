@@ -36,6 +36,19 @@ describe('CarnetDeBordContainer', () => {
     expect(screen.getByText('16,00/20')).toBeInTheDocument();
   });
 
+  it('shows the skeleton card while Pronote is loading', () => {
+    usePronoteStructures.mockReturnValueOnce({
+      data: undefined,
+      isPending: true,
+      isError: false,
+    });
+
+    render(<CarnetDeBordContainer />);
+
+    expect(screen.getByRole('status')).toHaveAttribute('aria-busy', 'true');
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
+
   it('displays the error state when Pronote is unavailable', () => {
     usePronoteStructures.mockReturnValueOnce({
       data: undefined,

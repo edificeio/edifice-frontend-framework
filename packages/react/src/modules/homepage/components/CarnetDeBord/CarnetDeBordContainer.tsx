@@ -8,6 +8,7 @@ export function CarnetDeBordContainer() {
   return (
     <CarnetDeBord
       status={status}
+      isLoading={status === 'loading'}
       eleves={eleves}
       currentEleveIndex={currentEleveIndex}
       onEleveChange={onEleveChange}

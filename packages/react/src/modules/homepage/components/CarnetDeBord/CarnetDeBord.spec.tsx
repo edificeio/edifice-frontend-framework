@@ -147,4 +147,19 @@ describe('CarnetDeBord', () => {
     );
     expect(screen.getByText('Aucune donnée disponible')).toBeInTheDocument();
   });
+
+  it('shows only the skeleton card, without actions, while loading', () => {
+    render(
+      <CarnetDeBord
+        status="default"
+        eleves={eleves}
+        currentEleveIndex={0}
+        onEleveChange={vi.fn()}
+        isLoading
+      />,
+    );
+
+    expect(screen.getByRole('status')).toHaveAttribute('aria-busy', 'true');
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
 });
