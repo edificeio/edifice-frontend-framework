@@ -103,5 +103,16 @@ export function useBriefMe() {
         ? 'default'
         : 'empty';
 
-  return { category, setCategory, articles, status };
+  // Only the first load hides the whole card: a later reload, after a
+  // category change, keeps the card and shows its own loading state.
+  const [hasLoaded, setHasLoaded] = useState(false);
+  if (!hasLoaded && status !== 'loading') setHasLoaded(true);
+
+  return {
+    category,
+    setCategory,
+    articles,
+    status,
+    isLoading: !hasLoaded && status === 'loading',
+  };
 }
