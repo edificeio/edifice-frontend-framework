@@ -11,6 +11,7 @@ export function ScreenTimeContainer() {
     todayMinutes,
     yesterdayMinutes,
     status,
+    isLoading,
   } = useScreenTimeContainer();
 
   const { open: openModal, ...modal } = useScreenTimeModal();
@@ -19,6 +20,7 @@ export function ScreenTimeContainer() {
     <>
       <ScreenTime
         status={status}
+        isLoading={isLoading}
         kids={kids}
         selectedKidId={selectedKid?.id}
         onKidChange={onKidChange}
