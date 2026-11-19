@@ -15,6 +15,7 @@ export function EdumalinContainer() {
     <>
       <Edumalin
         status={status}
+        isLoading={status === 'loading'}
         items={items}
         error={error}
         onItemClick={setSelectedItem}

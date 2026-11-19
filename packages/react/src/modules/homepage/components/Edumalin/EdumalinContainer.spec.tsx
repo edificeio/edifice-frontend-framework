@@ -5,6 +5,16 @@ import { EdumalinContainer } from './EdumalinContainer';
 // (packages/config/src/msw/mocks/edumalin.ts), which returns 4 contents.
 
 describe('EdumalinContainer', () => {
+  it('shows the skeleton card until the contents are loaded', async () => {
+    render(<EdumalinContainer />);
+
+    expect(screen.getByRole('status')).toHaveAttribute('aria-busy', 'true');
+    expect(
+      await screen.findByText('Préparer le brevet avec Édumalin'),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+  });
+
   it('shows the first 3 Édumalin contents only', async () => {
     render(<EdumalinContainer />);
 
