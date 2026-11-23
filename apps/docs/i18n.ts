@@ -610,6 +610,12 @@ i18n.use(initReactI18next).init({
           'Le flux RSS a bien été supprimé',
         'homepage.widget.rss.form.edit.success':
           'Le flux RSS a bien été modifié',
+        //----------------- Captation (audio & video) -----------------
+        'homepage.captation.closeConfirm.title': 'Quitter le studio ?',
+        'homepage.captation.closeConfirm.body':
+          'Votre enregistrement n’a pas été sauvegardé et sera perdu. Voulez-vous vraiment annuler ?',
+        'homepage.captation.closeConfirm.cancel': 'Continuer',
+        'homepage.captation.closeConfirm.confirm': 'Annuler',
         //----------------- Captation video -----------------
         'homepage.captationVideo.modal.title': 'Le Studio vidéo',
         'homepage.captationVideo.cancel': 'Annuler',
