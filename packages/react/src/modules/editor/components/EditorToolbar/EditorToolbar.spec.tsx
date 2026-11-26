@@ -6,10 +6,12 @@ import FontFamily from '@tiptap/extension-font-family';
 import { TextStyle } from '@tiptap/extension-text-style';
 import StarterKit from '@tiptap/starter-kit';
 
+import { H5P } from '@edifice.io/tiptap-extensions/h5p';
 import { CustomHighlight } from '@edifice.io/tiptap-extensions/highlight';
 import { InformationPane } from '@edifice.io/tiptap-extensions/information-pane';
 
-import { act, render, screen } from '~/setup';
+import { render, screen } from '~/setup';
+import { DropdownMenuOptions } from '../../../../components';
 import { CantooEditor } from '../../hooks/useCantooEditor';
 import { EditorContext } from '../../hooks/useEditorContext';
 import { createTestEditor } from '../../test-utils/createTestEditor';
@@ -43,8 +45,16 @@ vi.mock('./EditorToolbar.DropdownMenu', () => ({
     <div data-testid={`mock-dropdown-menu-${props.ariaLabel}`} />
   ),
 }));
+// Lists the labels it receives, so specs can check which entries the
+// toolbar wires into the "More" menu without opening a real dropdown.
 vi.mock('./EditorToolbar.PlusMenu', () => ({
-  EditorToolbarPlusMenu: () => <div data-testid="mock-plus-menu" />,
+  EditorToolbarPlusMenu: (props: { options: DropdownMenuOptions[] }) => (
+    <ul data-testid="mock-plus-menu">
+      {props.options.map((option, index) =>
+        option.type === 'divider' ? null : <li key={index}>{option.label}</li>,
+      )}
+    </ul>
+  ),
 }));
 
 // Tracks every real tiptap `Editor` created by a test so it can be destroyed
@@ -499,6 +509,36 @@ describe('EditorToolbar', () => {
         screen.getByTestId('mock-dropdown-menu-Alignment'),
       ).toBeInTheDocument();
       expect(screen.getByTestId('mock-plus-menu')).toBeInTheDocument();
+    });
+  });
+
+  describe('H5P entry', () => {
+    const H5P_LABEL = 'Interactive activities';
+
+    it('is neither in the "More" menu nor in the toolbar without onRequestEdit', () => {
+      const editor = track(createTestEditor({ extensions: [H5P] }));
+      renderToolbar(editor);
+
+      expect(screen.getByTestId('mock-plus-menu')).not.toHaveTextContent(
+        H5P_LABEL,
+      );
+      expect(
+        screen.queryByRole('button', { name: H5P_LABEL }),
+      ).not.toBeInTheDocument();
+    });
+
+    it('is in the "More" menu, not in the media group, with onRequestEdit', () => {
+      const editor = track(
+        createTestEditor({
+          extensions: [H5P.configure({ onRequestEdit: vi.fn() })],
+        }),
+      );
+      renderToolbar(editor);
+
+      expect(screen.getByTestId('mock-plus-menu')).toHaveTextContent(H5P_LABEL);
+      expect(
+        screen.queryByRole('button', { name: H5P_LABEL }),
+      ).not.toBeInTheDocument();
     });
   });
 });

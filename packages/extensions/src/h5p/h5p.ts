@@ -14,7 +14,7 @@ export interface H5POptions {
   /**
    * Opens the host application's activity editor: without `contentId` to create one
    * (then insert it with `editor.commands.insertH5P`), with it to edit an existing one.
-   * When undefined, the toolbar button is hidden.
+   * When undefined, the toolbar's "More" menu entry is hidden.
    */
   onRequestEdit?: (request: { editor: Editor; contentId?: string }) => void;
   /** Label of the fallback link, for readers that do not render the block. */
