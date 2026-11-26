@@ -59,6 +59,7 @@ i18n.use(initReactI18next).init({
         'tiptap.toolbar.superscript': 'Superscript',
         'tiptap.toolbar.mathjax': 'Math formula',
         'tiptap.toolbar.embed.iframe': 'Embed/iframe element',
+        'tiptap.toolbar.h5p': 'Interactive activities',
         'tiptap.toolbar.ulist': 'Bullet list',
         'tiptap.toolbar.olist': 'Numbered list',
         'tiptap.toolbar.text.center': 'Center',
