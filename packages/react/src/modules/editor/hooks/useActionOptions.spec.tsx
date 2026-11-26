@@ -1,9 +1,11 @@
 import { RefObject } from 'react';
 
+import { H5P } from '@edifice.io/tiptap-extensions/h5p';
 import { Editor } from '@tiptap/react';
 import { renderHook } from '~/setup';
 import { DropdownMenuOptions } from '../../../components';
 import { MediaLibraryRef } from '../../multimedia';
+import { createTestEditor } from '../test-utils/createTestEditor';
 import { useActionOptions } from './useActionOptions';
 
 type ActionOption = Exclude<DropdownMenuOptions, { type: 'divider' }>;
@@ -69,6 +71,8 @@ describe('useActionOptions', () => {
     const chainMock = createChainMock();
     const editor = {
       chain: vi.fn(() => chainMock),
+      // No H5P node: the "More" menu keeps its default entries only.
+      extensionManager: { extensions: [] },
     } as unknown as Editor;
     const toggleMathsModal = vi.fn();
     const mediaLibraryRef = {
@@ -135,5 +139,66 @@ describe('useActionOptions', () => {
     const alignCenter = actionAt(alignmentOptions, 1);
     alignCenter.action(undefined);
     expect(chainMock.setTextAlign).toHaveBeenCalledWith('center');
+  });
+
+  describe('H5P entry of the "More" menu', () => {
+    const H5P_LABEL = 'Interactive activities';
+
+    // Real editors, so the lookup goes through the actual `h5p` extension
+    // name and options rather than a hand-written mock.
+    let editor: Editor | undefined;
+
+    afterEach(() => {
+      editor?.destroy();
+      editor = undefined;
+    });
+
+    function renderPlusOptions(currentEditor: Editor) {
+      const mediaLibraryRef = {
+        current: { show: vi.fn() },
+      } as unknown as RefObject<MediaLibraryRef>;
+      const { result } = renderHook(() =>
+        useActionOptions(currentEditor, vi.fn(), mediaLibraryRef),
+      );
+      return result.current[0];
+    }
+
+    it('is not listed when the editor has no H5P node', () => {
+      editor = createTestEditor();
+
+      const labels = nonDividerActions(renderPlusOptions(editor)).map(
+        (option) => option.label,
+      );
+
+      expect(labels).not.toContain(H5P_LABEL);
+    });
+
+    it('is not listed when the H5P node has no onRequestEdit', () => {
+      editor = createTestEditor({ extensions: [H5P] });
+
+      const labels = nonDividerActions(renderPlusOptions(editor)).map(
+        (option) => option.label,
+      );
+
+      expect(labels).not.toContain(H5P_LABEL);
+    });
+
+    it('is listed last when onRequestEdit is configured, and calls it with the editor', () => {
+      const onRequestEdit = vi.fn();
+      editor = createTestEditor({
+        extensions: [H5P.configure({ onRequestEdit })],
+      });
+
+      const options = renderPlusOptions(editor);
+      const h5p = actionAt(options, options.length - 1);
+
+      expect(h5p.label).toBe(H5P_LABEL);
+      expect(onRequestEdit).not.toHaveBeenCalled();
+
+      h5p.action(null);
+
+      expect(onRequestEdit).toHaveBeenCalledTimes(1);
+      expect(onRequestEdit).toHaveBeenCalledWith({ editor });
+    });
   });
 });
