@@ -7,10 +7,10 @@ import {
   ButtonBeta as Button,
   ModalBeta as Modal,
 } from '../../../../../components';
-import { CaptationCloseConfirmModal } from '../CaptationCloseConfirmModal';
-import { useToast } from '../../../../../hooks';
+import { useHttpErrorToast, useToast } from '../../../../../hooks';
 import { VideoRecorder } from '../../../../multimedia';
 import { VideoRecorderRef } from '../../../../multimedia/VideoRecorder/VideoRecorder';
+import { CaptationCloseConfirmModal } from '../CaptationCloseConfirmModal';
 
 export interface CaptationVideoProps {
   isOpen: boolean;
@@ -34,6 +34,14 @@ export function CaptationVideo({
   const [isCloseConfirmOpen, setIsCloseConfirmOpen] = useState(false);
 
   const toast = useToast();
+
+  // Only listen while uploading, so HTTP errors raised elsewhere on the page
+  // (other widgets) are not shown inside this modal.
+  useHttpErrorToast({
+    active: isOpen && isSaving,
+    isDismissible: true,
+    duration: Infinity,
+  });
 
   useEffect(() => {
     if (isOpen) {
