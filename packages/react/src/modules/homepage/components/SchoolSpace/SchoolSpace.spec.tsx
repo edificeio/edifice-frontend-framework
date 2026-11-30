@@ -64,7 +64,9 @@ describe('SchoolSpace', () => {
   it('opens the school list when the school name is clicked', async () => {
     const { user, trigger } = renderWithSchools();
 
-    await user.click(screen.getByText(mockSchool1.name, { selector: 'b' }));
+    await user.click(
+      screen.getByText(mockSchool1.name, { selector: '.school-space__name' }),
+    );
 
     expect(trigger).toHaveAttribute('aria-expanded', 'true');
     expect(screen.getByText(mockSchool2.name)).toBeInTheDocument();

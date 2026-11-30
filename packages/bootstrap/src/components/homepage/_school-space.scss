@@ -20,16 +20,18 @@
     // The generic `.dropdown` is `min-content` wide: let it take the whole
     // line so long school names do not wrap on every word.
     .dropdown {
-      width: auto;
+      width: 100%;
       max-width: 100%;
     }
   }
 
   // Name + chevron form a single trigger for the school list.
   &-trigger {
-    display: inline-flex;
+    display: flex;
     align-items: center;
+    justify-content: space-between;
     gap: var(--primitive-spacer-4);
+    width: 100%;
     max-width: 100%;
     margin: 0;
     padding: var(--primitive-spacer-4) var(--primitive-spacer-8);
@@ -38,13 +40,8 @@
     background: transparent;
     color: inherit;
     line-height: inherit;
-    text-align: center;
+    text-align: start;
     cursor: pointer;
-
-    b {
-      min-width: 0;
-      overflow-wrap: anywhere;
-    }
 
     &:hover,
     &.selected {
@@ -61,6 +58,11 @@
       width: 1.6rem;
       height: 1.6rem;
     }
+  }
+
+  &__name {
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
 
   // Long names wrap: never wider than a readable width nor than the viewport.

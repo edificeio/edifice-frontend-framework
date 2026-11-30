@@ -3,7 +3,7 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import illuEmptyAgenda from '@edifice.io/bootstrap/dist/images/homepage/illu-empty-agenda.svg';
-import { ButtonBeta, Flex } from '../../../../components';
+import { ButtonBeta as Button, Flex } from '../../../../components';
 import { useDate } from '../../../../hooks';
 import { IconExternalLink } from '../../../icons/components';
 import HomeCard from '../HomeCard/HomeCard';
@@ -122,7 +122,7 @@ export const Agenda = ({
               </Flex>
             ))}
             <Flex justify="center">
-              <ButtonBeta
+              <Button
                 variant="outline"
                 rightIcon={<IconExternalLink />}
                 onClick={onOpenAgendaClick}
@@ -130,7 +130,7 @@ export const Agenda = ({
                 data-testid="agenda-button-see-more"
               >
                 {t('homepage.agenda.seeMore')}
-              </ButtonBeta>
+              </Button>
             </Flex>
           </Flex>
         )}

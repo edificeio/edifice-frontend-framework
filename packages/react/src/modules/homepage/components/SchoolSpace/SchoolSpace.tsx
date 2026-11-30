@@ -2,7 +2,12 @@ import { School } from '@edifice.io/client';
 import clsx from 'clsx';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ButtonBeta, Dropdown, Flex, VisuallyHidden } from '../../../..';
+import {
+  ButtonBeta as Button,
+  Dropdown,
+  Flex,
+  VisuallyHidden,
+} from '../../../..';
 import { getRotateTransitionStyle } from '../../../../utilities';
 import { IconRafterUp, IconUserSearch } from '../../../icons/components';
 
@@ -57,7 +62,9 @@ const SchoolSpace = ({
                     triggerProps.className,
                   )}
                 >
-                  <b>{selectedSchool.name}</b>
+                  <span className="school-space__name">
+                    {selectedSchool.name}
+                  </span>
                   <VisuallyHidden>
                     {t('homepage.school-space.change')}
                   </VisuallyHidden>
@@ -90,14 +97,14 @@ const SchoolSpace = ({
           <b>{selectedSchool.name}</b>
         )}
       </Flex>
-      <ButtonBeta
+      <Button
         variant="outline"
         className="school-space-directory-button"
         leftIcon={<IconUserSearch />}
         onClick={() => (window.location.href = directoryUrl)}
       >
         {t('homepage.school-space.directory')}
-      </ButtonBeta>
+      </Button>
     </Flex>
   );
 };
