@@ -6,7 +6,10 @@ const { useNotificationRights } = vi.hoisted(() => ({
   useNotificationRights: vi.fn(),
 }));
 
-vi.mock('./hooks/useNotificationRights', () => ({ useNotificationRights }));
+vi.mock('./hooks/useNotificationRights', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('./hooks/useNotificationRights')>()),
+  useNotificationRights,
+}));
 
 beforeEach(() => {
   useNotificationRights.mockReturnValue({ canReport: true, canDelete: true });

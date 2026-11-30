@@ -36,8 +36,8 @@ export const userInfo = {
       type: 'SECURED_ACTION_WORKFLOW',
     },
     {
-      name: 'org.entcore.timeline.controllers.TimelineController|deleteNotification',
-      displayName: 'timeline.delete.own.notification',
+      name: 'org.entcore.timeline.controllers.TimelineController|discardNotification',
+      displayName: 'timeline.discard.notification',
       type: 'SECURED_ACTION_WORKFLOW',
     },
     {
