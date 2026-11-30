@@ -32,6 +32,7 @@ Monorepo publiant les **packages `@edifice.io/*`** consommés par les apps Edifi
 | Build des packages | `pnpm build` <!-- turbo run build --filter=./packages/** --> |
 | Tests | `pnpm test` <!-- turbo run test --filter=./packages/react --> |
 | Lint | `pnpm lint` |
+| Typecheck | `pnpm typecheck` <!-- turbo run typecheck, packages + tools + apps/docs --> |
 | Format | `pnpm format` |
 | Fix lint | `pnpm fix` |
 | Régénérer les icônes | `pnpm --filter @edifice.io/react generate:icons` <!-- svgr … --silent --> |
@@ -53,7 +54,7 @@ Monorepo publiant les **packages `@edifice.io/*`** consommés par les apps Edifi
 
 ## À faire / à éviter
 
-- ✅ **Avant tout push, lancer et valider impérativement** : linters (`pnpm lint`), formatters (`pnpm format`) et tests (`pnpm test`).
+- ✅ **Avant tout push, lancer et valider impérativement** : linters (`pnpm lint`), formatters (`pnpm format`), typage (`pnpm typecheck`) et tests (`pnpm test`).
 - ✅ Modifier le bon package et **builder via Turbo** (respecter le graphe de dépendances).
 - ✅ Documenter les composants dans **Storybook** (`*.stories.tsx`).
 - ✅ Penser **API publique** : un changement de signature impacte toutes les apps consommatrices.
@@ -63,4 +64,4 @@ Monorepo publiant les **packages `@edifice.io/*`** consommés par les apps Edifi
 
 ## CI
 
-GitHub Actions (`.github/workflows/`) : `chromatic.yml` (régression visuelle Chromatic) et `deploy-storybook.yml` (déploiement Storybook sur GitHub Pages).
+GitHub Actions (`.github/workflows/`) : `tests.yml` (lint/format/tests par package + job `typecheck` sur toute PR), `chromatic.yml` (régression visuelle Chromatic) et `deploy-storybook.yml` (déploiement Storybook sur GitHub Pages).

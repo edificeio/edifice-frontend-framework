@@ -17,6 +17,7 @@
     "format": "prettier --check \"src/**/*.{ts,tsx}\"",
     "format:write": "prettier --write \"src/**/*.{ts,tsx}\"",
     "lint": "eslint --max-warnings 0",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest"
   },
   "dependencies": {
