@@ -3,10 +3,10 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { initialize, mswLoader } from 'msw-storybook-addon';
 import { I18nextProvider } from 'react-i18next';
 import '../../../packages/bootstrap/dist/index.css';
-import {
-  EdificeClientProvider,
-  EdificeThemeProvider,
-} from '../../../packages/react/src/providers';
+// Import the providers directly: the providers barrel also exposes the
+// test-only MockedProvider, which relies on Vitest globals.
+import { EdificeClientProvider } from '../../../packages/react/src/providers/EdificeClientProvider/EdificeClientProvider';
+import { EdificeThemeProvider } from '../../../packages/react/src/providers/EdificeThemeProvider/EdificeThemeProvider';
 
 import React from 'react';
 import i18n from '../i18n';
