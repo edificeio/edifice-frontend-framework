@@ -8,6 +8,16 @@ import {
 import { render, screen } from '~/setup';
 import NotificationItem from './NotificationItem';
 
+const { useNotificationRights } = vi.hoisted(() => ({
+  useNotificationRights: vi.fn(),
+}));
+
+vi.mock('./hooks/useNotificationRights', () => ({ useNotificationRights }));
+
+beforeEach(() => {
+  useNotificationRights.mockReturnValue({ canReport: true, canDelete: true });
+});
+
 describe('Notification Item', () => {
   it.each([
     ['collaborative wall', userNotificationCollaborativeWall],
@@ -66,4 +76,36 @@ describe('Notification Item', () => {
       screen.queryByTestId('notification-item-options-button'),
     ).not.toBeInTheDocument();
   });
+
+  it('hides the options menu without any right on its actions', () => {
+    useNotificationRights.mockReturnValue({
+      canReport: false,
+      canDelete: false,
+    });
+
+    render(<NotificationItem notification={supportNotification} />);
+
+    expect(
+      screen.queryByTestId('notification-item-options-button'),
+    ).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ['report', { canReport: true, canDelete: false }, 'Signaler'],
+    ['delete', { canReport: false, canDelete: true }, 'Supprimer'],
+  ])(
+    'only shows the %s action when the user only has its right',
+    async (_label, rights, label) => {
+      useNotificationRights.mockReturnValue(rights);
+
+      const { user } = render(
+        <NotificationItem notification={supportNotification} />,
+      );
+      await user.click(screen.getByTestId('notification-item-options-button'));
+
+      const items = screen.getAllByRole('menuitem');
+      expect(items).toHaveLength(1);
+      expect(items[0]).toHaveTextContent(label);
+    },
+  );
 });

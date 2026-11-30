@@ -14,6 +14,10 @@ import ReportNotificationModal from './ReportNotificationModal';
 
 export type NotificationOptionsMenuProps = {
   notificationId: string;
+  /** Shows the report action (default: true) */
+  canReport?: boolean;
+  /** Shows the delete action (default: true) */
+  canDelete?: boolean;
 };
 
 /**
@@ -22,6 +26,8 @@ export type NotificationOptionsMenuProps = {
  */
 const NotificationOptionsMenu = ({
   notificationId,
+  canReport = true,
+  canDelete = true,
 }: NotificationOptionsMenuProps) => {
   const { t } = useTranslation();
   const { mutate: reportNotification } = useReportNotification();
@@ -48,18 +54,22 @@ const NotificationOptionsMenu = ({
               data-testid="notification-item-options-button"
             />
             <Dropdown.Menu>
-              <Dropdown.Item
-                icon={<IconAlertTriangle />}
-                onClick={() => setIsReportModalOpen(true)}
-              >
-                {t('homepage.notifications.options.report')}
-              </Dropdown.Item>
-              <Dropdown.Item
-                icon={<IconDelete />}
-                onClick={() => deleteNotification(notificationId)}
-              >
-                {t('homepage.notifications.options.delete')}
-              </Dropdown.Item>
+              {canReport && (
+                <Dropdown.Item
+                  icon={<IconAlertTriangle />}
+                  onClick={() => setIsReportModalOpen(true)}
+                >
+                  {t('homepage.notifications.options.report')}
+                </Dropdown.Item>
+              )}
+              {canDelete && (
+                <Dropdown.Item
+                  icon={<IconDelete />}
+                  onClick={() => deleteNotification(notificationId)}
+                >
+                  {t('homepage.notifications.options.delete')}
+                </Dropdown.Item>
+              )}
             </Dropdown.Menu>
           </>
         )}

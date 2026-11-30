@@ -2,6 +2,16 @@ import { mockNotifications } from '@edifice.io/config';
 import { render, screen } from '~/setup';
 import NotificationList from './NotificationList';
 
+const { useNotificationRights } = vi.hoisted(() => ({
+  useNotificationRights: vi.fn(),
+}));
+
+vi.mock('./hooks/useNotificationRights', () => ({ useNotificationRights }));
+
+beforeEach(() => {
+  useNotificationRights.mockReturnValue({ canReport: true, canDelete: true });
+});
+
 describe('NotificationList', () => {
   it('displays an empty screen when there are no notifications', () => {
     render(<NotificationList notifications={[]} />);
