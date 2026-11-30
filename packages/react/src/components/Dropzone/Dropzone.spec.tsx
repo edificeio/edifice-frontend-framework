@@ -1,4 +1,10 @@
-import { fireEvent, render, screen, waitFor } from '~/setup';
+import {
+  fireEvent,
+  render,
+  screen,
+  silenceExpectedRenderError,
+  waitFor,
+} from '~/setup';
 import Dropzone from './Dropzone';
 
 function createFile(name: string, type = 'image/png') {
@@ -135,15 +141,15 @@ describe('Dropzone', () => {
   });
 
   it('refuses to render a part outside of a Dropzone', () => {
-    const consoleError = vi
-      .spyOn(console, 'error')
-      .mockImplementation(() => {});
+    const restore = silenceExpectedRenderError();
 
-    expect(() => render(<Dropzone.File>content</Dropzone.File>)).toThrow(
-      'Cannot be rendered outside Dropzone Provider',
-    );
-
-    consoleError.mockRestore();
+    try {
+      expect(() => render(<Dropzone.File>content</Dropzone.File>)).toThrow(
+        'Cannot be rendered outside Dropzone Provider',
+      );
+    } finally {
+      restore();
+    }
   });
 });
 

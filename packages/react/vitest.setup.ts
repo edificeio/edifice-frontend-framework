@@ -35,6 +35,14 @@ vi.stubGlobal('matchMedia', (query: string) => ({
   dispatchEvent: vi.fn(),
 }));
 
+// jsdom doesn't implement pseudo-element styles: it logs a "Not implemented"
+// error, then returns the element's own style. Do the same without the noise
+// (used by useTabsKidsOverflow to measure the tab's `::after` corner).
+const getElementComputedStyle = window.getComputedStyle.bind(window);
+vi.stubGlobal('getComputedStyle', (element: Element) =>
+  getElementComputedStyle(element),
+);
+
 const server = setupServer(...handlers);
 
 beforeAll(() => server.listen({ onUnhandledRequest: 'warn' }));
@@ -50,6 +58,23 @@ const customRender = (
   return {
     user,
     ...render(ui, { wrapper: MockedProvider, ...options }),
+  };
+};
+
+/**
+ * Silences the logs of a render error a test expects (e.g. a compound part
+ * rendered outside its provider). React logs it through `console.error`, and
+ * jsdom reports it as an "Uncaught" error unless the window `error` event is
+ * cancelled. Returns a function restoring both.
+ */
+export const silenceExpectedRenderError = () => {
+  const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+  const preventReport = (event: ErrorEvent) => event.preventDefault();
+  window.addEventListener('error', preventReport);
+
+  return () => {
+    window.removeEventListener('error', preventReport);
+    consoleError.mockRestore();
   };
 };
 

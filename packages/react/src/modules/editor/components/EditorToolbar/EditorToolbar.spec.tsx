@@ -9,7 +9,7 @@ import StarterKit from '@tiptap/starter-kit';
 import { CustomHighlight } from '@edifice.io/tiptap-extensions/highlight';
 import { InformationPane } from '@edifice.io/tiptap-extensions/information-pane';
 
-import { render, screen } from '~/setup';
+import { act, render, screen } from '~/setup';
 import { CantooEditor } from '../../hooks/useCantooEditor';
 import { EditorContext } from '../../hooks/useEditorContext';
 import { createTestEditor } from '../../test-utils/createTestEditor';
@@ -167,7 +167,11 @@ describe('EditorToolbar', () => {
       expect(screen.getByRole('button', { name: 'Undo' })).toBeEnabled();
       expect(screen.getByRole('button', { name: 'Redo' })).toBeDisabled();
 
-      editor.commands.undo();
+      // The mounted toolbar subscribes to the editor state (useEditorState):
+      // the command updates it, so it must run inside act().
+      act(() => {
+        editor.commands.undo();
+      });
       // Mount a fresh tree rather than rerendering the same one: the
       // toolbar items are memoized on the `editor` object identity, which
       // does not change when a command mutates its internal state.

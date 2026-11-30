@@ -165,4 +165,12 @@ export const handlers = [
       preference: JSON.stringify(timelinePreference),
     });
   }),
+  // Homepage widgets: no saved layout, so the default one applies.
+  http.get('/userbook/preference/widgets', () => {
+    return HttpResponse.json({ preference: null });
+  }),
+  // New-gen API returning all of the user's preferences at once.
+  http.get('/userbook/api/preferences', () => {
+    return HttpResponse.json({});
+  }),
 ];

@@ -25,6 +25,11 @@ const KITCHEN_SINK_HTML = `
   <p>Energy: <span data-type="inline-math" data-latex="E=mc^2"></span></p>
 `;
 
+// jsdom has no SpeechRecognition API: stub it so the SpeechRecognition
+// extension does not warn on every editor creation. It is only instantiated
+// when dictation starts, which these tests never do.
+vi.stubGlobal('SpeechRecognition', class {});
+
 describe('useTipTapEditor', () => {
   it('wires StarterKit/TextStyleKit without shadowing the custom heading/hyperlink extensions', async () => {
     const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
