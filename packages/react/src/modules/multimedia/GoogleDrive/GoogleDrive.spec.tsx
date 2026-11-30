@@ -5,7 +5,7 @@ import GoogleDrive from './GoogleDrive';
 
 const { role, getFileUrl, useThumbnail, useGoogleDriveSearch, useUser } =
   vi.hoisted(() => ({
-    role: vi.fn(() => 'doc'),
+    role: vi.fn<(contentType: string) => string>(() => 'doc'),
     getFileUrl: vi.fn(() => '/preview'),
     useThumbnail: vi.fn(() => false),
     useGoogleDriveSearch: vi.fn(),
@@ -49,7 +49,7 @@ function defaultSearch() {
     isAuthError: false,
     refetchAuthStatus: vi.fn(),
     loadContent: vi.fn(),
-    loadError: null,
+    loadError: null as Error | null,
   };
 }
 
@@ -132,7 +132,7 @@ describe('GoogleDrive', () => {
   });
 
   it('filters the files by role', () => {
-    role.mockImplementation((contentType: unknown) =>
+    role.mockImplementation((contentType) =>
       contentType === 'image/png' ? 'img' : 'doc',
     );
     mockSearch({
