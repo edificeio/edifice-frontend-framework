@@ -17,9 +17,15 @@ export function EdificeThemeProvider({
   const confQuery = useConf({ appCode });
 
   useEffect(() => {
-    const favicon = document.getElementById('favicon') as HTMLAnchorElement;
-    favicon.href =
-      `${confQuery?.data?.theme?.basePath}/img/illustrations/favicon.ico` as string;
+    // The host page may not declare a `#favicon` link, and the theme basePath is
+    // unknown until the conf is loaded: skip instead of crashing or 404-ing.
+    const favicon = document.getElementById(
+      'favicon',
+    ) as HTMLLinkElement | null;
+    const basePath = confQuery?.data?.theme?.basePath;
+    if (favicon && basePath) {
+      favicon.href = `${basePath}/img/illustrations/favicon.ico`;
+    }
     const bootstrapVersion =
       confQuery?.data?.theme?.bootstrapVersion?.split('-');
     const dataProduct = bootstrapVersion
