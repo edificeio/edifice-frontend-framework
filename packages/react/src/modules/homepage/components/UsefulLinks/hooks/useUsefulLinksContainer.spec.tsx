@@ -1,5 +1,6 @@
 import { UsefulLink } from '@edifice.io/client';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { getI18n } from 'react-i18next';
 import type { ReactNode } from 'react';
 import { act, renderHook, waitFor } from '~/setup';
 import {
@@ -61,6 +62,111 @@ describe('useUsefulLinksContainer', () => {
 
     await waitFor(() => expect(result.current.isLoading).toBe(false));
     expect(result.current.links).toEqual(links);
+  });
+
+  it('sorts links alphabetically by name, ignoring case and accents', async () => {
+    const unsorted = ['zotero', 'Lien 10', 'Éduscol', 'apple', 'Lien 2'];
+    get.mockResolvedValue({
+      ...bookmarksResponse,
+      bookmarks: unsorted.map((name, i) => ({
+        _id: `${i}`,
+        name,
+        url: `https://example.com/${i}`,
+      })),
+    });
+
+    const { result } = renderHook(() => useUsefulLinksContainer(), {
+      wrapper: createWrapper(),
+    });
+
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+    expect(result.current.links.map((link) => link.name)).toEqual([
+      'apple',
+      'Éduscol',
+      'Lien 2',
+      'Lien 10',
+      'zotero',
+    ]);
+  });
+
+  it('places a newly added link at its alphabetical position', async () => {
+    get.mockResolvedValue(bookmarksResponse);
+    postJson.mockResolvedValue({ _id: '3' });
+
+    const { result } = renderHook(() => useUsefulLinksContainer(), {
+      wrapper: createWrapper(),
+    });
+
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+    // Like the real backend, the refetch returns the new link appended last.
+    get.mockResolvedValue({
+      ...bookmarksResponse,
+      bookmarks: [
+        ...bookmarksResponse.bookmarks,
+        { _id: '3', name: 'Canopé', url: 'https://www.reseau-canope.fr' },
+      ],
+    });
+
+    await act(async () => {
+      await result.current.createLink({
+        name: 'Canopé',
+        url: 'https://www.reseau-canope.fr',
+      });
+    });
+
+    await waitFor(() =>
+      expect(result.current.links.map((link) => link.name)).toEqual([
+        'Canopé',
+        'Lumni',
+        'ONISEP',
+      ]),
+    );
+  });
+
+  it('orders names differing only by case or accents deterministically', async () => {
+    get.mockResolvedValue({
+      ...bookmarksResponse,
+      bookmarks: [
+        { _id: '2', name: 'lumni', url: 'https://a.fr' },
+        { _id: '1', name: 'lumni', url: 'https://b.fr' },
+        { _id: '3', name: 'Lumni', url: 'https://c.fr' },
+      ],
+    });
+
+    const { result } = renderHook(() => useUsefulLinksContainer(), {
+      wrapper: createWrapper(),
+    });
+
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+    expect(result.current.links.map(({ id, name }) => `${name}#${id}`)).toEqual(
+      ['Lumni#3', 'lumni#1', 'lumni#2'],
+    );
+  });
+
+  it('still sorts links when the i18n language tag is invalid', async () => {
+    const i18n = getI18n();
+    const previousLanguage = i18n.language;
+    // `fr_FR` is not a valid BCP 47 tag: `new Intl.Collator('fr_FR')` throws.
+    await i18n.changeLanguage('fr_FR');
+    get.mockResolvedValue({
+      ...bookmarksResponse,
+      bookmarks: [...bookmarksResponse.bookmarks].reverse(),
+    });
+
+    try {
+      const { result } = renderHook(() => useUsefulLinksContainer(), {
+        wrapper: createWrapper(),
+      });
+
+      await waitFor(() => expect(result.current.isLoading).toBe(false));
+      expect(result.current.links.map((link) => link.name)).toEqual([
+        'Lumni',
+        'ONISEP',
+      ]);
+    } finally {
+      await i18n.changeLanguage(previousLanguage);
+    }
   });
 
   it('allows adding a link while under the limit', async () => {

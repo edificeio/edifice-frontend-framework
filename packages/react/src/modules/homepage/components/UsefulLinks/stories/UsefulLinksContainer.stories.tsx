@@ -19,7 +19,7 @@ const meta: Meta<typeof UsefulLinksContainer> = {
     docs: {
       description: {
         component:
-          "UsefulLinksContainer connecte le widget « Liens utiles » à l'API directory (mockée ici via MSW). Ouvrez « Éditer » pour tester le CRUD complet (ajout, modification, suppression).",
+          "UsefulLinksContainer connecte le widget « Liens utiles » à l'API directory (mockée ici via MSW). Les liens mockés sont volontairement renvoyés dans le désordre : ils s'affichent triés par ordre alphabétique (sans tenir compte de la casse ni des accents), y compris après un ajout ou une modification. Ouvrez « Éditer » pour tester le CRUD complet (ajout, modification, suppression).",
       },
     },
     // Interaction demo: no visual regression value beyond what
