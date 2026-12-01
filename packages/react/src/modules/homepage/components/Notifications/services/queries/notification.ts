@@ -108,8 +108,16 @@ export const useSaveTimelinePreference = () => {
 };
 
 export const useReportNotification = () => {
+  const { t } = useTranslation();
+  const toast = useToast();
   return useMutation({
     mutationFn: (id: string) => notificationService.reportNotification(id),
+    onSuccess: () => {
+      toast.success(t('homepage.notifications.options.report.success'));
+    },
+    onError: () => {
+      toast.error(t('homepage.notifications.options.report.error'));
+    },
   });
 };
 

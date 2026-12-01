@@ -387,6 +387,10 @@ i18n.use(initReactI18next).init({
         'homepage.notifications.app-icon.placeholder': "Icône de l'application",
         'homepage.notifications.options.label': 'Options de la notification',
         'homepage.notifications.options.report': 'Signaler',
+        'homepage.notifications.options.report.success':
+          'La notification a bien été signalée',
+        'homepage.notifications.options.report.error':
+          'Erreur lors du signalement de la notification',
         'homepage.notifications.options.delete': 'Supprimer',
         'homepage.notifications.options.delete.success':
           'La notification a bien été supprimée de votre fil',
