@@ -3,6 +3,10 @@ import NotificationOptionsMenu from './components/NotificationOptionsMenu';
 import SystemNotificationItem from './components/SystemNotificationItem';
 import UserNotificationItem from './components/UserNotificationItem';
 import { notificationAdapter } from './components/notificationAdapter';
+import {
+  getNotificationActions,
+  useNotificationRights,
+} from './hooks/useNotificationRights';
 
 export type {
   SystemWebNotification,
@@ -12,6 +16,12 @@ export type {
 
 export type NotificationProps = {
   notification: NotificationModel;
+  /**
+   * Shows the options menu to report or delete the notification (default: true).
+   * Each action is also hidden when the user lacks its workflow right, and
+   * the report action when the notification has no sender.
+   */
+  canManage?: boolean;
 };
 
 /**
@@ -24,9 +34,24 @@ export type NotificationProps = {
  * @example
  * <NotificationItem notification={notificationModel} />
  */
-const NotificationItem = ({ notification }: NotificationProps) => {
+const NotificationItem = ({
+  notification,
+  canManage = true,
+}: NotificationProps) => {
   const notif = notificationAdapter(notification);
-  const menu = <NotificationOptionsMenu notificationId={notification._id} />;
+  const { canReport, canDelete } = getNotificationActions(
+    notif,
+    useNotificationRights(),
+  );
+  // Without any available action, the options menu would be empty.
+  const menu =
+    canManage && (canReport || canDelete) ? (
+      <NotificationOptionsMenu
+        notificationId={notification._id}
+        canReport={canReport}
+        canDelete={canDelete}
+      />
+    ) : undefined;
   return (
     <>
       {notif.type === 'user' && (

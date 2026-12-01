@@ -5,8 +5,21 @@ import {
   systemNotificationCollaborativeEditor,
   userNotificationCollaborativeWall,
 } from '@edifice.io/config';
-import { render } from '~/setup';
+import { render, screen } from '~/setup';
 import NotificationItem from './NotificationItem';
+
+const { useNotificationRights } = vi.hoisted(() => ({
+  useNotificationRights: vi.fn(),
+}));
+
+vi.mock('./hooks/useNotificationRights', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('./hooks/useNotificationRights')>()),
+  useNotificationRights,
+}));
+
+beforeEach(() => {
+  useNotificationRights.mockReturnValue({ canReport: true, canDelete: true });
+});
 
 describe('Notification Item', () => {
   it.each([
@@ -48,4 +61,78 @@ describe('Notification Item', () => {
       ).not.toBeInTheDocument();
     },
   );
+
+  it('shows the options menu by default', () => {
+    render(<NotificationItem notification={supportNotification} />);
+
+    expect(
+      screen.getByTestId('notification-item-options-button'),
+    ).toBeInTheDocument();
+  });
+
+  it('hides the options menu when the notification cannot be managed', () => {
+    render(
+      <NotificationItem notification={supportNotification} canManage={false} />,
+    );
+
+    expect(
+      screen.queryByTestId('notification-item-options-button'),
+    ).not.toBeInTheDocument();
+  });
+
+  it('hides the options menu without any right on its actions', () => {
+    useNotificationRights.mockReturnValue({
+      canReport: false,
+      canDelete: false,
+    });
+
+    render(<NotificationItem notification={supportNotification} />);
+
+    expect(
+      screen.queryByTestId('notification-item-options-button'),
+    ).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ['report', { canReport: true, canDelete: false }, 'Signaler'],
+    ['delete', { canReport: false, canDelete: true }, 'Supprimer'],
+  ])(
+    'only shows the %s action when the user only has its right',
+    async (_label, rights, label) => {
+      useNotificationRights.mockReturnValue(rights);
+
+      const { user } = render(
+        <NotificationItem notification={userNotificationCollaborativeWall} />,
+      );
+      await user.click(screen.getByTestId('notification-item-options-button'));
+
+      const items = screen.getAllByRole('menuitem');
+      expect(items).toHaveLength(1);
+      expect(items[0]).toHaveTextContent(label);
+    },
+  );
+
+  it('does not offer to report a system notification, which has no sender', async () => {
+    const { user } = render(
+      <NotificationItem notification={supportNotification} />,
+    );
+    await user.click(screen.getByTestId('notification-item-options-button'));
+
+    const items = screen.getAllByRole('menuitem');
+    expect(items).toHaveLength(1);
+    expect(items[0]).toHaveTextContent('Supprimer');
+  });
+
+  it('hides the options menu of a system notification with only the report right', () => {
+    useNotificationRights.mockReturnValue({
+      canReport: true,
+      canDelete: false,
+    });
+
+    render(<NotificationItem notification={supportNotification} />);
+
+    expect(
+      screen.queryByTestId('notification-item-options-button'),
+    ).not.toBeInTheDocument();
+  });
 });
