@@ -31,6 +31,16 @@ export const userInfo = {
   classes: [],
   authorizedActions: [
     {
+      name: 'org.entcore.timeline.controllers.TimelineController|reportNotification',
+      displayName: 'timeline.report.notification',
+      type: 'SECURED_ACTION_WORKFLOW',
+    },
+    {
+      name: 'org.entcore.timeline.controllers.TimelineController|discardNotification',
+      displayName: 'timeline.discard.notification',
+      type: 'SECURED_ACTION_WORKFLOW',
+    },
+    {
       name: 'org.entcore.blog.controllers.FoldersController|add',
       displayName: 'blog.createFolder',
       type: 'SECURED_ACTION_WORKFLOW',
