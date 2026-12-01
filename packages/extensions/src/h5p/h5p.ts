@@ -1,22 +1,32 @@
 import { Editor, mergeAttributes, Node } from '@tiptap/core';
 
+import { isH5PActivityId } from './activity-id';
+
+export { isH5PActivityId };
+
 /**
- * Accepted activity id: a UUID and nothing else. The node carries no other data, so it
- * is its own allow-list: pasted HTML cannot smuggle a URL or an arbitrary attribute in.
+ * Name of the node, also written as `data-type` in the HTML. The toolbar and the
+ * HTML rely on it: an extension that extends this node must keep it.
  */
-const CONTENT_ID_PATTERN =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export const H5P_NODE_NAME = 'h5p';
 
-export const isH5PContentId = (value: unknown): value is string =>
-  typeof value === 'string' && CONTENT_ID_PATTERN.test(value);
-
+/**
+ * Options of the `h5p` node.
+ *
+ * Both callbacks are empty by default. The `Exercices` extension of
+ * `@edifice.io/exercices-frontend` fills them by extending this node; the
+ * framework never imports that library.
+ */
 export interface H5POptions {
   /**
-   * Opens the host application's activity editor: without `contentId` to create one
-   * (then insert it with `editor.commands.insertH5P`), with it to edit an existing one.
-   * When undefined, the toolbar's "More" menu entry is hidden.
+   * Opens the activity creation modal. Called by the `openH5PModal` command, which
+   * is what the toolbar's "Activités interactives" entry runs. Once the activity is
+   * saved, insert it with `editor.commands.insertH5PActivity({ activityId })`.
+   *
+   * It only opens the modal: it must not dispatch a transaction synchronously, since
+   * it runs inside a command. When undefined, the toolbar hides the entry.
    */
-  onRequestEdit?: (request: { editor: Editor; contentId?: string }) => void;
+  onOpenModal?: (props: { editor: Editor }) => void;
   /** Label of the fallback link, for readers that do not render the block. */
   fallbackLabel: string;
   HTMLAttributes: Record<string, unknown>;
@@ -25,23 +35,54 @@ export interface H5POptions {
 declare module '@tiptap/core' {
   interface Commands<ReturnType> {
     h5p: {
-      /** Inserts an H5P activity at the current position. */
-      insertH5P: (options: { contentId: string }) => ReturnType;
+      /**
+       * Inserts an activity block at the current selection. Fails, and changes
+       * nothing, when `activityId` is not a UUID.
+       */
+      insertH5PActivity: (options: { activityId: string }) => ReturnType;
+      /**
+       * Opens the activity creation modal through the `onOpenModal` option. Fails
+       * when the option is not provided; `editor.can().openH5PModal()` does not
+       * open it.
+       */
+      openH5PModal: () => ReturnType;
     };
   }
 }
 
 /**
- * An interactive H5P activity embedded in rich content.
+ * An interactive activity (Exercices service) embedded in rich content.
  *
- * Only the id is persisted (see edifice-h5p, docs/architecture-cible.md §4):
- * `<div class="h5p-activity" data-h5p-id="…">` with a fallback link to the standalone
- * player page `/h5p/embed/{id}`, readable by older mobile apps, previews and
- * notifications. The interactive rendering is provided by the host application through
- * a NodeView (`H5PNodeView` from @edifice.io/react/editor).
+ * Only the activity id is persisted, as
+ * `<div data-type="h5p" data-activity-id="…">`, with a fallback link to the
+ * standalone player page `/exercices/embed/{id}` for readers that do not render
+ * the block (mobile apps, previews, notifications). The link is regenerated on
+ * render and any other attribute is dropped on parse.
+ *
+ * The framework only owns the schema, the HTML and the toolbar entry. The
+ * rendering (NodeView), the modals and the copy on paste belong to the `Exercices`
+ * extension of `@edifice.io/exercices-frontend`, which extends this node:
+ *
+ * ```ts
+ * export const Exercices = H5P.extend<ExercicesOptions>({
+ *   addOptions() {
+ *     return {
+ *       ...(this.parent?.() as H5POptions),
+ *       onOpenModal,
+ *       onPaste,
+ *     };
+ *   },
+ *   addNodeView() {
+ *     return ReactNodeViewRenderer(H5PRenderer);
+ *   },
+ * });
+ * ```
+ *
+ * Keep the name `h5p`, and call `this.parent?.()` when overriding `addOptions`,
+ * `addCommands` or `addProseMirrorPlugins`.
  */
 export const H5P = Node.create<H5POptions>({
-  name: 'h5p',
+  name: H5P_NODE_NAME,
   group: 'block',
   atom: true,
   draggable: true,
@@ -49,23 +90,23 @@ export const H5P = Node.create<H5POptions>({
 
   addOptions() {
     return {
-      onRequestEdit: undefined,
+      onOpenModal: undefined,
       fallbackLabel: 'Activité interactive',
-      HTMLAttributes: { class: 'h5p-activity' },
+      HTMLAttributes: {},
     };
   },
 
   addAttributes() {
     return {
-      contentId: {
+      activityId: {
         default: null,
         parseHTML: (element) => {
-          const value = element.getAttribute('data-h5p-id');
-          return isH5PContentId(value) ? value : null;
+          const value = element.getAttribute('data-activity-id');
+          return isH5PActivityId(value) ? value : null;
         },
         renderHTML: (attributes) =>
-          isH5PContentId(attributes.contentId)
-            ? { 'data-h5p-id': attributes.contentId }
+          isH5PActivityId(attributes.activityId)
+            ? { 'data-activity-id': attributes.activityId }
             : {},
       },
     };
@@ -74,10 +115,12 @@ export const H5P = Node.create<H5POptions>({
   parseHTML() {
     return [
       {
-        tag: 'div[data-h5p-id]',
+        tag: `div[data-type="${H5P_NODE_NAME}"]`,
         // The fallback link is regenerated on render: only the id is read back.
         getAttrs: (element) =>
-          isH5PContentId((element as HTMLElement).getAttribute('data-h5p-id'))
+          isH5PActivityId(
+            (element as HTMLElement).getAttribute('data-activity-id'),
+          )
             ? null
             : false,
       },
@@ -85,14 +128,20 @@ export const H5P = Node.create<H5POptions>({
   },
 
   renderHTML({ HTMLAttributes, node }) {
-    const contentId = node.attrs.contentId as string | null;
+    const activityId = node.attrs.activityId as string | null;
     return [
       'div',
-      mergeAttributes(this.options.HTMLAttributes, HTMLAttributes),
+      mergeAttributes(
+        this.options.HTMLAttributes,
+        { 'data-type': H5P_NODE_NAME },
+        HTMLAttributes,
+      ),
       [
         'a',
         {
-          href: isH5PContentId(contentId) ? `/h5p/embed/${contentId}` : '#',
+          href: isH5PActivityId(activityId)
+            ? `/exercices/embed/${activityId}`
+            : '#',
           target: '_blank',
           rel: 'noopener',
         },
@@ -103,11 +152,19 @@ export const H5P = Node.create<H5POptions>({
 
   addCommands() {
     return {
-      insertH5P:
-        ({ contentId }) =>
+      insertH5PActivity:
+        ({ activityId }) =>
         ({ commands }) =>
-          isH5PContentId(contentId) &&
-          commands.insertContent({ type: this.name, attrs: { contentId } }),
+          isH5PActivityId(activityId) &&
+          commands.insertContent({ type: this.name, attrs: { activityId } }),
+      openH5PModal:
+        () =>
+        ({ editor, dispatch }) => {
+          const { onOpenModal } = this.options;
+          if (!onOpenModal) return false;
+          if (dispatch) onOpenModal({ editor });
+          return true;
+        },
     };
   },
 });

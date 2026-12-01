@@ -1,4 +1,7 @@
-import type { H5POptions } from '@edifice.io/tiptap-extensions/h5p';
+import {
+  H5P_NODE_NAME,
+  type H5POptions,
+} from '@edifice.io/tiptap-extensions/h5p';
 import { RefObject } from 'react';
 
 import { Editor } from '@tiptap/react';
@@ -21,11 +24,18 @@ import {
 } from '../../icons/components';
 import { MediaLibraryRef } from '../../multimedia';
 
-/** Options of the editor's H5P node, when enabled (see H5PNodeView). */
-const getH5POptions = (editor: Editor | null) =>
-  editor?.extensionManager.extensions.find(
-    (extension) => extension.name === 'h5p',
-  )?.options as H5POptions | undefined;
+/**
+ * Whether the editor loads an extension named `h5p` that provides `onOpenModal`
+ * (e.g. the `Exercices` extension, passed through the `extensions` prop of
+ * `<Editor>`). Only the name and the option are checked, so the toolbar knows
+ * nothing about the extension that fills them.
+ */
+const canOpenH5PModal = (editor: Editor | null) => {
+  const options = editor?.extensionManager.extensions.find(
+    (extension) => extension.name === H5P_NODE_NAME,
+  )?.options as Partial<H5POptions> | undefined;
+  return typeof options?.onOpenModal === 'function';
+};
 
 export const useActionOptions = (
   editor: Editor | null,
@@ -33,7 +43,7 @@ export const useActionOptions = (
   mediaLibraryRef: RefObject<MediaLibraryRef>,
 ) => {
   const { t } = useTranslation();
-  const onRequestH5PEdit = getH5POptions(editor)?.onRequestEdit;
+  const showH5P = canOpenH5PModal(editor);
   const options: DropdownMenuOptions[] = [
     {
       icon: <IconTextVanilla />,
@@ -81,16 +91,16 @@ export const useActionOptions = (
       label: t('tiptap.toolbar.embed.iframe'),
       action: () => mediaLibraryRef.current?.show('embedder'),
     },
-    // Only listed when the application enabled H5PNodeView with onRequestEdit.
-    // Last entry of the embed section, as in the Figma design; the design's
-    // "shapes" pictogram is not in the icon set, IconApplications is the
-    // closest one.
-    ...(editor && onRequestH5PEdit
+    // Only listed when an `h5p` extension provides onOpenModal (see
+    // canOpenH5PModal). Last entry of the embed section, as in the Figma
+    // design; the design's "shapes" pictogram is not in the icon set,
+    // IconApplications is the closest one.
+    ...(editor && showH5P
       ? [
           {
             icon: <IconApplications />,
             label: t('tiptap.toolbar.h5p', 'Activités interactives'),
-            action: () => onRequestH5PEdit({ editor }),
+            action: () => editor.commands.openH5PModal(),
           },
         ]
       : []),
