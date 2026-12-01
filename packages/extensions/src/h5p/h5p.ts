@@ -1,8 +1,17 @@
 import { Editor, mergeAttributes, Node } from '@tiptap/core';
 
-import { isH5PActivityId } from './activity-id';
+import { isActivityId } from './activity-id';
+import { createH5PPastePlugin, type H5PPasteEvent } from './paste-plugin';
 
-export { isH5PActivityId };
+export type { H5PPastedActivity, H5PPasteEvent } from './paste-plugin';
+
+/**
+ * Whether `value` is a valid `activityId` for the `h5p` node: a UUID and nothing
+ * else. Defined here rather than re-exported, so that the `/h5p` subpath (built
+ * with preserveModules) really exports it.
+ */
+export const isH5PActivityId = (value: unknown): value is string =>
+  isActivityId(value);
 
 /**
  * Name of the node, also written as `data-type` in the HTML. The toolbar and the
@@ -27,6 +36,20 @@ export interface H5POptions {
    * it runs inside a command. When undefined, the toolbar hides the entry.
    */
   onOpenModal?: (props: { editor: Editor }) => void;
+  /**
+   * Called once per clipboard paste that brought blocks needing an independent
+   * copy of their activity: blocks whose `activityId` is also elsewhere in the
+   * document (copy and paste), or that this editor did not put on the clipboard
+   * itself (content from another document). A block cut and pasted back in the
+   * same document is a move and is not reported; drag and drop never is.
+   *
+   * Called right after the paste is applied. Copy each activity on the server,
+   * then call `replaceActivityId(copyId)` on its entry: positions are tracked
+   * through later edits, so this is safe after an asynchronous request.
+   *
+   * When undefined, pasted blocks keep their `activityId`.
+   */
+  onPaste?: (event: H5PPasteEvent) => void;
   /** Label of the fallback link, for readers that do not render the block. */
   fallbackLabel: string;
   HTMLAttributes: Record<string, unknown>;
@@ -91,6 +114,7 @@ export const H5P = Node.create<H5POptions>({
   addOptions() {
     return {
       onOpenModal: undefined,
+      onPaste: undefined,
       fallbackLabel: 'Activité interactive',
       HTMLAttributes: {},
     };
@@ -166,5 +190,18 @@ export const H5P = Node.create<H5POptions>({
           return true;
         },
     };
+  },
+
+  addProseMirrorPlugins() {
+    const { onPaste } = this.options;
+    return onPaste
+      ? [
+          createH5PPastePlugin({
+            editor: this.editor,
+            nodeName: this.name,
+            onPaste,
+          }),
+        ]
+      : [];
   },
 });

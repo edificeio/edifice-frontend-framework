@@ -1,0 +1,260 @@
+import { Editor } from '@tiptap/core';
+import type { Node as ProseMirrorNode } from '@tiptap/pm/model';
+import StarterKit from '@tiptap/starter-kit';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import { H5P } from './h5p';
+import type { H5PPasteEvent } from './paste-plugin';
+
+const ORIGINAL = '0b8c2a4e-6f1d-4c3b-9a7e-2d5f8e1c0a93';
+const OTHER = '5f2b9c1d-8e3a-4b7c-a6d5-1e0f2a3b4c5d';
+const COPY = '7d1e4f0a-3b2c-4d5e-8f9a-0b1c2d3e4f5a';
+
+const block = (activityId: string) =>
+  `<div data-type="h5p" data-activity-id="${activityId}"><a href="/exercices/embed/${activityId}" target="_blank" rel="noopener">Activité interactive</a></div>`;
+
+/** `<p>before</p>` takes positions 0 to 8: the first block starts at 8. */
+const BLOCK_POS = 8;
+const DOC = `<p>before</p>${block(ORIGINAL)}<p>after</p>`;
+
+/** In-memory `DataTransfer`, filled by ProseMirror's own copy and cut handlers. */
+const createClipboard = () => {
+  const store = new Map<string, string>();
+  return {
+    files: [] as File[],
+    types: [] as string[],
+    getData: (type: string) => store.get(type) ?? '',
+    setData: (type: string, value: string) => {
+      store.set(type, value);
+    },
+    clearData: () => store.clear(),
+  };
+};
+type Clipboard = ReturnType<typeof createClipboard>;
+
+const fire = (
+  editor: Editor,
+  type: 'copy' | 'cut' | 'paste' | 'drop',
+  data: Clipboard,
+) => {
+  const event = new Event(type, { bubbles: true, cancelable: true });
+  Object.defineProperty(
+    event,
+    type === 'drop' ? 'dataTransfer' : 'clipboardData',
+    { value: data },
+  );
+  editor.view.dom.dispatchEvent(event);
+};
+
+/** Selects the block at `pos` and copies or cuts it, as Ctrl+C or Ctrl+X do. */
+const takeBlock = (editor: Editor, pos: number, type: 'copy' | 'cut') => {
+  editor.commands.setNodeSelection(pos);
+  const clipboard = createClipboard();
+  fire(editor, type, clipboard);
+  return clipboard;
+};
+
+/** Pastes at the end of the document, as Ctrl+V does. */
+const pasteAtEnd = (editor: Editor, clipboard: Clipboard) => {
+  editor.commands.setTextSelection(editor.state.doc.content.size - 1);
+  fire(editor, 'paste', clipboard);
+};
+
+/** Top-level content, blocks shown as `h5p:<id>`, empty paragraphs left out. */
+const outline = (editor: Editor) => {
+  const items: string[] = [];
+  editor.state.doc.forEach((node) => {
+    if (node.type.name === 'h5p') items.push(`h5p:${node.attrs.activityId}`);
+    else if (node.textContent) items.push(node.textContent);
+  });
+  return items;
+};
+
+const blocks = (editor: Editor) => {
+  const found: { pos: number; activityId: string }[] = [];
+  editor.state.doc.descendants((node: ProseMirrorNode, pos: number) => {
+    if (node.type.name === 'h5p') {
+      found.push({ pos, activityId: node.attrs.activityId });
+    }
+  });
+  return found;
+};
+
+describe('H5P paste rule', () => {
+  const editors: Editor[] = [];
+
+  afterEach(() => {
+    editors.splice(0).forEach((editor) => editor.destroy());
+    vi.restoreAllMocks();
+  });
+
+  const createEditor = (content: string) => {
+    const onPaste = vi.fn<(event: H5PPasteEvent) => void>();
+    const editor = new Editor({
+      element: document.createElement('div'),
+      extensions: [StarterKit, H5P.configure({ onPaste })],
+      content,
+    });
+    editors.push(editor);
+    return { editor, onPaste };
+  };
+
+  const pastedActivities = (onPaste: ReturnType<typeof vi.fn>) =>
+    (onPaste.mock.calls[0][0] as H5PPasteEvent).activities;
+
+  it('reports a block copied and pasted in the same document, then points it to the copy', () => {
+    const { editor, onPaste } = createEditor(DOC);
+
+    pasteAtEnd(editor, takeBlock(editor, BLOCK_POS, 'copy'));
+
+    expect(onPaste).toHaveBeenCalledTimes(1);
+    expect(onPaste.mock.calls[0][0].editor).toBe(editor);
+    const [pasted] = pastedActivities(onPaste);
+    expect(pastedActivities(onPaste)).toHaveLength(1);
+    expect(pasted.activityId).toBe(ORIGINAL);
+
+    const pastedPos = pasted.getPos();
+    expect(pastedPos).not.toBe(BLOCK_POS);
+    expect(blocks(editor)).toEqual([
+      { pos: BLOCK_POS, activityId: ORIGINAL },
+      { pos: pastedPos, activityId: ORIGINAL },
+    ]);
+
+    expect(pasted.replaceActivityId(COPY)).toBe(true);
+    expect(blocks(editor)).toEqual([
+      { pos: BLOCK_POS, activityId: ORIGINAL },
+      { pos: pastedPos, activityId: COPY },
+    ]);
+    expect(pasted.getPos()).toBeUndefined();
+  });
+
+  it('keeps the id change out of the undo history: undo removes the pasted block', () => {
+    const { editor, onPaste } = createEditor(DOC);
+    pasteAtEnd(editor, takeBlock(editor, BLOCK_POS, 'copy'));
+    // The copy comes back from the server later than the history's grouping
+    // delay (500 ms): a change kept in the history would be undone on its own.
+    const later = Date.now() + 2000;
+    vi.spyOn(Date, 'now').mockReturnValue(later);
+    pastedActivities(onPaste)[0].replaceActivityId(COPY);
+
+    editor.commands.undo();
+
+    expect(blocks(editor)).toEqual([{ pos: BLOCK_POS, activityId: ORIGINAL }]);
+  });
+
+  it('does not report a block cut and pasted back in the same document', () => {
+    const { editor, onPaste } = createEditor(DOC);
+
+    pasteAtEnd(editor, takeBlock(editor, BLOCK_POS, 'cut'));
+
+    expect(onPaste).not.toHaveBeenCalled();
+    expect(outline(editor)).toEqual(['before', 'after', `h5p:${ORIGINAL}`]);
+  });
+
+  it('reports the second paste of a cut block, which is a copy', () => {
+    const { editor, onPaste } = createEditor(DOC);
+    const clipboard = takeBlock(editor, BLOCK_POS, 'cut');
+
+    pasteAtEnd(editor, clipboard);
+    pasteAtEnd(editor, clipboard);
+
+    expect(onPaste).toHaveBeenCalledTimes(1);
+    expect(pastedActivities(onPaste).map((a) => a.activityId)).toEqual([
+      ORIGINAL,
+    ]);
+    expect(blocks(editor)).toHaveLength(2);
+  });
+
+  it('reports a block that comes from another document, even cut there', () => {
+    const source = createEditor(DOC);
+    const { editor, onPaste } = createEditor('<p>target</p>');
+
+    pasteAtEnd(editor, takeBlock(source.editor, BLOCK_POS, 'cut'));
+
+    expect(source.onPaste).not.toHaveBeenCalled();
+    expect(onPaste).toHaveBeenCalledTimes(1);
+    expect(pastedActivities(onPaste).map((a) => a.activityId)).toEqual([
+      ORIGINAL,
+    ]);
+  });
+
+  it('reports every pasted block that needs a copy, in document order', () => {
+    const { editor, onPaste } = createEditor(
+      `<p>before</p>${block(ORIGINAL)}${block(OTHER)}<p>after</p>`,
+    );
+    editor.commands.selectAll();
+    const clipboard = createClipboard();
+    fire(editor, 'copy', clipboard);
+
+    pasteAtEnd(editor, clipboard);
+
+    const pasted = pastedActivities(onPaste);
+    expect(pasted.map((a) => a.activityId)).toEqual([ORIGINAL, OTHER]);
+    expect(pasted[0].getPos()).toBeLessThan(pasted[1].getPos()!);
+  });
+
+  it('does not report a paste without blocks', () => {
+    const { editor, onPaste } = createEditor(DOC);
+    const clipboard = createClipboard();
+    clipboard.setData('text/html', '<p>some <strong>text</strong></p>');
+
+    pasteAtEnd(editor, clipboard);
+
+    expect(editor.getText()).toContain('some text');
+    expect(onPaste).not.toHaveBeenCalled();
+  });
+
+  it('never reports a block moved by drag and drop', () => {
+    const { editor, onPaste } = createEditor(DOC);
+    editor.commands.setNodeSelection(BLOCK_POS);
+    const { selection } = editor.state;
+    // What ProseMirror records on dragstart for a block of this editor.
+    editor.view.dragging = {
+      slice: selection.content(),
+      move: true,
+      node: selection,
+    } as typeof editor.view.dragging;
+    // jsdom has no layout: drop at the end of the "after" paragraph.
+    vi.spyOn(editor.view, 'posAtCoords').mockReturnValue({
+      pos: editor.state.doc.content.size - 1,
+      inside: -1,
+      affinity: 1,
+    });
+
+    fire(editor, 'drop', createClipboard());
+
+    expect(outline(editor)).toEqual(['before', 'after', `h5p:${ORIGINAL}`]);
+    expect(onPaste).not.toHaveBeenCalled();
+  });
+
+  it('follows the pasted block through later edits, until it is removed', () => {
+    const { editor, onPaste } = createEditor(DOC);
+    pasteAtEnd(editor, takeBlock(editor, BLOCK_POS, 'copy'));
+    const [pasted] = pastedActivities(onPaste);
+    const pastedPos = pasted.getPos()!;
+
+    editor.commands.insertContentAt(1, 'ab');
+    expect(pasted.getPos()).toBe(pastedPos + 2);
+    expect(pasted.replaceActivityId('not-a-uuid')).toBe(false);
+
+    editor.commands.deleteRange({ from: pastedPos + 2, to: pastedPos + 3 });
+    expect(pasted.getPos()).toBeUndefined();
+    expect(pasted.replaceActivityId(COPY)).toBe(false);
+    expect(blocks(editor).map(({ activityId }) => activityId)).toEqual([
+      ORIGINAL,
+    ]);
+  });
+
+  it('pastes as usual when no onPaste is provided', () => {
+    const editor = new Editor({
+      element: document.createElement('div'),
+      extensions: [StarterKit, H5P],
+      content: DOC,
+    });
+    editors.push(editor);
+
+    pasteAtEnd(editor, takeBlock(editor, BLOCK_POS, 'copy'));
+
+    expect(blocks(editor)).toHaveLength(2);
+  });
+});
