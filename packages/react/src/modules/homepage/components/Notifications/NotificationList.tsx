@@ -35,7 +35,10 @@ export type NotificationListProps = {
   /** Loading state for fetching notifications, used to prevent multiple simultaneous fetches */
   isLoading?: boolean;
 
-  /** Allows the user to report or delete notifications (default: true) */
+  /**
+   * Allows the user to report or delete notifications (default: true). Each
+   * action still requires its workflow right, see `NotificationItem`.
+   */
   canManageNotifications?: boolean;
 };
 
