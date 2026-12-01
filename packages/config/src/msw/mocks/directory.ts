@@ -7,14 +7,20 @@ import { mockChildrenByStructure } from '../data';
 // IMPULS-6167).
 const USEFUL_LINKS_LIMIT = 10;
 
+// Seeded in a deliberately non-alphabetical order (mixed case and accents) so
+// the UsefulLinksContainer story shows the alphabetical sorting applied by
+// useUsefulLinks. Ids 1-3 are relied upon by UsefulLinksContainer.spec.tsx.
 let usefulLinks = [
+  { _id: '4', name: 'Wikipédia', url: 'https://fr.wikipedia.org' },
   { _id: '1', name: 'Lumni', url: 'https://www.lumni.fr' },
+  { _id: '5', name: 'éduscol', url: 'https://eduscol.education.fr' },
+  { _id: '3', name: 'ONISEP', url: 'https://www.onisep.fr' },
+  { _id: '6', name: 'Canopé', url: 'https://www.reseau-canope.fr' },
   {
     _id: '2',
     name: "Ministère de l'Éducation Nationale",
     url: 'https://www.education.gouv.fr',
   },
-  { _id: '3', name: 'ONISEP', url: 'https://www.onisep.fr' },
 ];
 
 export const handlers = [
@@ -69,7 +75,10 @@ export const handlers = [
   http.get('/bookmark/api/v2/bookmarks', () => {
     return HttpResponse.json({
       _id: 'owner-doc',
-      owner: { userId: '91c22b66-ba1b-4fde-a3fe-95219cc18d4a', displayName: 'User' },
+      owner: {
+        userId: '91c22b66-ba1b-4fde-a3fe-95219cc18d4a',
+        displayName: 'User',
+      },
       bookmarks: usefulLinks,
       created: { $date: '2026-09-09T09:59:26.347Z' },
       modified: { $date: '2026-09-09T09:59:26.347Z' },
