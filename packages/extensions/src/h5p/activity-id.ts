@@ -5,6 +5,8 @@
 const ACTIVITY_ID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-/** Whether `value` is a valid `activityId` for the `h5p` node (a UUID). */
-export const isH5PActivityId = (value: unknown): value is string =>
+/**
+ * Shared by the node and its paste rule; public as `isH5PActivityId` (see h5p.ts).
+ */
+export const isActivityId = (value: unknown): value is string =>
   typeof value === 'string' && ACTIVITY_ID_PATTERN.test(value);
