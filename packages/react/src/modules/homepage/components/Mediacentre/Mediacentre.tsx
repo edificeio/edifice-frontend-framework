@@ -18,6 +18,8 @@ export interface MediacentreProps {
   isError?: boolean;
   /** UAI code of the user's school, required by the Universalis search. */
   uai?: string;
+  /** Shows the Universalis search under the favorites. Hidden by default. */
+  showUniversalisSearch?: boolean;
 }
 
 export default function Mediacentre({
@@ -26,6 +28,7 @@ export default function Mediacentre({
   isLoading = false,
   isError = false,
   uai,
+  showUniversalisSearch = false,
 }: MediacentreProps) {
   const { t } = useTranslation();
 
@@ -107,7 +110,7 @@ export default function Mediacentre({
       />
       <HomeCard.Content className="mediacentre__content">
         {renderResources()}
-        <MediacentreUniversalisSearch uai={uai} />
+        {showUniversalisSearch && <MediacentreUniversalisSearch uai={uai} />}
       </HomeCard.Content>
     </HomeCard>
   );

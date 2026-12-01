@@ -87,6 +87,7 @@ describe('Mediacentre', () => {
         resources={[]}
         isError
         uai="0012345A"
+        showUniversalisSearch
       />,
     );
 
@@ -96,9 +97,23 @@ describe('Mediacentre', () => {
     ).toBeInTheDocument();
   });
 
-  it('always renders the Universalis search', () => {
+  it('hides the Universalis search by default', () => {
     render(
       <Mediacentre handleActionClick={vi.fn()} resources={mockResources} />,
+    );
+
+    expect(
+      screen.queryByTestId('mediacentre-universalis-link'),
+    ).not.toBeInTheDocument();
+  });
+
+  it('renders the Universalis search when asked to', () => {
+    render(
+      <Mediacentre
+        handleActionClick={vi.fn()}
+        resources={mockResources}
+        showUniversalisSearch
+      />,
     );
 
     expect(
@@ -108,7 +123,11 @@ describe('Mediacentre', () => {
 
   it('disables the Universalis search when the school has no UAI', () => {
     render(
-      <Mediacentre handleActionClick={vi.fn()} resources={mockResources} />,
+      <Mediacentre
+        handleActionClick={vi.fn()}
+        resources={mockResources}
+        showUniversalisSearch
+      />,
     );
 
     expect(
@@ -123,6 +142,7 @@ describe('Mediacentre', () => {
         handleActionClick={vi.fn()}
         resources={mockResources}
         uai="0012345A"
+        showUniversalisSearch
       />,
     );
 
