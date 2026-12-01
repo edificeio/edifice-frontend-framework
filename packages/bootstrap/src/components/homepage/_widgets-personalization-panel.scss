@@ -44,19 +44,38 @@
   }
 
   &__item {
+    // The mock-up draws the stroke inside the item: it is taken out of the
+    // padding, so that the content stays 16px away from the outer edge.
+    --item-border-width: 2px;
+
     position: relative;
     display: flex;
     align-items: center;
     gap: var(--primitive-spacer-12);
-    padding: var(--primitive-spacer-12) var(--primitive-spacer-16);
+    padding: calc(var(--primitive-spacer-16) - var(--item-border-width));
     background: var(--primitive-white);
-    border: 2px solid var(--primitive-grey-300);
+    border: var(--item-border-width) solid var(--primitive-grey-300);
     border-radius: var(--primitive-border-radius-xl);
   }
 
+  // A checked item is stroked with the theme separator gradient (yellow to pink
+  // in the 2D theme). A border can't be both rounded and a gradient: the
+  // gradient is painted on the border box, under a feather layer clipped to the
+  // padding box.
   &__item--checked {
-    background: var(--color-primary-pale);
-    border-color: var(--color-primary-light);
+    background:
+      linear-gradient(
+          var(--color-primary-feather),
+          var(--color-primary-feather)
+        )
+        padding-box,
+      linear-gradient(
+          24deg,
+          var(--color-themeSeparator-minor),
+          var(--color-themeSeparator-major)
+        )
+        border-box;
+    border-color: transparent;
   }
 
   &__item--locked {
