@@ -6,7 +6,7 @@ import FontFamily from '@tiptap/extension-font-family';
 import { TextStyle } from '@tiptap/extension-text-style';
 import StarterKit from '@tiptap/starter-kit';
 
-import { H5P } from '@edifice.io/tiptap-extensions/h5p';
+import { H5P, type H5POptions } from '@edifice.io/tiptap-extensions/h5p';
 import { CustomHighlight } from '@edifice.io/tiptap-extensions/highlight';
 import { InformationPane } from '@edifice.io/tiptap-extensions/information-pane';
 
@@ -515,7 +515,16 @@ describe('EditorToolbar', () => {
   describe('H5P entry', () => {
     const H5P_LABEL = 'Interactive activities';
 
-    it('is neither in the "More" menu nor in the toolbar without onRequestEdit', () => {
+    it('is not shown without an h5p extension', () => {
+      const editor = track(createTestEditor());
+      renderToolbar(editor);
+
+      expect(screen.getByTestId('mock-plus-menu')).not.toHaveTextContent(
+        H5P_LABEL,
+      );
+    });
+
+    it('is neither in the "More" menu nor in the toolbar without onOpenModal', () => {
       const editor = track(createTestEditor({ extensions: [H5P] }));
       renderToolbar(editor);
 
@@ -527,12 +536,14 @@ describe('EditorToolbar', () => {
       ).not.toBeInTheDocument();
     });
 
-    it('is in the "More" menu, not in the media group, with onRequestEdit', () => {
-      const editor = track(
-        createTestEditor({
-          extensions: [H5P.configure({ onRequestEdit: vi.fn() })],
-        }),
-      );
+    it('is in the "More" menu, not in the media group, when an extension extending the h5p node provides onOpenModal', () => {
+      // Same shape as the Exercices extension passed to <Editor extensions>.
+      const Exercices = H5P.extend({
+        addOptions() {
+          return { ...(this.parent?.() as H5POptions), onOpenModal: vi.fn() };
+        },
+      });
+      const editor = track(createTestEditor({ extensions: [Exercices] }));
       renderToolbar(editor);
 
       expect(screen.getByTestId('mock-plus-menu')).toHaveTextContent(H5P_LABEL);
