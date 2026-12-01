@@ -1,6 +1,6 @@
 import { RefObject } from 'react';
 
-import { H5P } from '@edifice.io/tiptap-extensions/h5p';
+import { H5P, type H5POptions } from '@edifice.io/tiptap-extensions/h5p';
 import { Editor } from '@tiptap/react';
 import { renderHook } from '~/setup';
 import { DropdownMenuOptions } from '../../../components';
@@ -173,7 +173,7 @@ describe('useActionOptions', () => {
       expect(labels).not.toContain(H5P_LABEL);
     });
 
-    it('is not listed when the H5P node has no onRequestEdit', () => {
+    it('is not listed when the h5p node has no onOpenModal', () => {
       editor = createTestEditor({ extensions: [H5P] });
 
       const labels = nonDividerActions(renderPlusOptions(editor)).map(
@@ -183,22 +183,41 @@ describe('useActionOptions', () => {
       expect(labels).not.toContain(H5P_LABEL);
     });
 
-    it('is listed last when onRequestEdit is configured, and calls it with the editor', () => {
-      const onRequestEdit = vi.fn();
+    it('is listed last when onOpenModal is configured, and opens the modal through the command', () => {
+      const onOpenModal = vi.fn();
       editor = createTestEditor({
-        extensions: [H5P.configure({ onRequestEdit })],
+        extensions: [H5P.configure({ onOpenModal })],
       });
 
       const options = renderPlusOptions(editor);
       const h5p = actionAt(options, options.length - 1);
 
       expect(h5p.label).toBe(H5P_LABEL);
-      expect(onRequestEdit).not.toHaveBeenCalled();
+      expect(onOpenModal).not.toHaveBeenCalled();
 
       h5p.action(null);
 
-      expect(onRequestEdit).toHaveBeenCalledTimes(1);
-      expect(onRequestEdit).toHaveBeenCalledWith({ editor });
+      expect(onOpenModal).toHaveBeenCalledTimes(1);
+      expect(onOpenModal).toHaveBeenCalledWith({ editor });
+    });
+
+    it('is listed for an extension that extends the h5p node with onOpenModal', () => {
+      // How the Exercices library plugs in: it extends the node and fills the
+      // option, and the application passes it to <Editor extensions>.
+      const onOpenModal = vi.fn();
+      const Exercices = H5P.extend({
+        addOptions() {
+          return { ...(this.parent?.() as H5POptions), onOpenModal };
+        },
+      });
+      editor = createTestEditor({ extensions: [Exercices] });
+
+      const options = renderPlusOptions(editor);
+      const h5p = actionAt(options, options.length - 1);
+      h5p.action(null);
+
+      expect(h5p.label).toBe(H5P_LABEL);
+      expect(onOpenModal).toHaveBeenCalledWith({ editor });
     });
   });
 });
