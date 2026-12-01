@@ -8,10 +8,29 @@ vi.mock('../../../../hooks', async (importOriginal) => ({
   useToast: () => ({ success: toastSuccess }),
 }));
 
-// The MSW mock for /directory/user/link (packages/config/src/msw/mocks/directory.ts)
-// seeds 3 links (Lumni, Ministère de l'Éducation Nationale, ONISEP) in an
-// in-memory store shared across tests in this file. Each test below claims a
-// distinct seed item to mutate/delete so tests stay order-independent.
+// The MSW mock for /bookmark/api/v2/bookmarks
+// (packages/config/src/msw/mocks/directory.ts) seeds 6 links, in a deliberately
+// non-alphabetical order, in an in-memory store shared across tests in this
+// file. Each test below claims a distinct seed item (Lumni, Ministère de
+// l'Éducation Nationale and ONISEP, ids 1-3) to mutate/delete so tests stay
+// order-independent.
+
+const collator = new Intl.Collator('fr', {
+  sensitivity: 'base',
+  numeric: true,
+});
+
+/** Asserts the names are in alphabetical order (case/accent-insensitive). */
+const expectSorted = (names: string[]) => {
+  expect(names.length).toBeGreaterThan(1);
+  expect(names).toEqual([...names].sort(collator.compare));
+};
+
+/** Link names as displayed in the manage modal table, top to bottom. */
+const getModalLinkNames = (modal: HTMLElement) =>
+  within(modal)
+    .getAllByTestId(/^usefullinks-row-/)
+    .map((row) => row.querySelector('td')?.textContent ?? '');
 
 const openManageModal = async (user: ReturnType<typeof render>['user']) => {
   const editButton = await screen.findByTestId('usefullinks-button-edit');
@@ -26,6 +45,19 @@ describe('UsefulLinksContainer', () => {
     render(<UsefulLinksContainer />);
 
     expect(await screen.findByText('Lumni')).toBeInTheDocument();
+  });
+
+  it('affiche les liens triés par ordre alphabétique', async () => {
+    render(<UsefulLinksContainer />);
+
+    await screen.findByText('Lumni');
+    // The MSW seed is deliberately unsorted. Compare against a sorted copy
+    // rather than a fixed list, since other tests mutate the shared store.
+    expectSorted(
+      screen
+        .getAllByTestId(/^usefullinks-link-/)
+        .map((link) => link.textContent ?? ''),
+    );
   });
 
   it('ajoute un nouveau lien de bout en bout', async () => {
@@ -55,6 +87,8 @@ describe('UsefulLinksContainer', () => {
     expect(
       within(reopenedManageModal).getByText('Nouveau lien E2E'),
     ).toBeInTheDocument();
+    // The backend appends the new link last: it must still be sorted.
+    expectSorted(getModalLinkNames(reopenedManageModal));
     expect(toastSuccess).toHaveBeenCalledWith('Le lien a bien été ajouté');
 
     await user.click(within(reopenedManageModal).getByLabelText('Close'));
@@ -86,6 +120,7 @@ describe('UsefulLinksContainer', () => {
     expect(
       within(reopenedManageModal).getByText('ONISEP modifié'),
     ).toBeInTheDocument();
+    expectSorted(getModalLinkNames(reopenedManageModal));
     expect(toastSuccess).toHaveBeenCalledWith('Le lien a bien été modifié');
   });
 
