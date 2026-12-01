@@ -82,9 +82,10 @@ declare module '@tiptap/core' {
  * the block (mobile apps, previews, notifications). The link is regenerated on
  * render and any other attribute is dropped on parse.
  *
- * The framework only owns the schema, the HTML and the toolbar entry. The
- * rendering (NodeView), the modals and the copy on paste belong to the `Exercices`
- * extension of `@edifice.io/exercices-frontend`, which extends this node:
+ * The framework only owns the schema, the HTML, the paste rule (which blocks
+ * need a copy) and the toolbar entry. The rendering (NodeView), the modals and
+ * the server-side copy belong to the `Exercices` extension of
+ * `@edifice.io/exercices-frontend`, which extends this node:
  *
  * ```ts
  * export const Exercices = H5P.extend<ExercicesOptions>({
