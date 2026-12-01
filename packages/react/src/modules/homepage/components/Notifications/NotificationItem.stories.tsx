@@ -1,5 +1,7 @@
 import { supportNotification, userNotificationForm } from '@edifice.io/config';
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { Decorator, Meta, StoryObj } from '@storybook/react-vite';
+import { http, HttpResponse } from 'msw';
+import { Toaster } from 'react-hot-toast';
 import NotificationItem from './NotificationItem';
 import NotificationOptionsMenu from './components/NotificationOptionsMenu';
 import SystemNotificationItem from './components/SystemNotificationItem';
@@ -137,5 +139,60 @@ export const SystemNotificationCannotBeReported: Story = {
           'A system notification has no sender, so there is nobody to report: even with both workflow rights, the options menu only offers to delete it.',
       },
     },
+  },
+};
+
+// The report/delete toasts need a Toaster, rendered by PageLayout in the apps.
+const withToaster: Decorator = (Story) => (
+  <>
+    <Story />
+    <Toaster />
+  </>
+);
+
+/** Report and delete calls answer with the given HTTP status. */
+const notificationActionHandlers = (status: number) => ({
+  notificationActions: [
+    http.put('/timeline/:id/report', () => new HttpResponse(null, { status })),
+    http.put('/timeline/:id', () => new HttpResponse(null, { status })),
+  ],
+});
+
+export const ReportSuccessToast: Story = {
+  // Kept out of the docs page: each story renders its own Toaster and MSW
+  // handlers, which would clash when rendered side by side.
+  tags: ['!autodocs'],
+  decorators: [withToaster],
+  args: {
+    notification: userNotificationForm,
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Open the options menu, then report the notification and confirm: a success toast is displayed.',
+      },
+    },
+    msw: { handlers: notificationActionHandlers(200) },
+    // Interaction demo: toasts only show up after a user action.
+    chromatic: { disableSnapshot: true },
+  },
+};
+
+export const ReportErrorToast: Story = {
+  tags: ['!autodocs'],
+  decorators: [withToaster],
+  args: {
+    notification: userNotificationForm,
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Same as above, but the API fails: an error toast is displayed once the report is confirmed.',
+      },
+    },
+    msw: { handlers: notificationActionHandlers(500) },
+    chromatic: { disableSnapshot: true },
   },
 };
