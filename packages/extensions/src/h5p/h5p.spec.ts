@@ -83,8 +83,25 @@ describe('H5P', () => {
       );
 
       expect(current.getHTML()).toBe(
-        `<div class="exercise" data-type="h5p" data-activity-id="${ACTIVITY_ID}"><a href="/exercices/embed/${ACTIVITY_ID}" target="_blank" rel="noopener">Interactive activity</a></div>`,
+        `<div data-type="h5p" class="exercise" data-activity-id="${ACTIVITY_ID}"><a href="/exercices/embed/${ACTIVITY_ID}" target="_blank" rel="noopener">Interactive activity</a></div>`,
       );
+    });
+
+    it('keeps data-type="h5p" when an extending node renders its own data-type', () => {
+      const Extended = H5P.extend({
+        addAttributes() {
+          return {
+            ...this.parent?.(),
+            kind: {
+              default: 'other',
+              renderHTML: (attributes) => ({ 'data-type': attributes.kind }),
+            },
+          };
+        },
+      });
+      const current = createEditor(STORED, Extended);
+
+      expect(current.getHTML()).toBe(STORED);
     });
   });
 
