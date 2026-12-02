@@ -163,10 +163,13 @@ export const H5P = Node.create<H5POptions>({
     const activityId = node.attrs.activityId as string | null;
     return [
       'div',
+      // `data-type` comes first, so it leads the HTML, and last, so that no
+      // option or attribute of an extending node can override it.
       mergeAttributes(
-        this.options.HTMLAttributes,
         { 'data-type': H5P_NODE_NAME },
+        this.options.HTMLAttributes,
         HTMLAttributes,
+        { 'data-type': H5P_NODE_NAME },
       ),
       [
         'a',
