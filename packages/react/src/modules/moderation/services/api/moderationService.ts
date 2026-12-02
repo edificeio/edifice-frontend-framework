@@ -39,24 +39,20 @@ export const createModerationService = (baseURL: string) => ({
       ? { ...payload, comment }
       : payload;
 
-    const result = await http.postJson<CreateCaseResult>(
-      `${baseURL}/moderation/api/v1/cases`,
-      body,
-    );
-
-    // The http service is a shared singleton that resolves on errors with the
-    // error response: read the status right after the call, before another
-    // request ends.
-    if (http.isResponseError()) {
-      const errorResponse = result as unknown as
-        | { data?: { type?: string } }
-        | undefined;
+    try {
+      return await http.postJson<CreateCaseResult>(
+        `${baseURL}/moderation/api/v1/cases`,
+        body,
+        // The report modal shows its own toasts: skip the global error event.
+        { disableNotifications: true },
+      );
+    } catch (errorBody) {
+      // The http service rejects with the response body. It is a shared
+      // singleton: read the status right away, before another request ends.
       throw new ModerationApiError(
-        http.latestResponse.status,
-        errorResponse?.data?.type,
+        http.latestResponse?.status ?? 500,
+        (errorBody as { type?: string } | undefined)?.type,
       );
     }
-
-    return result;
   },
 });

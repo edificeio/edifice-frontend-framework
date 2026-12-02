@@ -133,7 +133,7 @@ packages/bootstrap/assets/images/moderation/<illustration>
 ```
 
 - Ajouter le sous-export `./moderation` dans `packages/react/package.json` et l'entrée dans `packages/react/vite.config.ts`, comme pour `homepage` ou `modals`.
-- **Appel HTTP** : `odeServices.http().post/postJson` ne rejette jamais. En cas d'erreur, la promesse se résout avec `error.response`, et le statut est dans `latestResponse.status`. Comme ce singleton est partagé, il faut lire le statut juste après l'`await`. Le service **lève lui-même une erreur typée** (statut + corps) pour tout statut hors 2xx, afin que `onError` de TanStack Query se déclenche.
+- **Appel HTTP** : `odeServices.http()` est le `HttpService` de `transport/Service.ts`. `postJson` résout avec le corps de la réponse en cas de succès, et **rejette avec le corps** en cas d'erreur. Le statut est dans `latestResponse.status`. Comme ce singleton est partagé, il faut le lire juste après l'appel. Le service passe `{ disableNotifications: true }` pour ne pas déclencher la notification d'erreur globale, puisque la modale affiche ses propres toasts. Il convertit l'erreur en `ModerationApiError` (statut + `type` du corps).
 - **Détection du « déjà signalé »** : statut 409 **et** corps `type === 'case.already.exists'`. Tout autre 409, ainsi que 400, 401, 403, 404, 408, 500 et 502, déclenche le toast d'erreur générique (*choix de Claude*).
 - **Toasts** : ils passent par `useToast` (`success`, `info`, `error`). Le `<Toaster>` est déjà rendu par `Layout` et `PageLayout`.
 - **Modale** : on utilise `components/Modal` (Header, Subtitle, Body, Footer). Pendant l'envoi, la fermeture par Échap ou par un clic à l'extérieur est bloquée.

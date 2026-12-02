@@ -8,10 +8,6 @@ const { http } = vi.hoisted(() => {
   const http = {
     latestResponse: { status: 0, data: undefined as unknown },
     postJson: vi.fn(),
-    isResponseError() {
-      const { status } = http.latestResponse;
-      return status < 200 || status >= 300;
-    },
   };
   return { http };
 });
@@ -20,12 +16,14 @@ vi.mock('@edifice.io/client', () => ({
   odeServices: { http: () => http },
 }));
 
-/** Simulates `odeServices.http()`: it resolves with the body on success and
- * with the error response on failure, and stores the latest response. */
+/** Simulates `odeServices.http()` (client `transport/Service.ts`): it stores
+ * the latest response, resolves with the body on success and rejects with the
+ * body on failure. */
 function respondWith(status: number, data: unknown) {
   http.postJson.mockImplementation(async () => {
     http.latestResponse = { status, data };
-    return status >= 200 && status < 300 ? data : { status, data };
+    if (status < 200 || status >= 300) throw data;
+    return data;
   });
 }
 
@@ -56,6 +54,8 @@ describe('moderationService.createCase', () => {
     expect(http.postJson).toHaveBeenCalledWith(
       '/moderation/api/v1/cases',
       payload,
+      // The report modal shows its own toasts.
+      { disableNotifications: true },
     );
   });
 
@@ -64,11 +64,15 @@ describe('moderationService.createCase', () => {
 
     await service.createCase({ ...payload, comment });
 
-    expect(http.postJson).toHaveBeenCalledWith('/moderation/api/v1/cases', {
-      module: payload.module,
-      path: payload.path,
-      reason: payload.reason,
-    });
+    expect(http.postJson).toHaveBeenCalledWith(
+      '/moderation/api/v1/cases',
+      {
+        module: payload.module,
+        path: payload.path,
+        reason: payload.reason,
+      },
+      { disableNotifications: true },
+    );
   });
 
   it('rejects an already reported content with a recognizable error', async () => {
@@ -99,6 +103,7 @@ describe('moderationService.createCase', () => {
 
     const error = await captureError(service.createCase(payload));
 
+    expect(error).toBeInstanceOf(ModerationApiError);
     expect(error).toMatchObject({ status: 502, type: 'resource.check.failed' });
     expect(isAlreadyReportedError(error)).toBe(false);
   });
