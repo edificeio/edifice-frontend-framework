@@ -1,3 +1,9 @@
+@use 'recorder-mixins';
+
+:where(:root, [data-product]) {
+  @include recorder-mixins.video-default-illustration-vars;
+}
+
 .video-recorder {
   --video-recorder-max-width: 64.4rem;
   --video-recorder-gap: var(--primitive-spacer-16);
@@ -103,8 +109,6 @@
   --video-recorder-error-radius: var(--primitive-border-radius-md);
   --video-recorder-error-color: var(--primitive-grey-900);
   --video-recorder-error-illustration-width: 27.8rem;
-  --video-recorder-error-illustration-ratio: 278 / 234;
-  --video-recorder-error-illustration: url('./images/emptyscreen/illu-videorecorder.svg');
 
   display: flex;
   flex-direction: column;

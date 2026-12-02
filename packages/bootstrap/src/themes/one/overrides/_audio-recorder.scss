@@ -1,4 +1,8 @@
-[data-product='one'] .audio-recorder-error {
-  --audio-recorder-error-illustration-ratio: 278 / 200;
-  --audio-recorder-error-illustration: url('./images/emptyscreen/illu-audiorecorder-neo.svg');
+@use '../../../components/multimedia/recorder-mixins' as recorder;
+
+// Declared on the product scope (not on `.audio-recorder-error`) so that a
+// nested `[data-product]` (e.g. edifice2d inside a one page) gets its own
+// values back.
+[data-product='one'] {
+  @include recorder.audio-neo-illustration-vars;
 }
