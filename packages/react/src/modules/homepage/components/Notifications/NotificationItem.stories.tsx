@@ -1,4 +1,8 @@
-import { supportNotification, userNotificationForm } from '@edifice.io/config';
+import {
+  supportNotification,
+  userMoodNotificationLoison,
+  userNotificationForm,
+} from '@edifice.io/config';
 import type { Decorator, Meta, StoryObj } from '@storybook/react-vite';
 import { http, HttpResponse } from 'msw';
 import { Toaster } from 'react-hot-toast';
@@ -40,6 +44,20 @@ type Story = StoryObj<typeof meta>;
 export const UserNotificationForm: Story = {
   args: {
     notification: userNotificationForm,
+  },
+};
+
+export const UserMoodNotification: Story = {
+  args: {
+    notification: userMoodNotificationLoison,
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'A `USERBOOK_MOOD` notification: a user updated their mood, displayed with the author avatar.',
+      },
+    },
   },
 };
 
