@@ -39,17 +39,20 @@ export interface H5POptions {
   /**
    * Called once per paste or drop that brought blocks needing an independent
    * copy of their activity (a copy creates a new activity, a move does not):
-   * - clipboard paste: blocks whose `activityId` is also elsewhere in the
-   *   document (copy and paste), or that this editor did not put on the
-   *   clipboard itself (content from another document). A block cut and pasted
-   *   back in the same document is a move and is not reported;
+   * - clipboard paste: every block, except a move: a block this editor put on
+   *   the clipboard at its last copy or cut, pasted while the clipboard still
+   *   holds it (checked with a `data-h5p-clipboard` mark in the clipboard HTML)
+   *   and whose `activityId` is nowhere else in the document, typically cut and
+   *   paste in the same document;
    * - drag and drop: every dropped block when the drop copies (dragged with Alt
    *   on macOS or Ctrl elsewhere, or dropped from another editor, tab or
    *   application). An internal move is never reported.
    *
-   * Called right after the content is inserted. Copy each activity on the
-   * server, then call `replaceActivityId(copyId)` on its entry: positions are
-   * tracked through later edits, so this is safe after an asynchronous request.
+   * Called right after the content is inserted; an exception thrown here is
+   * logged and does not stop the editor. Copy each activity on the server, then
+   * call `replaceActivityId(copyId)` on its entry: positions are tracked
+   * through later edits, including an internal drag, so this is safe after an
+   * asynchronous request.
    * Undoing the paste or drop before the copy comes back, then redoing it,
    * restores the block with the original, shared `activityId` (see
    * `H5PPastedActivity.replaceActivityId`).
