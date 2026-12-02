@@ -22,6 +22,8 @@ export type UserWebNotification = WebNotificationBase & {
   params: WebNotificationParamsBase & {
     username: string;
     userId: string;
+    /** Mood name (e.g. `serene`), only set on mood notifications. */
+    mood?: string;
   };
 };
 
@@ -36,6 +38,13 @@ export type WebNotification = UserWebNotification | SystemWebNotification;
 /** Tells whether a raw notification reports a user's mood update. */
 export const isMoodNotification = (notification: NotificationModel) =>
   notification.type === 'USERBOOK_MOOD';
+
+const getMood = (notification: NotificationModel): string | undefined => {
+  const { moodImg } = notification.params;
+  return isMoodNotification(notification) && typeof moodImg === 'string'
+    ? moodImg
+    : undefined;
+};
 
 const resolveNotificationResourceUri = (
   params: NotificationModel['params'],
@@ -154,6 +163,7 @@ export const notificationAdapter = (
       params: {
         username: notification.params.username!, // cannot be undefined if sender is present (user type)
         userId: notification.sender!, // cannot be undefined if sender is present (user type)
+        mood: getMood(notification),
         appCode,
         appI18nKey,
       },
