@@ -54,6 +54,10 @@
       "import": "./dist/icons-audience.js",
       "types": "./dist/modules/icons/components/audience/index.d.ts"
     },
+    "./icons/mood": {
+      "import": "./dist/icons-mood.js",
+      "types": "./dist/modules/icons/components/mood/index.d.ts"
+    },
     "./modals": {
       "import": "./dist/modals.js",
       "types": "./dist/modules/modals/index.d.ts"
