@@ -412,6 +412,17 @@ i18n.use(initReactI18next).init({
         'homepage.notifications.filter-modal.count':
           '[[selected]] / [[total]] sélectionnées',
         'homepage.notifications.filter-modal.confirm': 'Enregistrer',
+        'homepage.notifications.mood.undefined': 'Humeur non renseignée',
+        'homepage.notifications.mood.accomplish': 'Humeur : accompli(e)',
+        'homepage.notifications.mood.distracted': 'Humeur : distrait(e)',
+        'homepage.notifications.mood.focus': 'Humeur : concentré(e)',
+        'homepage.notifications.mood.stressed': 'Humeur : stressé(e)',
+        'homepage.notifications.mood.nervous': 'Humeur : nerveux(se)',
+        'homepage.notifications.mood.impatient': 'Humeur : impatient(e)',
+        'homepage.notifications.mood.serene': 'Humeur : serein(e)',
+        'homepage.notifications.mood.inspired': 'Humeur : inspiré(e)',
+        'homepage.notifications.mood.determined': 'Humeur : déterminé(e)',
+        'homepage.notifications.mood.uncertain': 'Humeur : incertain(e)',
         //------------------ UserSpace -------------------------
         'homepage.userspace.teacher.link.classes': 'Mes classes',
         'homepage.userspace.student.link.classes': 'Mes classes',

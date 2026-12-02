@@ -60,8 +60,32 @@ describe('UserMoodNotificationItem', () => {
     );
     const { container } = render(<ExpectedIcon />);
 
-    expect(screen.getByTestId('notification-item-mood-icon').innerHTML).toBe(
-      container.querySelector('svg')!.innerHTML,
+    // Compare the drawing only: the rendered icon also holds its title.
+    const icon = screen.getByTestId('notification-item-mood-icon');
+    const drawing = (svg: Element) =>
+      Array.from(svg.children)
+        .filter((child) => child.tagName !== 'title')
+        .map((child) => child.outerHTML)
+        .join('');
+    expect(drawing(icon)).toBe(drawing(container.querySelector('svg')!));
+  });
+
+  it.each([
+    ['serene', 'Humeur : serein(e)'],
+    ['tired', 'Humeur non renseignée'],
+    [undefined, 'Humeur non renseignée'],
+  ])('gives the icon of the %s mood an accessible name', (mood, label) => {
+    render(
+      <UserMoodNotificationItem
+        notification={{
+          ...notification,
+          params: { ...notification.params, mood },
+        }}
+      />,
+    );
+
+    expect(screen.getByRole('img', { name: label })).toBe(
+      screen.getByTestId('notification-item-mood-icon'),
     );
   });
 });
