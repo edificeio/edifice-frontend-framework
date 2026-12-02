@@ -59,6 +59,10 @@ export default defineConfig(({ mode }) => {
             'src/modules/icons/components/audience/index.ts',
           ),
           'modals': resolve(__dirname, 'src/modules/modals/index.ts'),
+          'moderation': resolve(
+            __dirname,
+            'src/modules/moderation/index.ts',
+          ),
           'multimedia': resolve(__dirname, 'src/modules/multimedia/index.ts'),
           'index': resolve(__dirname, 'src/index.ts'),
         },

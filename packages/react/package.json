@@ -69,6 +69,10 @@
     "./homepage": {
       "import": "./dist/homepage.js",
       "types": "./dist/modules/homepage/index.d.ts"
+    },
+    "./moderation": {
+      "import": "./dist/moderation.js",
+      "types": "./dist/modules/moderation/index.d.ts"
     }
   },
   "module": "dist/index.js",
