@@ -37,17 +37,24 @@ export interface H5POptions {
    */
   onOpenModal?: (props: { editor: Editor }) => void;
   /**
-   * Called once per clipboard paste that brought blocks needing an independent
-   * copy of their activity: blocks whose `activityId` is also elsewhere in the
-   * document (copy and paste), or that this editor did not put on the clipboard
-   * itself (content from another document). A block cut and pasted back in the
-   * same document is a move and is not reported; drag and drop never is.
+   * Called once per paste or drop that brought blocks needing an independent
+   * copy of their activity (a copy creates a new activity, a move does not):
+   * - clipboard paste: blocks whose `activityId` is also elsewhere in the
+   *   document (copy and paste), or that this editor did not put on the
+   *   clipboard itself (content from another document). A block cut and pasted
+   *   back in the same document is a move and is not reported;
+   * - drag and drop: every dropped block when the drop copies (dragged with Alt
+   *   on macOS or Ctrl elsewhere, or dropped from another editor, tab or
+   *   application). An internal move is never reported.
    *
-   * Called right after the paste is applied. Copy each activity on the server,
-   * then call `replaceActivityId(copyId)` on its entry: positions are tracked
-   * through later edits, so this is safe after an asynchronous request.
+   * Called right after the content is inserted. Copy each activity on the
+   * server, then call `replaceActivityId(copyId)` on its entry: positions are
+   * tracked through later edits, so this is safe after an asynchronous request.
+   * Undoing the paste or drop before the copy comes back, then redoing it,
+   * restores the block with the original, shared `activityId` (see
+   * `H5PPastedActivity.replaceActivityId`).
    *
-   * When undefined, pasted blocks keep their `activityId`.
+   * When undefined, pasted and dropped blocks keep their `activityId`.
    */
   onPaste?: (event: H5PPasteEvent) => void;
   /** Label of the fallback link, for readers that do not render the block. */
