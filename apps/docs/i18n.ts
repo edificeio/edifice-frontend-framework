@@ -537,6 +537,33 @@ i18n.use(initReactI18next).init({
         'homepage.widget.screenTime.modal.hours': 'Heures',
         'homepage.widget.screenTime.modal.minutes': 'Minutes',
         'homepage.widget.screenTime.modal.noData': 'Pas de données',
+        //------------------ Moderation -------------------------
+        'moderation.report.title.conversation': 'Signaler le message',
+        'moderation.report.title.default': 'Signaler le contenu',
+        'moderation.report.catchphrase':
+          "Signaler c'est pour <strong>protéger les gens</strong> pas pour jouer !",
+        'moderation.report.anonymity.author':
+          "[[author]] ne saura pas qui l'a signalé, seul l'administrateur sera informé.",
+        'moderation.report.anonymity.default':
+          "L'auteur du contenu ne saura pas qui l'a signalé, seul l'administrateur sera informé.",
+        'moderation.report.subtitle':
+          "Merci d'indiquer le motif pour aider l'administrateur à traiter le signalement.",
+        'moderation.report.reason.FAKE_NEWS': 'Fausses informations',
+        'moderation.report.reason.HARASSMENT': 'Harcèlement',
+        'moderation.report.reason.NUDITY': 'Nudité',
+        'moderation.report.reason.HATRED': 'Message de haine',
+        'moderation.report.reason.VIOLENT_SCORNFUL':
+          'Violence verbale et/ou physique',
+        'moderation.report.reason.OTHER': 'Autre',
+        'moderation.report.comment.label': 'Précisions sur le signalement',
+        'moderation.report.cancel': 'Annuler',
+        'moderation.report.next': 'Suivant',
+        'moderation.report.submit': 'Signaler',
+        'moderation.report.toast.success':
+          'Votre signalement a bien été envoyé.',
+        'moderation.report.toast.already': 'Vous avez déjà signalé ce contenu.',
+        'moderation.report.toast.error':
+          'Une erreur est survenue lors du signalement. Veuillez réessayer.',
         //------------------ Stop3018 -------------------------
         'homepage.widget.stop3018.title': '3018 - stop au harcèlement !',
         'homepage.widget.stop3018.open': 'Ouvrir en plein écran',
