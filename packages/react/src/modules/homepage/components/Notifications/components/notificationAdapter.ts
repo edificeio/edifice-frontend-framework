@@ -33,6 +33,10 @@ export type SystemWebNotification = WebNotificationBase & {
 /** Discriminated union — narrow on `type` to get the specific variant. */
 export type WebNotification = UserWebNotification | SystemWebNotification;
 
+/** Tells whether a raw notification reports a user's mood update. */
+export const isMoodNotification = (notification: NotificationModel) =>
+  notification.type === 'USERBOOK_MOOD';
+
 const resolveNotificationResourceUri = (
   params: NotificationModel['params'],
   type: NotificationType,

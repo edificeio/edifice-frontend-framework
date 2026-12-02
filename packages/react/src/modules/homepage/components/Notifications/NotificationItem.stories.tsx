@@ -9,8 +9,12 @@ import { Toaster } from 'react-hot-toast';
 import NotificationItem from './NotificationItem';
 import NotificationOptionsMenu from './components/NotificationOptionsMenu';
 import SystemNotificationItem from './components/SystemNotificationItem';
+import UserMoodNotificationItem from './components/UserMoodNotificationItem';
 import UserNotificationItem from './components/UserNotificationItem';
-import { notificationAdapter } from './components/notificationAdapter';
+import {
+  isMoodNotification,
+  notificationAdapter,
+} from './components/notificationAdapter';
 import {
   getNotificationActions,
   type NotificationRights,
@@ -86,6 +90,9 @@ const renderWithRights =
           canDelete={canDelete}
         />
       ) : undefined;
+    if (notif.type === 'user' && isMoodNotification(notification)) {
+      return <UserMoodNotificationItem notification={notif} menu={menu} />;
+    }
     return notif.type === 'user' ? (
       <UserNotificationItem notification={notif} menu={menu} />
     ) : (
