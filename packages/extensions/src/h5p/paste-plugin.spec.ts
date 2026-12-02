@@ -1,5 +1,6 @@
-import { Editor } from '@tiptap/core';
+import { Editor, Extension } from '@tiptap/core';
 import type { Node as ProseMirrorNode } from '@tiptap/pm/model';
+import { Plugin } from '@tiptap/pm/state';
 import StarterKit from '@tiptap/starter-kit';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -34,14 +35,14 @@ type Clipboard = ReturnType<typeof createClipboard>;
 
 const fire = (
   editor: Editor,
-  type: 'copy' | 'cut' | 'paste' | 'drop',
+  type: 'copy' | 'cut' | 'paste' | 'dragstart' | 'drop',
   data: Clipboard,
   modifiers: { altKey?: boolean; ctrlKey?: boolean } = {},
 ) => {
   const event = new Event(type, { bubbles: true, cancelable: true });
   Object.defineProperty(
     event,
-    type === 'drop' ? 'dataTransfer' : 'clipboardData',
+    type === 'dragstart' || type === 'drop' ? 'dataTransfer' : 'clipboardData',
     { value: data },
   );
   (Object.keys(modifiers) as (keyof typeof modifiers)[]).forEach((key) =>
@@ -50,32 +51,36 @@ const fire = (
   editor.view.dom.dispatchEvent(event);
 };
 
-/** Starts dragging the block at `pos`, as ProseMirror records it on dragstart. */
+/** jsdom has no layout: positions under the pointer are given. */
+const pointAt = (editor: Editor, pos: number) =>
+  vi
+    .spyOn(editor.view, 'posAtCoords')
+    .mockReturnValue({ pos, inside: -1, affinity: 1 });
+
+/**
+ * Starts dragging the block at `pos` through ProseMirror's own dragstart
+ * handler, which serializes it into the returned drag data and records the drag
+ * on the view.
+ */
 const startDrag = (editor: Editor, pos: number) => {
   editor.commands.setNodeSelection(pos);
-  const { selection } = editor.state;
-  editor.view.dragging = {
-    slice: selection.content(),
-    move: true,
-    node: selection,
-  } as typeof editor.view.dragging;
+  pointAt(editor, pos);
+  const data = createClipboard();
+  fire(editor, 'dragstart', data);
+  return data;
 };
 
 /**
- * Drops at the end of the last paragraph (jsdom has no layout, so the target
- * position is given). With `copyModifier`, holds the key that turns a drag into
- * a copy: Alt on macOS, Ctrl elsewhere; both are pressed to work everywhere.
+ * Drops at `pos`. With `copyModifier`, holds the key that turns a drag into a
+ * copy: Alt on macOS, Ctrl elsewhere; both are pressed to work everywhere.
  */
-const dropAtEnd = (
+const dropAt = (
   editor: Editor,
-  data: Clipboard = createClipboard(),
+  pos: number,
+  data: Clipboard,
   { copyModifier = false } = {},
 ) => {
-  vi.spyOn(editor.view, 'posAtCoords').mockReturnValue({
-    pos: editor.state.doc.content.size - 1,
-    inside: -1,
-    affinity: 1,
-  });
+  pointAt(editor, pos);
   fire(
     editor,
     'drop',
@@ -83,6 +88,13 @@ const dropAtEnd = (
     copyModifier ? { altKey: true, ctrlKey: true } : {},
   );
 };
+
+/** Drops at the end of the last paragraph. */
+const dropAtEnd = (
+  editor: Editor,
+  data: Clipboard,
+  options?: { copyModifier?: boolean },
+) => dropAt(editor, editor.state.doc.content.size - 1, data, options);
 
 /** Selects the block at `pos` and copies or cuts it, as Ctrl+C or Ctrl+X do. */
 const takeBlock = (editor: Editor, pos: number, type: 'copy' | 'cut') => {
@@ -182,11 +194,43 @@ describe('H5P paste rule', () => {
 
   it('does not report a block cut and pasted back in the same document', () => {
     const { editor, onPaste } = createEditor(DOC);
+    const clipboard = takeBlock(editor, BLOCK_POS, 'cut');
 
-    pasteAtEnd(editor, takeBlock(editor, BLOCK_POS, 'cut'));
+    pasteAtEnd(editor, clipboard);
 
     expect(onPaste).not.toHaveBeenCalled();
     expect(outline(editor)).toEqual(['before', 'after', `h5p:${ORIGINAL}`]);
+    // The clipboard carries this editor's mark; the document never does.
+    expect(clipboard.getData('text/html')).toMatch(/data-h5p-clipboard="/);
+    expect(editor.getHTML()).not.toContain('data-h5p-clipboard');
+  });
+
+  it('reports a block cut here when the clipboard then holds a copy made in another document', () => {
+    const target = createEditor(DOC);
+    const other = createEditor(DOC);
+    takeBlock(target.editor, BLOCK_POS, 'cut');
+    const fromOther = takeBlock(other.editor, BLOCK_POS, 'copy');
+
+    pasteAtEnd(target.editor, fromOther);
+
+    expect(target.onPaste).toHaveBeenCalledTimes(1);
+    expect(pastedActivities(target.onPaste).map((a) => a.activityId)).toEqual([
+      ORIGINAL,
+    ]);
+  });
+
+  it('reports a block cut here when external HTML with the same activity is pasted', () => {
+    const { editor, onPaste } = createEditor(DOC);
+    takeBlock(editor, BLOCK_POS, 'cut');
+    const external = createClipboard();
+    external.setData('text/html', block(ORIGINAL));
+
+    pasteAtEnd(editor, external);
+
+    expect(onPaste).toHaveBeenCalledTimes(1);
+    expect(pastedActivities(onPaste).map((a) => a.activityId)).toEqual([
+      ORIGINAL,
+    ]);
   });
 
   it('reports the second paste of a cut block, which is a copy', () => {
@@ -246,18 +290,41 @@ describe('H5P paste rule', () => {
     it('never reports a block moved inside the document', () => {
       const { editor, onPaste } = createEditor(DOC);
 
-      startDrag(editor, BLOCK_POS);
-      dropAtEnd(editor);
+      dropAtEnd(editor, startDrag(editor, BLOCK_POS));
 
       expect(outline(editor)).toEqual(['before', 'after', `h5p:${ORIGINAL}`]);
       expect(onPaste).not.toHaveBeenCalled();
     });
 
+    it('follows a pasted block moved before its copy comes back', () => {
+      const { editor, onPaste } = createEditor(DOC);
+      pasteAtEnd(editor, takeBlock(editor, BLOCK_POS, 'copy'));
+      const [pasted] = pastedActivities(onPaste);
+
+      // Drag the pasted block to the start of the document.
+      dropAt(editor, 1, startDrag(editor, pasted.getPos()!));
+
+      expect(onPaste).toHaveBeenCalledTimes(1);
+      expect(outline(editor)).toEqual([
+        `h5p:${ORIGINAL}`,
+        'before',
+        `h5p:${ORIGINAL}`,
+        'after',
+      ]);
+      expect(pasted.getPos()).toBe(0);
+      expect(pasted.replaceActivityId(COPY)).toBe(true);
+      expect(outline(editor)).toEqual([
+        `h5p:${COPY}`,
+        'before',
+        `h5p:${ORIGINAL}`,
+        'after',
+      ]);
+    });
+
     it('reports a block duplicated with the copy modifier, then points it to the copy', () => {
       const { editor, onPaste } = createEditor(DOC);
 
-      startDrag(editor, BLOCK_POS);
-      dropAtEnd(editor, createClipboard(), { copyModifier: true });
+      dropAtEnd(editor, startDrag(editor, BLOCK_POS), { copyModifier: true });
 
       expect(outline(editor)).toEqual([
         'before',
@@ -280,11 +347,29 @@ describe('H5P paste rule', () => {
       ]);
     });
 
-    it('reports a block dropped from another document', () => {
+    it('reports a block dragged from another editor of the page, which keeps its own', () => {
       const source = createEditor(DOC);
       const { editor, onPaste } = createEditor('<p>target</p>');
-      // Same serialization as the one ProseMirror puts in the drag data.
-      const data = takeBlock(source.editor, BLOCK_POS, 'copy');
+
+      dropAtEnd(editor, startDrag(source.editor, BLOCK_POS));
+
+      expect(outline(editor)).toEqual(['target', `h5p:${ORIGINAL}`]);
+      expect(outline(source.editor)).toEqual([
+        'before',
+        `h5p:${ORIGINAL}`,
+        'after',
+      ]);
+      expect(onPaste).toHaveBeenCalledTimes(1);
+      expect(pastedActivities(onPaste).map((a) => a.activityId)).toEqual([
+        ORIGINAL,
+      ]);
+      expect(source.onPaste).not.toHaveBeenCalled();
+    });
+
+    it('reports a block dropped as HTML from another tab or application', () => {
+      const { editor, onPaste } = createEditor('<p>target</p>');
+      const data = createClipboard();
+      data.setData('text/html', block(ORIGINAL));
 
       dropAtEnd(editor, data);
 
@@ -293,7 +378,6 @@ describe('H5P paste rule', () => {
       expect(pastedActivities(onPaste).map((a) => a.activityId)).toEqual([
         ORIGINAL,
       ]);
-      expect(source.onPaste).not.toHaveBeenCalled();
     });
 
     it('does not report a dropped content without blocks', () => {
@@ -337,5 +421,52 @@ describe('H5P paste rule', () => {
     pasteAtEnd(editor, takeBlock(editor, BLOCK_POS, 'copy'));
 
     expect(blocks(editor)).toHaveLength(2);
+  });
+
+  it('keeps the next plugin views running when onPaste throws', () => {
+    const consoleError = vi
+      .spyOn(console, 'error')
+      .mockImplementation(() => undefined);
+    // Block count seen by a plugin view registered after the h5p one.
+    const seen: number[] = [];
+    const Probe = Extension.create({
+      name: 'probe',
+      addProseMirrorPlugins: () => [
+        new Plugin({
+          view: () => ({
+            update: (view) => {
+              let count = 0;
+              view.state.doc.descendants((node) => {
+                if (node.type.name === 'h5p') count += 1;
+              });
+              seen.push(count);
+            },
+          }),
+        }),
+      ],
+    });
+    const editor = new Editor({
+      element: document.createElement('div'),
+      extensions: [
+        StarterKit,
+        H5P.configure({
+          onPaste: () => {
+            throw new Error('boom');
+          },
+        }),
+        Probe,
+      ],
+      content: DOC,
+    });
+    editors.push(editor);
+
+    pasteAtEnd(editor, takeBlock(editor, BLOCK_POS, 'copy'));
+
+    expect(blocks(editor)).toHaveLength(2);
+    expect(seen[seen.length - 1]).toBe(2);
+    expect(consoleError).toHaveBeenCalledWith(
+      '[h5p] onPaste failed:',
+      expect.any(Error),
+    );
   });
 });
