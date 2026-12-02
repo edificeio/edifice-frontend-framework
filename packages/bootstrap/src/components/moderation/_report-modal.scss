@@ -1,0 +1,55 @@
+@use '../../themes/configs/breakpoints' as medias;
+@use '../../themes/configs/primitives';
+
+// Report (moderation) modal.
+.report-modal {
+  &__warning {
+    display: flex;
+    flex-direction: column;
+    gap: var(--primitive-spacer-24);
+  }
+
+  // Two columns: the catchphrase wraps in the first one, the second one is
+  // reserved for the envelope of the illustration so that the text never
+  // overlaps it, whatever its length.
+  &__banner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 35%;
+    align-items: center;
+    min-height: 233px;
+    padding: var(--primitive-spacer-24) var(--primitive-spacer-32);
+    background: var(--primitive-yellow-100)
+      url('./images/moderation/report-illustration.svg') no-repeat right
+      center / cover;
+    border-radius: var(--primitive-border-radius-md);
+
+    @include medias.respond-below('tablet') {
+      grid-template-columns: minmax(0, 1fr);
+      background-image: none;
+      min-height: auto;
+    }
+  }
+
+  &__catchphrase {
+    margin: 0;
+    color: var(--primitive-blue-900);
+    font-family: primitives.$font-family-urbanist, var(--font-family-title);
+    font-size: 2.8rem;
+    font-weight: 700;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+
+    strong {
+      display: inline-block;
+      margin: var(--primitive-spacer-4) 0;
+      padding: 0 var(--primitive-spacer-12);
+      color: var(--primitive-white);
+      background-color: var(--primitive-blue-700);
+    }
+  }
+
+  &__comment-label svg {
+    width: 16px;
+    height: 16px;
+  }
+}
