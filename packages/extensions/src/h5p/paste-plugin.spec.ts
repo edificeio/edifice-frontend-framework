@@ -36,6 +36,7 @@ const fire = (
   editor: Editor,
   type: 'copy' | 'cut' | 'paste' | 'drop',
   data: Clipboard,
+  modifiers: { altKey?: boolean; ctrlKey?: boolean } = {},
 ) => {
   const event = new Event(type, { bubbles: true, cancelable: true });
   Object.defineProperty(
@@ -43,7 +44,44 @@ const fire = (
     type === 'drop' ? 'dataTransfer' : 'clipboardData',
     { value: data },
   );
+  (Object.keys(modifiers) as (keyof typeof modifiers)[]).forEach((key) =>
+    Object.defineProperty(event, key, { value: modifiers[key] }),
+  );
   editor.view.dom.dispatchEvent(event);
+};
+
+/** Starts dragging the block at `pos`, as ProseMirror records it on dragstart. */
+const startDrag = (editor: Editor, pos: number) => {
+  editor.commands.setNodeSelection(pos);
+  const { selection } = editor.state;
+  editor.view.dragging = {
+    slice: selection.content(),
+    move: true,
+    node: selection,
+  } as typeof editor.view.dragging;
+};
+
+/**
+ * Drops at the end of the last paragraph (jsdom has no layout, so the target
+ * position is given). With `copyModifier`, holds the key that turns a drag into
+ * a copy: Alt on macOS, Ctrl elsewhere; both are pressed to work everywhere.
+ */
+const dropAtEnd = (
+  editor: Editor,
+  data: Clipboard = createClipboard(),
+  { copyModifier = false } = {},
+) => {
+  vi.spyOn(editor.view, 'posAtCoords').mockReturnValue({
+    pos: editor.state.doc.content.size - 1,
+    inside: -1,
+    affinity: 1,
+  });
+  fire(
+    editor,
+    'drop',
+    data,
+    copyModifier ? { altKey: true, ctrlKey: true } : {},
+  );
 };
 
 /** Selects the block at `pos` and copies or cuts it, as Ctrl+C or Ctrl+X do. */
@@ -204,27 +242,70 @@ describe('H5P paste rule', () => {
     expect(onPaste).not.toHaveBeenCalled();
   });
 
-  it('never reports a block moved by drag and drop', () => {
-    const { editor, onPaste } = createEditor(DOC);
-    editor.commands.setNodeSelection(BLOCK_POS);
-    const { selection } = editor.state;
-    // What ProseMirror records on dragstart for a block of this editor.
-    editor.view.dragging = {
-      slice: selection.content(),
-      move: true,
-      node: selection,
-    } as typeof editor.view.dragging;
-    // jsdom has no layout: drop at the end of the "after" paragraph.
-    vi.spyOn(editor.view, 'posAtCoords').mockReturnValue({
-      pos: editor.state.doc.content.size - 1,
-      inside: -1,
-      affinity: 1,
+  describe('drag and drop', () => {
+    it('never reports a block moved inside the document', () => {
+      const { editor, onPaste } = createEditor(DOC);
+
+      startDrag(editor, BLOCK_POS);
+      dropAtEnd(editor);
+
+      expect(outline(editor)).toEqual(['before', 'after', `h5p:${ORIGINAL}`]);
+      expect(onPaste).not.toHaveBeenCalled();
     });
 
-    fire(editor, 'drop', createClipboard());
+    it('reports a block duplicated with the copy modifier, then points it to the copy', () => {
+      const { editor, onPaste } = createEditor(DOC);
 
-    expect(outline(editor)).toEqual(['before', 'after', `h5p:${ORIGINAL}`]);
-    expect(onPaste).not.toHaveBeenCalled();
+      startDrag(editor, BLOCK_POS);
+      dropAtEnd(editor, createClipboard(), { copyModifier: true });
+
+      expect(outline(editor)).toEqual([
+        'before',
+        `h5p:${ORIGINAL}`,
+        'after',
+        `h5p:${ORIGINAL}`,
+      ]);
+      expect(onPaste).toHaveBeenCalledTimes(1);
+      const [dropped] = pastedActivities(onPaste);
+      expect(pastedActivities(onPaste)).toHaveLength(1);
+      expect(dropped.activityId).toBe(ORIGINAL);
+      expect(dropped.getPos()).toBe(blocks(editor)[1].pos);
+
+      expect(dropped.replaceActivityId(COPY)).toBe(true);
+      expect(outline(editor)).toEqual([
+        'before',
+        `h5p:${ORIGINAL}`,
+        'after',
+        `h5p:${COPY}`,
+      ]);
+    });
+
+    it('reports a block dropped from another document', () => {
+      const source = createEditor(DOC);
+      const { editor, onPaste } = createEditor('<p>target</p>');
+      // Same serialization as the one ProseMirror puts in the drag data.
+      const data = takeBlock(source.editor, BLOCK_POS, 'copy');
+
+      dropAtEnd(editor, data);
+
+      expect(outline(editor)).toEqual(['target', `h5p:${ORIGINAL}`]);
+      expect(onPaste).toHaveBeenCalledTimes(1);
+      expect(pastedActivities(onPaste).map((a) => a.activityId)).toEqual([
+        ORIGINAL,
+      ]);
+      expect(source.onPaste).not.toHaveBeenCalled();
+    });
+
+    it('does not report a dropped content without blocks', () => {
+      const { editor, onPaste } = createEditor(DOC);
+      const data = createClipboard();
+      data.setData('text/html', '<p>dropped text</p>');
+
+      dropAtEnd(editor, data);
+
+      expect(editor.getText()).toContain('dropped text');
+      expect(onPaste).not.toHaveBeenCalled();
+    });
   });
 
   it('follows the pasted block through later edits, until it is removed', () => {

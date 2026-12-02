@@ -6,10 +6,12 @@ import type { EditorView } from '@tiptap/pm/view';
 
 import { isActivityId } from './activity-id';
 
-/** A pasted `h5p` block whose activity must be copied on the server. */
+/**
+ * A pasted or dropped `h5p` block whose activity must be copied on the server.
+ */
 export interface H5PPastedActivity {
   /**
-   * `activityId` carried by the pasted block: the activity to copy
+   * `activityId` carried by the pasted or dropped block: the activity to copy
    * (`POST /exercices/api/activities/:id/copies`).
    */
   readonly activityId: string;
@@ -24,6 +26,11 @@ export interface H5PPastedActivity {
    * out of the undo history: undo never brings back the shared id. Returns `false`,
    * and changes nothing, when `newActivityId` is not a UUID or when `getPos()` is
    * `undefined`.
+   *
+   * Known limit: when the paste or drop is undone before the copy comes back,
+   * this returns `false` (the copy is left unused), and redoing it afterwards
+   * brings the block back with the original, shared `activityId`, without a new
+   * `onPaste` call.
    */
   replaceActivityId: (newActivityId: string) => boolean;
 }
@@ -31,7 +38,7 @@ export interface H5PPastedActivity {
 /** Argument of the `onPaste` option of the `h5p` node. */
 export interface H5PPasteEvent {
   editor: Editor;
-  /** Pasted blocks that need a copy, in document order. Never empty. */
+  /** Pasted or dropped blocks that need a copy, in document order. Never empty. */
   activities: H5PPastedActivity[];
 }
 
@@ -42,9 +49,9 @@ interface TrackedBlock {
 }
 
 interface PasteState {
-  /** Pasted blocks still waiting for their copy, with up-to-date positions. */
+  /** Blocks still waiting for their copy, with up-to-date positions. */
   readonly tracked: readonly TrackedBlock[];
-  /** Blocks of the latest paste that needed a copy: a new array per paste. */
+  /** Blocks of the latest paste or drop that needed a copy: a new array each time. */
   readonly lastPaste: readonly TrackedBlock[] | null;
 }
 
@@ -55,14 +62,17 @@ const h5pPastePluginKey = new PluginKey<PasteState>('h5pPaste');
  * independent copy of their activity, then lets the caller point each one to its
  * copy (see `H5PPastedActivity`).
  *
- * A pasted block needs a copy when its `activityId` is also elsewhere in the
- * document (copy and paste), or when this editor did not put it on the clipboard
- * itself (content from another document). A block this editor cut and that is
- * pasted back is a move: no copy.
+ * - Clipboard paste (`uiEvent` "paste"): a block needs a copy when its
+ *   `activityId` is also elsewhere in the document (copy and paste), or when this
+ *   editor did not put it on the clipboard itself (content from another
+ *   document). A block this editor cut and that is pasted back is a move: no copy.
+ * - Drag and drop (`uiEvent` "drop"): every dropped block needs a copy when the
+ *   drop copies (`handleDrop` with `moved === false`: dragged with the copy
+ *   modifier, Alt on macOS and Ctrl elsewhere, or dropped from another editor,
+ *   tab or application). An internal move (`moved === true`) is never reported.
  *
- * Only clipboard pastes count (`uiEvent` "paste"). Drag and drop also runs
- * `transformPasted`, which is why the rule does not rely on it: a drop is never
- * reported.
+ * The rule does not rely on `transformPasted`, which runs for pastes and drops
+ * alike and cannot tell a move from a copy.
  */
 export function createH5PPastePlugin({
   editor,
@@ -75,6 +85,11 @@ export function createH5PPastePlugin({
 }): Plugin<PasteState> {
   /** Ids this editor last wrote to the clipboard, by a copy or a cut. */
   let clipboardIds = new Set<string>();
+  /**
+   * Whether the drop being handled copies its content (`!moved`). Set by
+   * `handleDrop`, read once by the drop transaction ProseMirror dispatches next.
+   */
+  let dropCopies: boolean | null = null;
   let nextKey = 0;
 
   const isBlock = (node: ProseMirrorNode) => node.type.name === nodeName;
@@ -169,8 +184,7 @@ export function createH5PPastePlugin({
           tracked = kept;
         }
 
-        const copies =
-          tr.getMeta('uiEvent') === 'paste' ? pastedCopies(tr) : [];
+        const copies = blocksToCopy(tr);
         if (copies.length > 0) {
           return { tracked: [...tracked, ...copies], lastPaste: copies };
         }
@@ -181,6 +195,11 @@ export function createH5PPastePlugin({
       handleDOMEvents: {
         copy: recordClipboard,
         cut: recordClipboard,
+      },
+      handleDrop: (_view, _event, _slice, moved) => {
+        dropCopies = !moved;
+        // Let ProseMirror insert the dropped content as usual.
+        return false;
       },
     },
     view: () => ({
@@ -197,18 +216,32 @@ export function createH5PPastePlugin({
     }),
   });
 
-  function pastedCopies(tr: Transaction): TrackedBlock[] {
+  /** Blocks inserted by `tr` that need a copy of their activity. */
+  function blocksToCopy(tr: Transaction): TrackedBlock[] {
+    const uiEvent = tr.getMeta('uiEvent');
+
+    if (uiEvent === 'drop') {
+      const copies = dropCopies;
+      dropCopies = null;
+      // A move keeps its activity; a dropped copy always needs its own.
+      return copies ? track(insertedBlocks(tr)) : [];
+    }
+
+    if (uiEvent !== 'paste') return [];
     const blocks = insertedBlocks(tr);
     if (blocks.length === 0) return [];
     const counts = countIds(tr.doc);
+    return track(
+      blocks.filter(([, node]) => {
+        const id = node.attrs.activityId as string;
+        return (counts.get(id) ?? 0) > 1 || !clipboardIds.has(id);
+      }),
+    );
+  }
+
+  function track(blocks: [number, ProseMirrorNode][]): TrackedBlock[] {
     return blocks
-      .filter(([, node]) => {
-        const id = node.attrs.activityId;
-        return (
-          isActivityId(id) &&
-          ((counts.get(id) ?? 0) > 1 || !clipboardIds.has(id))
-        );
-      })
+      .filter(([, node]) => isActivityId(node.attrs.activityId))
       .map(([pos, node]) => ({
         key: nextKey++,
         pos,
