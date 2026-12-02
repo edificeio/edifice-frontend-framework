@@ -39,8 +39,9 @@
     line-height: 1.6;
     overflow-wrap: anywhere;
 
+    // Own line, as wide as its text (unlike `display: block`).
     strong {
-      display: inline-block;
+      display: table;
       margin: var(--primitive-spacer-4) 0;
       padding: 0 var(--primitive-spacer-12);
       color: var(--primitive-white);
