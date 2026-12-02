@@ -11,7 +11,10 @@
 
   // Two columns: the catchphrase wraps in the first one, the second one is
   // reserved for the envelope of the illustration so that the text never
-  // overlaps it, whatever its length.
+  // overlaps it, whatever its length. The illustration keeps its natural
+  // height, anchored bottom right: when a long catchphrase makes the banner
+  // taller, the envelope does not grow into the text column.
+  // TODO(IMPULS-6399): replace the placeholder illustration with the design team's export
   &__banner {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 35%;
@@ -20,7 +23,7 @@
     padding: var(--primitive-spacer-24) var(--primitive-spacer-32);
     background: var(--primitive-yellow-100)
       url('./images/moderation/report-illustration.svg') no-repeat right
-      center / cover;
+      bottom / auto 233px;
     border-radius: var(--primitive-border-radius-md);
 
     @include medias.respond-below('tablet') {

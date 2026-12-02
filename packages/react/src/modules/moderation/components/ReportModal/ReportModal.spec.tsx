@@ -102,6 +102,18 @@ describe('ReportModal', () => {
       radios.forEach((radio) => expect(radio).not.toBeChecked());
     });
 
+    it('names the reasons group for assistive technologies', async () => {
+      const { user } = renderModal();
+
+      await goToForm(user);
+
+      expect(
+        screen.getByRole('radiogroup', {
+          name: "Merci d'indiquer le motif pour aider l'administrateur à traiter le signalement.",
+        }),
+      ).toBeInTheDocument();
+    });
+
     it('enables the submit button once a reason is selected', async () => {
       const { user } = renderModal();
       await goToForm(user);

@@ -39,7 +39,12 @@ export function ReportFormStep({
         onSubmit();
       }}
     >
-      <div className="d-flex flex-column gap-12" role="radiogroup">
+      <div
+        className="d-flex flex-column gap-12"
+        role="radiogroup"
+        aria-label={t('moderation.report.subtitle')}
+        aria-required="true"
+      >
         {REPORT_REASONS.map((value) => (
           <Radio
             key={value}

@@ -39,8 +39,9 @@ export const createModerationService = (baseURL: string) => ({
       ? { ...payload, comment }
       : payload;
 
+    let result: CreateCaseResult | undefined;
     try {
-      return await http.postJson<CreateCaseResult>(
+      result = await http.postJson<CreateCaseResult>(
         `${baseURL}/moderation/api/v1/cases`,
         body,
         // The report modal shows its own toasts: skip the global error event.
@@ -54,5 +55,12 @@ export const createModerationService = (baseURL: string) => ({
         (errorBody as { type?: string } | undefined)?.type,
       );
     }
+
+    // A 2xx answer without case id is not a created report (e.g. a login
+    // page served once the session expired).
+    if (typeof result?.id !== 'string') {
+      throw new ModerationApiError(http.latestResponse?.status ?? 500);
+    }
+    return result;
   },
 });

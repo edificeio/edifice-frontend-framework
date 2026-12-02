@@ -109,6 +109,18 @@ describe('moderationService.createCase', () => {
   });
 });
 
+describe('moderationService.createCase without case id', () => {
+  it('rejects a successful answer that holds no case id', async () => {
+    // e.g. a login page served with a 200 status once the session expired
+    respondWith(200, '<html>login</html>');
+
+    const error = await captureError(service.createCase(payload));
+
+    expect(error).toBeInstanceOf(ModerationApiError);
+    expect(isAlreadyReportedError(error)).toBe(false);
+  });
+});
+
 describe('isAlreadyReportedError', () => {
   it('ignores errors that do not come from the moderation API', () => {
     expect(isAlreadyReportedError(new Error('boom'))).toBe(false);
