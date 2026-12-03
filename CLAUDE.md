@@ -32,7 +32,7 @@ Monorepo publiant les **packages `@edifice.io/*`** consommés par les apps Edifi
 | Build des packages | `pnpm build` <!-- turbo run build --filter=./packages/** --> |
 | Tests | `pnpm test` <!-- turbo run test --filter=./packages/react --> |
 | Lint | `pnpm lint` |
-| Typecheck | `pnpm typecheck` <!-- turbo run typecheck, packages + tools + apps/docs --> |
+| Typecheck | `pnpm typecheck` <!-- turbo run typecheck, packages + tools + apps/docs + apps/tiptap-playground --> |
 | Format | `pnpm format` |
 | Fix lint | `pnpm fix` |
 | Régénérer les icônes | `pnpm --filter @edifice.io/react generate:icons` <!-- svgr … --silent --> |

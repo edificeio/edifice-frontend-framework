@@ -40,7 +40,7 @@
     "test:impact-analyzer": "turbo run test --filter=./tools/**",
     "test:coverage": "turbo run test:coverage --filter=./packages/react",
     "test:coverage:client": "turbo run test:coverage --filter=./packages/client",
-    "typecheck": "turbo run typecheck --filter=./packages/** --filter=./tools/** --filter=./apps/docs"
+    "typecheck": "turbo run typecheck --filter=./packages/** --filter=./tools/** --filter=./apps/docs --filter=./apps/tiptap-playground"
   },
   "devDependencies": {
     "@chromatic-com/storybook": "5.1.2",
