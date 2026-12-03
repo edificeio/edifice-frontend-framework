@@ -15,10 +15,10 @@
     "isolatedModules": true,
     "noEmit": true,
     "jsx": "react-jsx",
+    "types": ["node"],
     "paths": {
       "@images/*": ["./node_modules/@edifice.io/bootstrap/dist/images/*"]
     }
   },
-  "include": ["src", "i18n.ts"],
-  "references": [{ "path": "./tsconfig.node.json" }]
+  "include": ["src", "i18n.ts", ".storybook/**/*"]
 }

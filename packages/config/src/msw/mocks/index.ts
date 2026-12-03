@@ -6,6 +6,7 @@ export { handlers as blogHandlers } from './blog';
 export { handlers as calendarHandlers } from './calendar';
 export { handlers as carnetDeBordHandlers } from './carnetDeBord';
 export { handlers as commonHandlers } from './common';
+export { handlers as conversationHandlers } from './conversation';
 export { handlers as publicConfigHandlers } from './config';
 export { handlers as rssHandlers } from './rss';
 export { handlers as screenTimeHandlers } from './screenTime';

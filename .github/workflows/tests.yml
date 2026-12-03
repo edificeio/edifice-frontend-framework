@@ -31,6 +31,22 @@ jobs:
               - 'packages/vite-plugins/**'
               - '.github/workflows/tests.yml'
 
+  typecheck:
+    name: 'Typecheck — packages & tools'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: pnpm/action-setup@v4
+      - name: Install, build, typecheck
+        # Not path-filtered: a type change in one package can break its dependents.
+        run: |
+          pnpm install
+          pnpm run build
+          pnpm run typecheck
+
   test-react:
     name: '@edifice.io/react — lint, format, test (coverage)'
     needs: changes

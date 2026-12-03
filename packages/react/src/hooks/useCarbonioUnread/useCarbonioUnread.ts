@@ -7,8 +7,9 @@ const CARBONIO_PREAUTH_WORKFLOW =
   'org.entcore.auth.controllers.CarbonioPreauthController|preauth';
 
 const useCarbonioUnread = () => {
+  // A single workflow name always resolves to a boolean (undefined while loading).
   const hasCarbonioWorkflow =
-    useHasWorkflow(CARBONIO_PREAUTH_WORKFLOW) || false;
+    useHasWorkflow(CARBONIO_PREAUTH_WORKFLOW) === true;
 
   const { data } = useQuery({
     queryKey: ['carbonio', 'unread', 'count'],

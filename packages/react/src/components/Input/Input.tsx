@@ -55,8 +55,8 @@ export interface InputProps extends Omit<
   /**
    * Show a built-in clear (×) button while the field is focused. Opt-in:
    * several consumers render their own clear affordance already (e.g.
-   * `SearchBar`), and a broad audit of every `Input` usage hasn't been done
-   * yet — see INPUT-MIGRATION-PLAN.md §07.
+   * `SearchBar`), and making it the default would require auditing every
+   * `Input` usage in the consumer apps first.
    */
   clearable?: boolean;
 }
