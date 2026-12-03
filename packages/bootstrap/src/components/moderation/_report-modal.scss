@@ -9,27 +9,40 @@
     gap: var(--primitive-spacer-24);
   }
 
-  // Two columns: the catchphrase wraps in the first one, the second one is
-  // reserved for the envelope of the illustration so that the text never
-  // overlaps it, whatever its length. The illustration keeps its natural
-  // height, anchored bottom right: when a long catchphrase makes the banner
-  // taller, the envelope does not grow into the text column.
-  // TODO(IMPULS-6399): replace the placeholder illustration with the design team's export
+  // Two columns: the catchphrase wraps in the first one, the envelope sits in
+  // the second one, so the text never overlaps it, whatever its length. On
+  // small screens, the envelope goes under the text.
   &__banner {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 35%;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--primitive-spacer-24);
     align-items: center;
     min-height: 233px;
     padding: var(--primitive-spacer-24) var(--primitive-spacer-32);
-    background: var(--primitive-yellow-100)
-      url('./images/moderation/report-illustration.svg') no-repeat right
-      bottom / auto 233px;
+    background:
+      url('./images/moderation/edifice-shape-quarter.svg') no-repeat right
+        bottom,
+      url('./images/moderation/background-moderation.svg') no-repeat center /
+        cover,
+      var(--primitive-yellow-100);
     border-radius: var(--primitive-border-radius-md);
 
     @include medias.respond-below('tablet') {
       grid-template-columns: minmax(0, 1fr);
-      background-image: none;
+      justify-items: center;
       min-height: auto;
+      padding: var(--primitive-spacer-24);
+    }
+  }
+
+  &__envelope {
+    display: block;
+    width: 196px;
+    max-width: 100%;
+    height: auto;
+
+    @include medias.respond-below('tablet') {
+      width: 160px;
     }
   }
 

@@ -59,6 +59,16 @@ describe('ReportModal', () => {
       expect(screen.getByText('protéger les gens').tagName).toBe('STRONG');
     });
 
+    it('shows the envelope as a decorative image', () => {
+      renderModal();
+
+      // Decorative: hidden from assistive technologies, the text says it all.
+      expect(screen.getByTestId('moderation-report-envelope')).toHaveAttribute(
+        'alt',
+        '',
+      );
+    });
+
     it('names the author who will not know who reported', () => {
       renderModal({ author: 'LINDO Chloé' });
 

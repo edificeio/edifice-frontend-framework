@@ -1,3 +1,4 @@
+import envelope from '@edifice.io/bootstrap/dist/images/moderation/envelope-moderation.webp';
 import { Trans, useTranslation } from 'react-i18next';
 import { Alert } from '../../../../components';
 
@@ -19,6 +20,14 @@ export function ReportWarningStep({ author }: ReportWarningStepProps) {
         <p className="report-modal__catchphrase">
           <Trans i18nKey="moderation.report.catchphrase" />
         </p>
+        <img
+          className="report-modal__envelope"
+          src={envelope}
+          alt=""
+          width={196}
+          height={212}
+          data-testid="moderation-report-envelope"
+        />
       </div>
       <Alert type="info">
         {author
