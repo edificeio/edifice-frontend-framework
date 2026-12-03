@@ -11,7 +11,7 @@
 
   // Two columns: the catchphrase wraps in the first one, the envelope sits in
   // the second one, so the text never overlaps it, whatever its length. On
-  // small screens, the envelope goes under the text.
+  // small screens, the envelope is hidden to keep the modal short.
   &__banner {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
@@ -29,7 +29,6 @@
 
     @include medias.respond-below('tablet') {
       grid-template-columns: minmax(0, 1fr);
-      justify-items: center;
       min-height: auto;
       padding: var(--primitive-spacer-24);
     }
@@ -42,7 +41,7 @@
     height: auto;
 
     @include medias.respond-below('tablet') {
-      width: 160px;
+      display: none;
     }
   }
 
