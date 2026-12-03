@@ -27,10 +27,15 @@
       var(--primitive-yellow-100);
     border-radius: var(--primitive-border-radius-md);
 
+    // Small screens: one column, and the Edifice shape at 75% of its
+    // size (172x160) while the background still covers the banner.
     @include medias.respond-below('tablet') {
       grid-template-columns: minmax(0, 1fr);
       min-height: auto;
       padding: var(--primitive-spacer-24);
+      background-size:
+        129px 120px,
+        cover;
     }
   }
 
