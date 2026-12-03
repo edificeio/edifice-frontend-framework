@@ -5,7 +5,7 @@ import { NextcloudFolderNode } from '../../../hooks/useNextcloudSearch/useNextcl
 
 const { role, getFileUrl, useThumbnail, useNextcloudSearch, useUser } =
   vi.hoisted(() => ({
-    role: vi.fn(() => 'doc'),
+    role: vi.fn<(contentType: string) => string>(() => 'doc'),
     getFileUrl: vi.fn(() => '/preview'),
     useThumbnail: vi.fn(() => false),
     useNextcloudSearch: vi.fn(),
@@ -50,7 +50,7 @@ function defaultSearch() {
     isAuthError: false,
     refetchAuthStatus: vi.fn(),
     loadContent: vi.fn(),
-    loadError: null,
+    loadError: null as Error | null,
   };
 }
 

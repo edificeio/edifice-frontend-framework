@@ -21,6 +21,9 @@
   "sideEffects": false,
   "type": "module",
   "main": "src/index.ts",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
   "devDependencies": {
     "typescript": "catalog:",
     "vite": "catalog:",

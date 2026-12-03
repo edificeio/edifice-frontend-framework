@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '~/setup';
+import { act, fireEvent, render, screen } from '~/setup';
 
 import Header from './Header';
 
@@ -395,11 +395,13 @@ describe('homepage Header', () => {
       expect(trigger).toHaveAttribute('aria-expanded', 'true');
     });
 
-    it('opens on click on mobile/tablet, without navigating', () => {
+    it('opens on click on mobile/tablet, without navigating', async () => {
       setup({ isDesktop: false });
       const link = screen.getByTestId('header-my-apps-button');
 
       const dispatched = fireEvent.click(link);
+      // floating-ui positions the opened popover asynchronously.
+      await act(async () => {});
 
       expect(dispatched).toBe(false); // preventDefault() was called
       expect(link).toHaveAttribute('aria-expanded', 'true');
@@ -408,10 +410,22 @@ describe('homepage Header', () => {
     it('navigates on click on desktop', () => {
       setup({ isDesktop: true });
       const link = screen.getByTestId('header-my-apps-button');
+      // Record whether the Header let the navigation through, then cancel it
+      // anyway: jsdom does not implement navigation and would log an error.
+      let navigationPrevented: boolean | undefined;
+      const cancelNavigation = (event: MouseEvent) => {
+        navigationPrevented = event.defaultPrevented;
+        event.preventDefault();
+      };
+      window.addEventListener('click', cancelNavigation);
 
-      const dispatched = fireEvent.click(link);
+      try {
+        fireEvent.click(link);
+      } finally {
+        window.removeEventListener('click', cancelNavigation);
+      }
 
-      expect(dispatched).toBe(true); // preventDefault() was not called
+      expect(navigationPrevented).toBe(false);
     });
 
     it('closes when clicking outside, on mobile/tablet', async () => {

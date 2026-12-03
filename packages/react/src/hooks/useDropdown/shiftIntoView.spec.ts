@@ -12,11 +12,17 @@ const createPlatform = (
   reference: Rect,
   floating: Rect,
   clipping: Rect,
-): Platform => ({
-  getElementRects: () => ({ reference, floating }),
-  getClippingRect: () => clipping,
-  getDimensions: () => ({ width: floating.width, height: floating.height }),
-});
+): Platform => {
+  // Only the methods computePosition and detectOverflow call on this path are
+  // implemented: the DOM-specific ones are optional at runtime, but required
+  // by the DOM Platform type, hence the cast.
+  const platform = {
+    getElementRects: () => ({ reference, floating }),
+    getClippingRect: () => clipping,
+    getDimensions: () => ({ width: floating.width, height: floating.height }),
+  } satisfies Partial<Platform>;
+  return platform as unknown as Platform;
+};
 
 const position = (
   placement: Placement,

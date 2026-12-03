@@ -170,7 +170,10 @@ describe('useTimelineNotificationCount', () => {
           type: 'BLOG',
           resourceIds: ['blog1'],
         }),
-      { wrapper: createWrapper(), initialProps: { since: at(9) } },
+      {
+        wrapper: createWrapper(),
+        initialProps: { since: at(9) as Date | undefined },
+      },
     );
 
     await waitFor(() => expect(result.current.counts.blog1).toBe(1));

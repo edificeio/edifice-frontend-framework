@@ -1,6 +1,6 @@
 import { createRef } from 'react';
 
-import { render, screen } from '~/setup';
+import { render, screen, silenceExpectedRenderError } from '~/setup';
 import Card from './Card';
 
 describe('Card', () => {
@@ -152,14 +152,14 @@ describe('Card', () => {
 
   it('refuses to render a context-aware part outside of a Card', () => {
     // The context guard keeps a misplaced part from failing silently.
-    const consoleError = vi
-      .spyOn(console, 'error')
-      .mockImplementation(() => {});
+    const restore = silenceExpectedRenderError();
 
-    expect(() => render(<Card.Image imageSrc="/cover.png" />)).toThrow(
-      'Cannot be rendered outside the Card component',
-    );
-
-    consoleError.mockRestore();
+    try {
+      expect(() => render(<Card.Image imageSrc="/cover.png" />)).toThrow(
+        'Cannot be rendered outside the Card component',
+      );
+    } finally {
+      restore();
+    }
   });
 });

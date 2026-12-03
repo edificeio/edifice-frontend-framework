@@ -11,18 +11,11 @@
     "url": "git+https://github.com/edificeio/edifice-frontend-framework.git",
     "directory": "apps/docs"
   },
-  "exports": {
-    ".": {
-      "import": "./index.mjs",
-      "require": "./index.js"
-    }
-  },
-  "main": "./index.js",
-  "types": "./index.d.ts",
   "scripts": {
     "build": "storybook build --docs -o dist/",
     "docs": "storybook dev -p 6006",
-    "preview": "npx http-server dist/"
+    "preview": "npx http-server dist/",
+    "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
     "@edifice.io/bootstrap": "workspace:*",
@@ -38,6 +31,9 @@
   },
   "devDependencies": {
     "@edifice.io/config": "workspace:*",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
     "remark-gfm": "4.0.1",
     "vite": "catalog:"
   }
