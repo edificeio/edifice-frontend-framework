@@ -548,6 +548,7 @@ i18n.use(initReactI18next).init({
           "L'auteur du contenu ne saura pas qui l'a signalé, seul l'administrateur sera informé.",
         'moderation.report.subtitle':
           "Merci d'indiquer le motif pour aider l'administrateur à traiter le signalement.",
+        'moderation.report.reason.label': 'Motif du signalement',
         'moderation.report.reason.FAKE_NEWS': 'Fausses informations',
         'moderation.report.reason.HARASSMENT': 'Harcèlement',
         'moderation.report.reason.NUDITY': 'Nudité',
