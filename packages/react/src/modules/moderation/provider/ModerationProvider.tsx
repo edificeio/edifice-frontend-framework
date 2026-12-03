@@ -5,12 +5,6 @@ import type { OpenReportOptions } from '../types';
 
 export interface ModerationProviderProps {
   children: ReactNode;
-  // TODO(IMPULS-6399): remove once the real workflow key is known
-  /**
-   * Temporary: forces the result of `useCanReport`, to test the report flow
-   * before the workflow right exists.
-   */
-  canReportOverride?: boolean;
 }
 
 interface OpenedReport {
@@ -23,10 +17,7 @@ interface OpenedReport {
  * Renders the report modal once for the whole app, opened with
  * `useReportModal().openReport(options)`.
  */
-export function ModerationProvider({
-  children,
-  canReportOverride,
-}: ModerationProviderProps) {
+export function ModerationProvider({ children }: ModerationProviderProps) {
   const [report, setReport] = useState<OpenedReport | null>(null);
   const openingCount = useRef(0);
 
@@ -37,10 +28,7 @@ export function ModerationProvider({
 
   const closeReport = useCallback(() => setReport(null), []);
 
-  const value = useMemo(
-    () => ({ openReport, canReportOverride }),
-    [openReport, canReportOverride],
-  );
+  const value = useMemo(() => ({ openReport }), [openReport]);
 
   return (
     <ModerationContext.Provider value={value}>

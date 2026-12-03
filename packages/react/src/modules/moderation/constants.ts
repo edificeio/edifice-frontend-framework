@@ -13,6 +13,8 @@ export const REPORT_REASONS: readonly ReportReason[] = [
 /** Maximum length of the report comment. */
 export const COMMENT_MAX_LENGTH = 250;
 
-// TODO(IMPULS-6399): replace with the real workflow key
-/** Workflow right required to create a report. */
+/**
+ * Workflow right required to create a report. Single source of truth: the
+ * hook, the tests and the Storybook mocks all read this constant.
+ */
 export const MODERATION_CREATE_WORKFLOW = 'moderation.user.create.feature';

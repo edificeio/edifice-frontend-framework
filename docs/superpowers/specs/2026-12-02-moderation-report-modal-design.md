@@ -76,7 +76,7 @@ export interface OpenReportOptions {
   onSuccess?: (result: { caseId: string }) => void;
 }
 
-<ModerationProvider canReportOverride?>{children}</ModerationProvider>
+<ModerationProvider>{children}</ModerationProvider>
 useReportModal(): { openReport: (options: OpenReportOptions) => void }
 useCanReport(): boolean
 ```
@@ -84,7 +84,7 @@ useCanReport(): boolean
 - `useReportModal()` lève une erreur explicite s'il est appelé hors du provider (`useReportModal must be used within ModerationProvider`).
 - Si `openReport` est appelé alors que la modale est déjà ouverte, les nouvelles options remplacent les anciennes et la modale revient à l'écran 1 (*choix de Claude*).
 - Chaque ouverture repart de zéro : écran 1, aucun motif sélectionné, commentaire vide.
-- `useCanReport()` s'appuie sur `useHasWorkflow` avec une constante `MODERATION_CREATE_WORKFLOW` provisoire, marquée `// TODO(IMPULS-6399): replace with the real workflow key`. Il renvoie `false` tant que les droits ne sont pas chargés. **Override temporaire** : `ModerationProvider` accepte une prop `canReportOverride?: boolean`. Quand elle est définie, `useCanReport()` renvoie sa valeur au lieu de consulter le droit, ce qui permet de tester de bout en bout dans une vraie app avant d'avoir la clé. Cette prop est marquée `// TODO(IMPULS-6399): remove once the real workflow key is known` et documentée comme temporaire dans la story. C'est à l'app appelante de masquer son bouton « Signaler » selon ce hook : la modale ne vérifie pas le droit. Si l'app oublie, le backend renvoie un 403, qui est traité comme une erreur.
+- `useCanReport()` s'appuie sur `useHasWorkflow('moderation.user.create.feature')` (constante `MODERATION_CREATE_WORKFLOW`). Il renvoie `false` tant que les droits ne sont pas chargés. La clé est confirmée : l'override temporaire `canReportOverride` prévu au départ a été retiré. La clé n'est écrite qu'à un endroit, `constants.ts` : le hook, les tests et le mock Storybook (la story ajoute le droit à l'utilisateur mocké) lisent la constante. C'est à l'app appelante de masquer son bouton « Signaler » selon ce hook : la modale ne vérifie pas le droit. Si l'app oublie, le backend renvoie un 403, qui est traité comme une erreur.
 
 ### Écran 1 — avertissement
 
@@ -168,6 +168,5 @@ Les libellés français sont ajoutés aux stories Storybook (`apps/docs/i18n.ts`
 
 ## Points en attente
 
-- La **clé workflow** exacte, à récupérer auprès du backend. En attendant, on utilise `canReportOverride`.
 - ~~L'export de l'illustration sans texte~~ : fourni le 2026-12-03.
 - L'emplacement des **traductions** côté entcore.
