@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { UseFormRegister } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { FormControl, Label, Radio, TextArea } from '../../../../components';
@@ -29,6 +30,13 @@ export function ReportFormStep({
   onSubmit,
 }: ReportFormStepProps) {
   const { t } = useTranslation();
+  const reasonsRef = useRef<HTMLDivElement>(null);
+
+  // The "Next" button turns into the disabled submit button, which drops the
+  // keyboard focus: give it to the first reason so it stays in the modal.
+  useEffect(() => {
+    reasonsRef.current?.querySelector<HTMLInputElement>('input')?.focus();
+  }, []);
 
   return (
     <form
@@ -40,6 +48,7 @@ export function ReportFormStep({
       }}
     >
       <div
+        ref={reasonsRef}
         className="d-flex flex-column gap-12"
         role="radiogroup"
         aria-label={t('moderation.report.subtitle')}

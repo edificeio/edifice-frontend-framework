@@ -95,6 +95,19 @@ describe('ReportModal', () => {
   });
 
   describe('form step', () => {
+    it('moves the keyboard focus to the first reason', async () => {
+      const { user } = renderModal();
+
+      screen.getByTestId('moderation-report-next').focus();
+      await user.keyboard('{Enter}');
+
+      await waitFor(() =>
+        expect(
+          screen.getByTestId('moderation-report-reason-FAKE_NEWS'),
+        ).toHaveFocus(),
+      );
+    });
+
     it('lists the reasons in order with none selected', async () => {
       const { user } = renderModal();
 
