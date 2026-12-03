@@ -5,7 +5,8 @@ const meta: Meta<typeof LogoBeta> = {
   title: 'Layout/LogoBeta',
   component: LogoBeta,
   args: {
-    src: '/assets/img/illustrations/logo.png',
+    // Relative: Storybook is deployed under a sub-path on GitHub Pages.
+    src: './assets/img/illustrations/logo.png',
     is1d: false,
     translate: 'Retour accueil',
   },
