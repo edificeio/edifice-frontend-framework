@@ -131,9 +131,7 @@ describe('ReportModal', () => {
       await goToForm(user);
 
       expect(
-        screen.getByRole('radiogroup', {
-          name: "Merci d'indiquer le motif pour aider l'administrateur à traiter le signalement.",
-        }),
+        screen.getByRole('radiogroup', { name: 'Motif du signalement' }),
       ).toBeInTheDocument();
     });
 

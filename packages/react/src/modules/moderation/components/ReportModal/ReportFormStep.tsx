@@ -51,7 +51,7 @@ export function ReportFormStep({
         ref={reasonsRef}
         className="d-flex flex-column gap-12"
         role="radiogroup"
-        aria-label={t('moderation.report.subtitle')}
+        aria-label={t('moderation.report.reason.label')}
         aria-required="true"
       >
         {REPORT_REASONS.map((value) => (
