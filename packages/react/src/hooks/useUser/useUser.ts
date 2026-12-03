@@ -1,4 +1,5 @@
 import { IUserDescription, IUserInfo } from '@edifice.io/client';
+import noAvatar from '@edifice.io/bootstrap/dist/images/avatar/no-avatar.svg';
 import { useEdificeClient } from '../../providers/EdificeClientProvider/EdificeClientProvider.hook';
 import { useEdificeTheme } from '../../providers/EdificeThemeProvider/EdificeThemeProvider.hook';
 
@@ -15,7 +16,11 @@ export default function useUser(): useUserProps {
   function avatarUrl(): string {
     let avatar = userDescription?.picture;
     if (!avatar || avatar === 'no-avatar.jpg' || avatar === 'no-avatar.svg') {
-      avatar = `${theme?.basePath}/img/illustrations/no-avatar.svg`;
+      // Until the theme is loaded there is no basePath: use the bundled default
+      // avatar rather than requesting `undefined/img/...` (404).
+      avatar = theme?.basePath
+        ? `${theme.basePath}/img/illustrations/no-avatar.svg`
+        : noAvatar;
     }
     return avatar;
   }

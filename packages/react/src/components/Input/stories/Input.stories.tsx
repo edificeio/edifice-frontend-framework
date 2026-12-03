@@ -357,3 +357,24 @@ export const CharacterCount: Story = {
     },
   },
 };
+
+export const Clearable: Story = {
+  render: Template,
+
+  args: {
+    size: 'md',
+    type: 'text',
+    placeholder: 'Enter text',
+    defaultValue: 'Click in the field to show the clear button',
+    clearable: true,
+  },
+
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'With `clearable`, a clear (×) button appears while the field is focused and not empty. Clicking it empties the field and fires `onChange`. Opt-in, disabled by default.',
+      },
+    },
+  },
+};

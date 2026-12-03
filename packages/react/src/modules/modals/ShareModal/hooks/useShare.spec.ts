@@ -175,7 +175,9 @@ describe('useShare', () => {
         .spyOn(console, 'error')
         .mockImplementation(() => undefined);
       getActionsForApp.mockResolvedValue([readAction]);
-      getRightsForResource.mockRejectedValue(new Error('network error'));
+      // `Once`: clearAllMocks() does not reset implementations, so a
+      // persistent rejection would leak into the following tests.
+      getRightsForResource.mockRejectedValueOnce(new Error('network error'));
 
       renderHook(() => useShare({ ...baseProps, resourceId: 'resource-1' }), {
         wrapper,

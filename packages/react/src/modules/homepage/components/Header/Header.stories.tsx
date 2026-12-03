@@ -19,8 +19,9 @@ import Header from './Header';
  */
 const avatarHandlers = [
   http.get('/userbook/avatar/:id', async () => {
+    // Relative: Storybook is deployed under a sub-path on GitHub Pages.
     const response = await fetch(
-      bypass('/assets/img/avatars/header-test-avatar.png'),
+      bypass('./assets/img/avatars/header-test-avatar.png'),
     );
     return HttpResponse.arrayBuffer(await response.arrayBuffer(), {
       headers: { 'Content-Type': 'image/png' },

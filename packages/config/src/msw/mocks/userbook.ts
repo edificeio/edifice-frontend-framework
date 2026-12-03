@@ -15,6 +15,15 @@ let timelinePreference = {
   config: {},
 };
 
+// Neutral placeholder served when an avatar is loaded as an image (no thumbnail).
+const AVATAR_PLACEHOLDER_SVG =
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" fill="#e3e8f2"/><circle cx="20" cy="15" r="7" fill="#909dbd"/><path d="M6 38c0-8 6-12 14-12s14 4 14 12z" fill="#909dbd"/></svg>';
+
+const avatarPlaceholder = () =>
+  new HttpResponse(AVATAR_PLACEHOLDER_SVG, {
+    headers: { 'Content-Type': 'image/svg+xml' },
+  });
+
 export const handlers = [
   http.get(
     `/userbook/preference/${ONBOARDING_MODAL_PREFERENCE_IDENTIFIER}`,
@@ -101,7 +110,7 @@ export const handlers = [
       const thumbnail = url.searchParams.get('thumbnail');
 
       if (thumbnail !== '100x100') {
-        return HttpResponse.json({ error: 'Not Found' }, { status: 404 });
+        return avatarPlaceholder();
       }
 
       return HttpResponse.text(
@@ -116,7 +125,7 @@ export const handlers = [
       const thumbnail = url.searchParams.get('thumbnail');
 
       if (thumbnail !== '100x100') {
-        return HttpResponse.json({ error: 'Not Found' }, { status: 404 });
+        return avatarPlaceholder();
       }
 
       return HttpResponse.text(
@@ -129,10 +138,14 @@ export const handlers = [
     const thumbnail = url.searchParams.get('thumbnail');
 
     if (thumbnail !== '100x100') {
-      return HttpResponse.json({ error: 'Not Found' }, { status: 404 });
+      return avatarPlaceholder();
     }
 
     return HttpResponse.text('https://mdbcdn.b-cdn.net/img/new/avatars/1.webp');
+  }),
+  // Messaging (Zimbra) user preference: no expert mode by default.
+  http.get('/userbook/preference/zimbra', () => {
+    return HttpResponse.json({ preference: null });
   }),
   http.get('/userbook/preference/rgpdCookies', () => {
     return HttpResponse.json({ preference: '{"showInfoTip":false}' });
@@ -151,5 +164,13 @@ export const handlers = [
     return HttpResponse.json({
       preference: JSON.stringify(timelinePreference),
     });
+  }),
+  // Homepage widgets: no saved layout, so the default one applies.
+  http.get('/userbook/preference/widgets', () => {
+    return HttpResponse.json({ preference: null });
+  }),
+  // New-gen API returning all of the user's preferences at once.
+  http.get('/userbook/api/preferences', () => {
+    return HttpResponse.json({});
   }),
 ];

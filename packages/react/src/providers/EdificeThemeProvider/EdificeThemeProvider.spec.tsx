@@ -91,6 +91,24 @@ describe('EdificeThemeProvider', () => {
     );
   });
 
+  it('leaves the favicon untouched while the configuration is loading', () => {
+    favicon().setAttribute('href', '/initial.ico');
+    mockConf(undefined);
+
+    renderProvider();
+
+    expect(favicon().getAttribute('href')).toBe('/initial.ico');
+  });
+
+  it('does not crash when the host page has no #favicon link', async () => {
+    favicon()?.remove();
+    mockConf({ basePath: '/assets/themes/cursus', skinName: 'cursus' });
+
+    renderProvider();
+
+    expect(await screen.findByTestId('skin')).toHaveTextContent('cursus');
+  });
+
   it('writes the skin and theme names on the html element', async () => {
     mockConf({ skinName: 'cursus', themeName: 'cursus-theme' });
 

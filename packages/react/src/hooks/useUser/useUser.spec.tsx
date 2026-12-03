@@ -11,6 +11,7 @@ import {
   mockSession,
   mockUser,
 } from '../../providers/MockedProvider/MockedProvider.mocks';
+import noAvatar from '@edifice.io/bootstrap/dist/images/avatar/no-avatar.svg';
 import useUser from './useUser';
 
 /**
@@ -102,5 +103,18 @@ describe('useUser', () => {
     expect(result.current.avatar).toBe(
       '/basepath/img/illustrations/no-avatar.svg',
     );
+  });
+
+  it('falls back to the bundled default avatar while the theme is not loaded', () => {
+    const { result } = renderHook(() => useUser(), {
+      wrapper: createWrapper({
+        user: mockUser,
+        userDescription: { picture: '' },
+        basePath: undefined,
+      }),
+    });
+
+    expect(result.current.avatar).toBe(noAvatar);
+    expect(result.current.avatar).not.toContain('undefined');
   });
 });
