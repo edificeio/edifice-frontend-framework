@@ -90,9 +90,9 @@ useCanReport(): boolean
 
 - L’en-tête affiche le titre traduit selon `module` (voir i18n) et un bouton fermer.
 - Une bannière illustrative avec deux couches :
-  - **Fond** : l'image du décor et de l'enveloppe, **sans texte**. Elle est fournie par la créa, déposée dans `packages/bootstrap/assets/images/moderation/` et importée depuis `@edifice.io/bootstrap/dist/images/moderation/…`, comme les images du 3018.
+  - **Fond** : deux couches CSS fournies par la créa, dans `packages/bootstrap/assets/images/moderation/` : `background-moderation.svg` en `cover`, et `edifice-shape-quarter.svg` en bas à droite, à sa taille d'origine, sans répétition.
   - **Texte** : affiché avec `<Trans>` et une clé HTML, `Signaler c'est pour <strong>protéger les gens</strong> pas pour jouer !`. Le `<strong>` est en blanc sur fond bleu, en `display: block` (ou `inline-block`) pour forcer les retours à la ligne.
-  - **Mise en page** : une grille à deux colonnes. Le texte est à gauche (`1fr`, avec retour à la ligne), l'enveloppe est dans une colonne réservée à droite, dont la largeur est fixe ou en pourcentage. Le texte ne peut donc jamais recouvrir l'enveloppe, quelle que soit sa longueur. Sur un écran étroit, l'enveloppe peut passer sous le texte ou être masquée (*choix de Claude, à valider sur la maquette mobile s'il y en a une*).
+  - **Mise en page** : une grille à deux colonnes. Le texte est à gauche (`1fr`, avec retour à la ligne). L'enveloppe (`envelope-moderation.webp`, exportée en WebP au double de sa taille d'affichage de 196×212) est une image décorative (`alt=""`) dans la colonne de droite, importée depuis `@edifice.io/bootstrap/dist/images/moderation/`. Le texte ne peut donc jamais la recouvrir. Sur petit écran, la grille passe sur une colonne et l'enveloppe, réduite à 160 px, se place sous le texte.
 - Une alerte de type info (`Alert`) affiche :
   - avec `author` : « {{author}} ne saura pas qui l'a signalé, seul l'administrateur sera informé. »
   - sans `author` : « L'auteur du contenu ne saura pas qui l'a signalé, seul l'administrateur sera informé. »
@@ -129,7 +129,7 @@ packages/react/src/modules/moderation/
   services/api/moderationService.ts   # createCase(payload) via odeServices.http()
   services/queries/…                  # useCreateReport (TanStack Query mutation)
 packages/bootstrap/src/components/moderation/_report-modal.scss
-packages/bootstrap/assets/images/moderation/<illustration>
+packages/bootstrap/assets/images/moderation/{background-moderation.svg, edifice-shape-quarter.svg, envelope-moderation.webp}
 ```
 
 - Ajouter le sous-export `./moderation` dans `packages/react/package.json` et l'entrée dans `packages/react/vite.config.ts`, comme pour `homepage` ou `modals`.
@@ -169,5 +169,5 @@ Les libellés français sont ajoutés aux stories Storybook (`apps/docs/i18n.ts`
 ## Points en attente
 
 - La **clé workflow** exacte, à récupérer auprès du backend. En attendant, on utilise `canReportOverride`.
-- L'**export de l'illustration sans texte**, à demander à la créa.
+- ~~L'export de l'illustration sans texte~~ : fourni le 2026-12-03.
 - L'emplacement des **traductions** côté entcore.
