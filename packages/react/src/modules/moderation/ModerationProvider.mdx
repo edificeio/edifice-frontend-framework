@@ -79,9 +79,7 @@ function ReportButton({ message }: { message: Message }) {
 
 ## Rights
 
-`useCanReport()` tells whether the user owns the workflow right to report. It returns `false` until the rights are loaded. The modal does not check the right itself: hide your report button with this hook.
-
-**Temporary:** the real workflow key is not known yet. Pass `canReportOverride` to `ModerationProvider` to force the result of `useCanReport` while testing. This prop will be removed.
+`useCanReport()` tells whether the user owns the workflow right to report (`MODERATION_CREATE_WORKFLOW` in `constants.ts`, the only place to change it). It returns `false` until the rights are loaded. The modal does not check the right itself: hide your report button with this hook.
 
 ## Translations
 

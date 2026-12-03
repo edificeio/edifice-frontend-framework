@@ -1,6 +1,5 @@
-import type { ReactNode } from 'react';
 import { renderHook, waitFor } from '~/setup';
-import { ModerationProvider } from '../provider/ModerationProvider';
+import { MODERATION_CREATE_WORKFLOW } from '../constants';
 import { useCanReport } from './useCanReport';
 
 const { hasWorkflowRight } = vi.hoisted(() => ({
@@ -18,52 +17,28 @@ vi.mock('@edifice.io/client', async (importOriginal) => {
   };
 });
 
-function withProvider(canReportOverride?: boolean) {
-  return ({ children }: { children: ReactNode }) => (
-    <ModerationProvider canReportOverride={canReportOverride}>
-      {children}
-    </ModerationProvider>
-  );
-}
-
 describe('useCanReport', () => {
   it('is false until the right is loaded', () => {
     hasWorkflowRight.mockReturnValue(new Promise(() => {}));
 
-    const { result } = renderHook(() => useCanReport(), {
-      wrapper: withProvider(),
-    });
+    const { result } = renderHook(() => useCanReport());
 
     expect(result.current).toBe(false);
   });
 
-  it('follows the workflow right', async () => {
+  it('checks the moderation create workflow right', async () => {
     hasWorkflowRight.mockResolvedValue(true);
 
-    const { result } = renderHook(() => useCanReport(), {
-      wrapper: withProvider(),
-    });
+    const { result } = renderHook(() => useCanReport());
 
     await waitFor(() => expect(result.current).toBe(true));
+    expect(hasWorkflowRight).toHaveBeenCalledWith(MODERATION_CREATE_WORKFLOW);
   });
 
-  it('can be forced on by the provider', async () => {
+  it('is false without the right', async () => {
     hasWorkflowRight.mockResolvedValue(false);
 
-    const { result } = renderHook(() => useCanReport(), {
-      wrapper: withProvider(true),
-    });
-
-    await waitFor(() => expect(hasWorkflowRight).toHaveBeenCalled());
-    expect(result.current).toBe(true);
-  });
-
-  it('can be forced off by the provider', async () => {
-    hasWorkflowRight.mockResolvedValue(true);
-
-    const { result } = renderHook(() => useCanReport(), {
-      wrapper: withProvider(false),
-    });
+    const { result } = renderHook(() => useCanReport());
 
     await waitFor(() => expect(hasWorkflowRight).toHaveBeenCalled());
     expect(result.current).toBe(false);
