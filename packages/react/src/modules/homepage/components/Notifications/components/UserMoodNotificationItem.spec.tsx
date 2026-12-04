@@ -47,7 +47,8 @@ describe('UserMoodNotificationItem', () => {
 
   it.each([
     ['the icon of the mood', 'serene', IconMoodSerene],
-    ['the undefined mood icon for an unknown mood', 'tired', IconMoodUndefined],
+    ['the current icon of a legacy mood', 'proud', IconMoodSerene],
+    ['the undefined mood icon for an unknown mood', 'foo', IconMoodUndefined],
     ['the undefined mood icon without any mood', undefined, IconMoodUndefined],
   ])('displays %s', (_label, mood, ExpectedIcon) => {
     render(
@@ -72,7 +73,8 @@ describe('UserMoodNotificationItem', () => {
 
   it.each([
     ['serene', 'Humeur : serein(e)'],
-    ['tired', 'Humeur non renseignée'],
+    ['proud', 'Humeur : serein(e)'],
+    ['foo', 'Humeur non renseignée'],
     [undefined, 'Humeur non renseignée'],
   ])('gives the icon of the %s mood an accessible name', (mood, label) => {
     render(
