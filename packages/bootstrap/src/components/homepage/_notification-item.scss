@@ -26,6 +26,12 @@
     flex: 1;
   }
 
+  &-mood-icon {
+    width: var(--primitive-numbers-32);
+    height: var(--primitive-numbers-32);
+    flex-shrink: 0;
+  }
+
   &-resource {
     display: inline-flex;
     align-items: center;
