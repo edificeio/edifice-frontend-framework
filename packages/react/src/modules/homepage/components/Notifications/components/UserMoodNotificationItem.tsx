@@ -15,8 +15,8 @@ import {
   IconMoodUndefined,
 } from '../../../../icons/components/mood';
 import CommonNotificationItem from './CommonNotificationItem';
-import type { UserWebNotification } from './notificationAdapter';
 import NotificationItemResource from './NotificationItemResource';
+import type { UserWebNotification } from './notificationAdapter';
 
 export type UserMoodNotificationItemProps = {
   notification: UserWebNotification;
@@ -24,6 +24,23 @@ export type UserMoodNotificationItemProps = {
 };
 
 type MoodIcon = ComponentType<ComponentProps<typeof IconMoodUndefined>>;
+
+/**
+ * The backend still sends the legacy mood codes: maps each of them to the
+ * current mood displayed.
+ */
+const LEGACY_TO_CURRENT_MOODS: Record<string, string> = {
+  happy: 'accomplish',
+  joker: 'determined',
+  sad: 'distracted',
+  angry: 'focus',
+  sick: 'impatient',
+  love: 'inspired',
+  dreamy: 'nervous',
+  proud: 'serene',
+  tired: 'stressed',
+  worried: 'uncertain',
+};
 
 /** Icon and screen reader label of each mood. */
 const MOODS: Record<string, { Icon: MoodIcon; i18nKey: string }> = {
@@ -90,7 +107,10 @@ const UserMoodNotificationItem = ({
   const { params, message, date, uri } = notification;
   const { t } = useTranslation();
   const userName = t(params.username);
-  const mood = (params.mood && MOODS[params.mood]) || UNDEFINED_MOOD;
+  // Current mood codes are accepted as is, in case the backend sends them.
+  const moodCode =
+    params.mood && (LEGACY_TO_CURRENT_MOODS[params.mood] ?? params.mood);
+  const mood = (moodCode && MOODS[moodCode]) || UNDEFINED_MOOD;
   const moodTitleId = useId();
   return (
     <CommonNotificationItem
