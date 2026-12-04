@@ -8,6 +8,8 @@ export type NotificationItemProps = {
   uri?: string;
   children?: ReactNode;
   menu?: ReactNode;
+  /** Optional content displayed at the right of the message. */
+  messageSuffix?: ReactNode;
 };
 
 /**
@@ -28,6 +30,7 @@ const CommonNotificationItem = ({
   uri,
   children,
   menu,
+  messageSuffix,
 }: NotificationItemProps) => {
   const { formatTimeAgo, formatDate } = useDate();
 
@@ -47,10 +50,13 @@ const CommonNotificationItem = ({
             data-testid="notification-item-content"
           >
             <Flex direction="column" gap="8">
-              <div
-                className="notification-item-message"
-                dangerouslySetInnerHTML={{ __html: message }}
-              />
+              <Flex direction="row" align="center" gap="8" wrap="nowrap">
+                <div
+                  className="notification-item-message"
+                  dangerouslySetInnerHTML={{ __html: message }}
+                />
+                {messageSuffix}
+              </Flex>
               {children}
               <p
                 className="notification-item-date"

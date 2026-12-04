@@ -3,6 +3,7 @@ import {
   messageNotification,
   supportNotification,
   systemNotificationCollaborativeEditor,
+  userMoodNotificationLoison,
   userNotificationCollaborativeWall,
 } from '@edifice.io/config';
 import { render, screen } from '~/setup';
@@ -15,6 +16,11 @@ const { useNotificationRights } = vi.hoisted(() => ({
 vi.mock('./hooks/useNotificationRights', async (importOriginal) => ({
   ...(await importOriginal<typeof import('./hooks/useNotificationRights')>()),
   useNotificationRights,
+}));
+
+// Stands in for the mood variant, which renders like the user one for now.
+vi.mock('./components/UserMoodNotificationItem', () => ({
+  default: () => <div data-testid="user-mood-notification-item" />,
 }));
 
 beforeEach(() => {
@@ -41,6 +47,24 @@ describe('Notification Item', () => {
       ).not.toBeInTheDocument();
     },
   );
+
+  it('renders a mood notification with the mood variant', () => {
+    render(<NotificationItem notification={userMoodNotificationLoison} />);
+
+    expect(
+      screen.getByTestId('user-mood-notification-item'),
+    ).toBeInTheDocument();
+  });
+
+  it('does not render other user notifications with the mood variant', () => {
+    render(
+      <NotificationItem notification={userNotificationCollaborativeWall} />,
+    );
+
+    expect(
+      screen.queryByTestId('user-mood-notification-item'),
+    ).not.toBeInTheDocument();
+  });
 
   it.each([
     ['support', supportNotification],

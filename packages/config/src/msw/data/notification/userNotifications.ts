@@ -77,13 +77,13 @@ export const userMoodNotificationLoison: NotificationModel = {
     uri: '/directory/annuaire#b92e3d37-16b0-4ed9-b4c3-992091687132#Teacher',
     username: 'LOISON Stéphane',
     motto: null,
-    moodImg: 'tired',
+    moodImg: 'serene',
   },
   'date': {
     $date: '2026-04-02T15:18:38.759Z',
   },
   'message':
-    '<a href="https://recette-ode1.opendigitaleducation.com/directory/annuaire#b92e3d37-16b0-4ed9-b4c3-992091687132#Teacher">LOISON Stéphane</a>\n<br /><span>a mis à jour son humeur</span>\n<br /><i class="ic-mood-tired liquid"></i>\n',
+    '<a href="https://recette-ode1.opendigitaleducation.com/directory/annuaire#b92e3d37-16b0-4ed9-b4c3-992091687132#Teacher">LOISON Stéphane</a>\n<br /><span>a mis à jour son humeur</span>\n<br /><i class="ic-mood-serene liquid"></i>\n',
 };
 
 // Messagerie

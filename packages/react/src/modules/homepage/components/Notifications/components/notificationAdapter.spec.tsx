@@ -115,4 +115,22 @@ describe('notificationAdapter', () => {
       );
     });
   });
+
+  describe('mood', () => {
+    it('keeps the mood of a mood notification', () => {
+      const notif = notificationAdapter(userMoodNotificationLoison);
+      expect(notif.type === 'user' && notif.params.mood).toBe('serene');
+    });
+
+    it('does not set a mood on other user notifications', () => {
+      const notif = notificationAdapter(
+        makeNotification({
+          type: 'BLOG',
+          sender: 'user-1',
+          params: { username: 'test', moodImg: 'serene' },
+        }),
+      );
+      expect(notif.type === 'user' && notif.params.mood).toBeUndefined();
+    });
+  });
 });

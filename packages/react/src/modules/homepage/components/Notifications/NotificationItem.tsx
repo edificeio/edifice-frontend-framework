@@ -1,8 +1,12 @@
 import { NotificationModel } from '@edifice.io/client';
 import NotificationOptionsMenu from './components/NotificationOptionsMenu';
 import SystemNotificationItem from './components/SystemNotificationItem';
+import UserMoodNotificationItem from './components/UserMoodNotificationItem';
 import UserNotificationItem from './components/UserNotificationItem';
-import { notificationAdapter } from './components/notificationAdapter';
+import {
+  isMoodNotification,
+  notificationAdapter,
+} from './components/notificationAdapter';
 import {
   getNotificationActions,
   useNotificationRights,
@@ -54,9 +58,12 @@ const NotificationItem = ({
     ) : undefined;
   return (
     <>
-      {notif.type === 'user' && (
-        <UserNotificationItem notification={notif} menu={menu} />
-      )}
+      {notif.type === 'user' &&
+        (isMoodNotification(notification) ? (
+          <UserMoodNotificationItem notification={notif} menu={menu} />
+        ) : (
+          <UserNotificationItem notification={notif} menu={menu} />
+        ))}
       {notif.type === 'system' && (
         <SystemNotificationItem notification={notif} menu={menu} />
       )}
