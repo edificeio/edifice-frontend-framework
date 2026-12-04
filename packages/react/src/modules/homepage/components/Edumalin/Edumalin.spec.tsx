@@ -34,7 +34,7 @@ describe('Edumalin', () => {
 
   it('opens Édumalin from the header, whatever the state', async () => {
     const onEdumalinClick = vi.fn();
-    const { user } = renderEdumalin({ status: 'loading', onEdumalinClick });
+    const { user } = renderEdumalin({ status: 'loadError', onEdumalinClick });
 
     await user.click(
       screen.getByRole('button', { name: 'Accéder à Édumalin' }),
@@ -101,5 +101,12 @@ describe('Edumalin', () => {
     });
 
     expect(screen.getByText('Erreur 404 : Pas de réponse')).toBeInTheDocument();
+  });
+
+  it('shows only the skeleton card, without actions, while loading', () => {
+    renderEdumalin({ isLoading: true });
+
+    expect(screen.getByRole('status')).toHaveAttribute('aria-busy', 'true');
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 });

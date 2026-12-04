@@ -35,6 +35,19 @@ describe('AgendaContainer', () => {
     expect(screen.getByText('Réunion')).toBeInTheDocument();
   });
 
+  it('shows the skeleton card instead of the events while they load', () => {
+    useAgendaContainer.mockReturnValue({
+      events: [],
+      isLoading: true,
+      error: null,
+    });
+
+    render(<AgendaContainer />);
+
+    expect(screen.getByRole('status')).toHaveAttribute('aria-busy', 'true');
+    expect(screen.queryByTestId('agenda-event-card')).not.toBeInTheDocument();
+  });
+
   it('opens the agenda module root when an event is clicked, in the same tab', () => {
     useAgendaContainer.mockReturnValue({
       events: [event],

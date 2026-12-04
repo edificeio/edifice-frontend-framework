@@ -22,6 +22,7 @@ export function UsefulLinksContainer() {
   const [view, setView] = useState<View>({ name: 'closed' });
   const {
     links,
+    isLoading,
     canAddLink,
     createLink,
     isCreating,
@@ -61,6 +62,7 @@ export function UsefulLinksContainer() {
     <>
       <UsefulLinks
         links={links}
+        isLoading={isLoading}
         onEditClick={() => setView({ name: 'manage' })}
       />
 

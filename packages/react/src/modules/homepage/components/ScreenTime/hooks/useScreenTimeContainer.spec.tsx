@@ -81,11 +81,14 @@ describe('useScreenTimeContainer', () => {
       mockScreenTimeKidIds.empty,
     ]);
     expect(result.current.selectedKid?.id).toBe('alice-id');
+    expect(result.current.isLoading).toBe(true);
     await waitFor(() => expect(result.current.status).toBe('default'));
 
     act(() => result.current.onKidChange(mockScreenTimeKidIds.empty));
 
     expect(result.current.selectedKid?.id).toBe(mockScreenTimeKidIds.empty);
+    expect(result.current.status).toBe('loading');
+    expect(result.current.isLoading).toBe(false);
     await waitFor(() => expect(result.current.status).toBe('empty'));
   });
 

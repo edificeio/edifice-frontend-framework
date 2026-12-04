@@ -3,7 +3,7 @@ import { BriefMeCategory } from './types';
 import { useBriefMe } from './useBriefMe';
 
 export function BriefMeContainer() {
-  const { category, setCategory, articles, status } = useBriefMe();
+  const { category, setCategory, articles, status, isLoading } = useBriefMe();
 
   const handleActionClick = (): void => {
     window.open('https://brief.me', '_blank', 'noopener,noreferrer');
@@ -16,6 +16,7 @@ export function BriefMeContainer() {
       category={category}
       onCategoryChange={(value) => setCategory(value as BriefMeCategory)}
       articles={articles}
+      isLoading={isLoading}
     />
   );
 }

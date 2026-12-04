@@ -180,6 +180,21 @@ describe('useBriefMe', () => {
     await waitFor(() => expect(result.current.status).toBe('error'));
   });
 
+  it('reports the first load only, not the reload of another category', async () => {
+    get.mockResolvedValueOnce({ results: [] });
+    get.mockReturnValue(new Promise(() => {}));
+
+    const { result } = renderHook(() => useBriefMe(), { wrapper });
+
+    expect(result.current.isLoading).toBe(true);
+    await waitFor(() => expect(result.current.status).toBe('empty'));
+
+    act(() => result.current.setCategory('brief-science'));
+
+    await waitFor(() => expect(result.current.status).toBe('loading'));
+    expect(result.current.isLoading).toBe(false);
+  });
+
   it('queries the endpoint of the selected category', async () => {
     get.mockResolvedValue({ results: [] });
 

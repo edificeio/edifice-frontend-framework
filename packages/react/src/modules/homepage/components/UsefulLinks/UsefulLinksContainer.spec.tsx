@@ -41,6 +41,14 @@ const openManageModal = async (user: ReturnType<typeof render>['user']) => {
 describe('UsefulLinksContainer', () => {
   beforeEach(() => toastSuccess.mockClear());
 
+  it('shows the skeleton card until the links are loaded', async () => {
+    render(<UsefulLinksContainer />);
+
+    expect(screen.getByRole('status')).toHaveAttribute('aria-busy', 'true');
+    expect(await screen.findByText('Lumni')).toBeInTheDocument();
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+  });
+
   it("affiche les liens existants de l'utilisateur", async () => {
     render(<UsefulLinksContainer />);
 

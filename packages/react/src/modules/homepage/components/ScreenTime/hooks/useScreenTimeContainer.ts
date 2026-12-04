@@ -12,6 +12,7 @@ export interface UseScreenTimeContainerReturn {
   todayMinutes: number;
   yesterdayMinutes: number;
   status: ScreenTimeStatus;
+  isLoading: boolean;
 }
 
 /**
@@ -33,6 +34,11 @@ export const useScreenTimeContainer = (): UseScreenTimeContainerReturn => {
   let status = getScreenTimeStatus([todayQuery, yesterdayQuery]);
   if (!selectedKid) status = sessionQuery.isError ? 'error' : 'loading';
 
+  // Only the first load hides the whole card: a later reload, after a
+  // kid change, keeps the card and shows its own loading state.
+  const [hasLoaded, setHasLoaded] = useState(false);
+  if (!hasLoaded && status !== 'loading') setHasLoaded(true);
+
   return {
     kids,
     selectedKid,
@@ -40,5 +46,6 @@ export const useScreenTimeContainer = (): UseScreenTimeContainerReturn => {
     todayMinutes: sumMinutes(todayQuery.data ?? []),
     yesterdayMinutes: sumMinutes(yesterdayQuery.data ?? []),
     status,
+    isLoading: !hasLoaded && status === 'loading',
   };
 };
