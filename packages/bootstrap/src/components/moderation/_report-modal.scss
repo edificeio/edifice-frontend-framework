@@ -1,0 +1,81 @@
+@use '../../themes/configs/breakpoints' as medias;
+@use '../../themes/configs/primitives';
+
+// Report (moderation) modal.
+.report-modal {
+  &__warning {
+    display: flex;
+    flex-direction: column;
+    gap: var(--primitive-spacer-24);
+  }
+
+  // Two columns: the catchphrase wraps in the first one, the envelope sits in
+  // the second one, so the text never overlaps it, whatever its length. On
+  // small screens, the envelope is hidden to keep the modal short.
+  &__banner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--primitive-spacer-24);
+    align-items: center;
+    min-height: 233px;
+    padding: var(--primitive-spacer-24) var(--primitive-spacer-32);
+    background:
+      url('./images/moderation/edifice-shape-quarter.svg') no-repeat right
+        bottom,
+      url('./images/moderation/background-moderation.svg') no-repeat center /
+        cover,
+      var(--primitive-yellow-100);
+    border-radius: var(--primitive-border-radius-md);
+
+    // Small screens: one column, and the Edifice shape at 75% of its
+    // size (172x160) while the background still covers the banner.
+    @include medias.respond-below('tablet') {
+      grid-template-columns: minmax(0, 1fr);
+      min-height: auto;
+      padding: var(--primitive-spacer-24);
+      background-size:
+        129px 120px,
+        cover;
+    }
+  }
+
+  &__envelope {
+    display: block;
+    width: 196px;
+    max-width: 100%;
+    height: auto;
+
+    @include medias.respond-below('tablet') {
+      display: none;
+    }
+  }
+
+  &__catchphrase {
+    margin: 0;
+    color: var(--primitive-blue-900);
+    font-family: primitives.$font-family-urbanist, var(--font-family-title);
+    font-size: 3.6rem;
+    font-weight: 700;
+    line-height: 4.5rem;
+    overflow-wrap: anywhere;
+
+    @include medias.respond-below('tablet') {
+      font-size: 2.8rem;
+    }
+
+    // Own line, as wide as its text (unlike `display: block`).
+    strong {
+      display: table;
+      margin: var(--primitive-spacer-4) 0;
+      padding: var(--primitive-spacer-4) var(--primitive-spacer-8);
+      color: var(--primitive-white);
+      background-color: var(--primitive-blue-700);
+      transform: rotate(-0.76deg); // slight tilt, as in the mock-up
+    }
+  }
+
+  &__comment-label svg {
+    width: 16px;
+    height: 16px;
+  }
+}
