@@ -1,9 +1,28 @@
 [data-product='neo'] .pagelayout {
-  --pagelayout-headerheight: 8.5rem;
-}
+  &.pagelayout-centered {
+    --pagelayout-content-padding-x: var(--primitive-spacer-128);
 
-@media (width <= 767.98px) {
-  [data-product='neo'] .pagelayout {
-    --pagelayout-headerheight: 6.1rem;
+    position: relative;
+    isolation: isolate;
+    background: var(--primitive-grey-100);
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      max-width: 136rem;
+      margin-inline: auto;
+      background: var(--color-background-default);
+      box-shadow: var(--primitive-box-shadow);
+    }
+
+    .pagelayout-content {
+      padding-block: var(--primitive-spacer-8);
+    }
+  }
+
+  &.pagelayout-fullpage {
+    background: var(--color-background-default);
   }
 }

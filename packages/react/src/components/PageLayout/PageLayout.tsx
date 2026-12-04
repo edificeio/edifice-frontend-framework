@@ -12,6 +12,7 @@ import clsx from 'clsx';
 
 import { useTranslation } from 'react-i18next';
 import { Alert } from '../../components/Alert';
+import { useBackground } from '../../hooks/useBackground';
 import { useCantoo } from '../../hooks/useCantoo';
 import { useCookiesConsent } from '../../hooks/useCookiesConsent';
 import { useToast } from '../../hooks/useToast';
@@ -135,6 +136,7 @@ const Root = ({
   } = useCookiesConsent();
 
   useCantoo();
+  const { productOverride, background } = useBackground();
 
   const contextValue = useMemo(
     () => ({ variant, scrollMode, noPadding }),
@@ -165,6 +167,8 @@ const Root = ({
   return (
     <PageLayoutContext.Provider value={contextValue}>
       <div
+        data-product={productOverride}
+        data-background={background}
         className={clsx(
           'pagelayout',
           `pagelayout-${variant}`,
@@ -174,9 +178,6 @@ const Root = ({
         {...props}
       >
         {headerChildren}
-        {headerChildren.length > 0 && (
-          <div className="pagelayout-headerspacer" />
-        )}
 
         {/* In centered mode, breadcrumb is outside main-area (full container width) */}
         {!isFullpage && breadcrumb}

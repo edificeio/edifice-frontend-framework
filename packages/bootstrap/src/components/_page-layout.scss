@@ -8,24 +8,19 @@
 
   min-height: 100vh;
 
-  // --- Header (fixed) ---
+  // --- Header (sticky) ---
 
   &-header {
-    position: fixed;
+    position: sticky;
     top: 0;
-    left: 0;
-    right: 0;
     z-index: 1060;
-  }
-
-  &-headerspacer {
-    height: var(--pagelayout-headerheight);
   }
 
   // --- Grid area assignments ---
 
   &-breadcrumb {
     grid-area: breadcrumb;
+    padding-inline: $spacer-16;
   }
 
   &-sidebarleft {
@@ -181,10 +176,6 @@
     flex-shrink: 0;
   }
 
-  .pagelayout-headerspacer {
-    display: none;
-  }
-
   .pagelayout-mainarea {
     flex: 1;
     min-height: 0; // required: flex item with overflow must have min-height: 0
@@ -297,10 +288,6 @@
 .pagelayout-scroll-page {
   .pagelayout-header {
     position: static;
-  }
-
-  .pagelayout-headerspacer {
-    display: none;
   }
 
   .pagelayout-breadcrumb {

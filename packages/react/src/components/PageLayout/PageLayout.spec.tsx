@@ -212,7 +212,7 @@ describe('PageLayout', () => {
   });
 
   describe('header', () => {
-    it('renders the custom header and its spacer', () => {
+    it('renders the custom header', () => {
       render(
         <PageLayout>
           <PageLayout.Header>
@@ -223,19 +223,6 @@ describe('PageLayout', () => {
       );
 
       expect(screen.getByText('my header')).toBeInTheDocument();
-      expect(
-        document.querySelector('.pagelayout-headerspacer'),
-      ).toBeInTheDocument();
-    });
-
-    it('renders no spacer without a header', () => {
-      render(
-        <PageLayout>
-          <PageLayout.Content>content</PageLayout.Content>
-        </PageLayout>,
-      );
-
-      expect(document.querySelector('.pagelayout-headerspacer')).toBeNull();
     });
 
     it('falls back to the platform header when none is provided', () => {
