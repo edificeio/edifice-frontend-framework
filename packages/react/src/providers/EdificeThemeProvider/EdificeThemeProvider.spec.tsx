@@ -128,6 +128,16 @@ describe('EdificeThemeProvider', () => {
     await waitFor(() => expect(html()).toHaveAttribute('data-product', 'one'));
   });
 
+  it('writes the edifice2d product for the "edifice2d" default theme', async () => {
+    mockConf({ bootstrapVersion: 'ode-bootstrap-neo' });
+
+    renderProvider('edifice2d');
+
+    await waitFor(() =>
+      expect(html()).toHaveAttribute('data-product', 'edifice2d'),
+    );
+  });
+
   it('empties the product for the "none" default theme', async () => {
     mockConf({ bootstrapVersion: 'ode-bootstrap-neo' });
 
