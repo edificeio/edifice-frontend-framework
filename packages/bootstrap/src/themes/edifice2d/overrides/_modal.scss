@@ -1,0 +1,18 @@
+// Modal keeps the neo radius (16px) and an h2-sized title: use the edifice2d
+// values (small modal: 24px radius and padding, larger ones: 32px).
+[data-product='edifice2d'] .modal {
+  --edifice-modal-border-radius: var(--primitive-border-radius-3xl);
+
+  &.modal-sm {
+    --edifice-modal-border-radius: var(--primitive-border-radius-2xl);
+
+    .modal-content {
+      padding: var(--primitive-spacer-24);
+    }
+  }
+
+  .modal-title {
+    font-size: var(--primitive-font-size-m);
+    line-height: var(--primitive-font-lineheight-m);
+  }
+}

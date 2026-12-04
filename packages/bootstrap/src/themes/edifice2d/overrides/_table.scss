@@ -1,0 +1,23 @@
+// Table borders and header use the neo secondary color (light blue) and the
+// rows are striped: the edifice2d table has grey borders, a pale header,
+// white rows and body-size cells.
+[data-product='edifice2d'] .table {
+  --edifice-table-color: var(--primitive-text-color-default);
+
+  border-color: var(--primitive-grey-300);
+  border-radius: var(--primitive-border-radius-lg);
+
+  tr > * {
+    padding: var(--primitive-spacer-12);
+    font-size: var(--primitive-font-size-default);
+    line-height: var(--primitive-font-lineheight-xs);
+  }
+
+  thead {
+    background-color: var(--color-secondary-pale);
+  }
+
+  tbody > tr > * {
+    background-color: var(--color-background-default);
+  }
+}

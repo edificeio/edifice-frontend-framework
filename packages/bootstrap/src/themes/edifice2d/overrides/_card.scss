@@ -1,0 +1,15 @@
+// Cards are only outlined for neo (shadow) and one (border), with the neo
+// secondary blue on hover, focus and selection: the edifice2d card (room list
+// item) has a grey border, a 12px radius and the primary color when selected.
+[data-product='edifice2d'] .card {
+  --edifice-card-border-color: var(--primitive-grey-300);
+  --edifice-card-hover-border-color: var(--color-primary-light);
+  --edifice-card-focused: var(--color-primary-default);
+  --edifice-card-selected: var(--color-primary-default);
+
+  border-radius: var(--primitive-border-radius-lg);
+
+  &.is-selected {
+    background-color: var(--color-primary-feather);
+  }
+}
