@@ -8,6 +8,7 @@
     "./icons/nav": "src/modules/icons/components/nav/index.ts",
     "./icons/apps": "src/modules/icons/components/apps/index.ts",
     "./icons/audience": "src/modules/icons/components/audience/index.ts",
+    "./icons/mood": "src/modules/icons/components/mood/index.ts",
     "./modals": "src/modules/modals/index.ts",
     "./multimedia": "src/modules/multimedia/index.ts",
     "./widgets": "src/modules/widgets/index.ts",

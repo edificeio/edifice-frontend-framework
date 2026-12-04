@@ -1,12 +1,20 @@
-import { supportNotification, userNotificationForm } from '@edifice.io/config';
+import {
+  supportNotification,
+  userMoodNotificationLoison,
+  userNotificationForm,
+} from '@edifice.io/config';
 import type { Decorator, Meta, StoryObj } from '@storybook/react-vite';
 import { http, HttpResponse } from 'msw';
 import { Toaster } from 'react-hot-toast';
 import NotificationItem from './NotificationItem';
 import NotificationOptionsMenu from './components/NotificationOptionsMenu';
 import SystemNotificationItem from './components/SystemNotificationItem';
+import UserMoodNotificationItem from './components/UserMoodNotificationItem';
 import UserNotificationItem from './components/UserNotificationItem';
-import { notificationAdapter } from './components/notificationAdapter';
+import {
+  isMoodNotification,
+  notificationAdapter,
+} from './components/notificationAdapter';
 import {
   getNotificationActions,
   type NotificationRights,
@@ -43,6 +51,20 @@ export const UserNotificationForm: Story = {
   },
 };
 
+export const UserMoodNotification: Story = {
+  args: {
+    notification: userMoodNotificationLoison,
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'A `USERBOOK_MOOD` notification: a user updated their mood, displayed with the author avatar.',
+      },
+    },
+  },
+};
+
 export const SystemNotification: Story = {
   args: {
     notification: supportNotification,
@@ -68,6 +90,9 @@ const renderWithRights =
           canDelete={canDelete}
         />
       ) : undefined;
+    if (notif.type === 'user' && isMoodNotification(notification)) {
+      return <UserMoodNotificationItem notification={notif} menu={menu} />;
+    }
     return notif.type === 'user' ? (
       <UserNotificationItem notification={notif} menu={menu} />
     ) : (
