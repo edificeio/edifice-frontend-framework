@@ -1,0 +1,50 @@
+// Dropdown, its menu and the Select trigger read the neo palette (secondary
+// blue for focus and selection, Bootstrap shadow): use the edifice2d tokens,
+// with the Input look for the trigger.
+[data-product='edifice2d'] {
+  .dropdown-menu {
+    --edifice-box-shadow: var(--primitive-box-shadow);
+  }
+
+  .dropdown-item[role='menuitemradio'][aria-checked='true'] {
+    background-color: var(--color-primary-pale);
+
+    &:hover {
+      box-shadow: inset 0 0 0 1px var(--color-primary-light);
+    }
+  }
+
+  .dropdown-toggle.default {
+    color: var(--primitive-text-color-default);
+    border-color: var(--primitive-grey-500);
+    border-radius: var(--primitive-border-radius-lg);
+
+    &.sm {
+      border-radius: var(--primitive-border-radius-md);
+    }
+
+    &:is(.selected, .focus, :focus, :focus-visible) {
+      border-color: var(--color-buttons-primary-default);
+    }
+
+    &:focus-visible {
+      box-shadow: 0 0 0 var(--primitive-numbers-2)
+        var(--color-buttons-primary-pale);
+    }
+
+    &:is(.disabled, [disabled]) {
+      color: var(--primitive-grey-700);
+      background-color: var(--primitive-grey-200);
+    }
+  }
+
+  .dropdown-toggle.ghost {
+    &.selected {
+      background-color: var(--color-primary-pale);
+    }
+
+    &:focus-visible {
+      outline-color: var(--color-buttons-primary-default);
+    }
+  }
+}

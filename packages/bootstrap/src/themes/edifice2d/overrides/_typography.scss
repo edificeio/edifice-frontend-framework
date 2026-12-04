@@ -1,0 +1,13 @@
+// Headings and body text read the legacy font and color variables, whose
+// :root values are the neo ones (Comfortaa, Roboto, #4a4a4a).
+// `body` resolves them on its own scope: setting the font and color here too
+// covers a data-product set below `body` (e.g. Storybook stories).
+[data-product='edifice2d'] {
+  --edifice-family-primary: var(--font-family-title), sans-serif;
+  --edifice-font-sans-serif: var(--font-family-body), sans-serif;
+  --edifice-body-font-family: var(--edifice-font-sans-serif);
+  --edifice-body-color: var(--primitive-text-color-default);
+
+  font-family: var(--edifice-body-font-family);
+  color: var(--edifice-body-color);
+}
