@@ -4,7 +4,7 @@ import { IOdeTheme } from '@edifice.io/client';
 
 export interface EdificeThemeProps {
   children: ReactNode;
-  defaultTheme?: 'one' | 'neo' | 'none';
+  defaultTheme?: 'one' | 'neo' | 'edifice2d' | 'none';
 }
 
 export interface EdificeThemeContextProps {
