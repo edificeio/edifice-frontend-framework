@@ -1,10 +1,9 @@
 // The EmptyScreen title is an h2 with the text-secondary utility (neo blue):
 // the edifice2d title has the default text color and the M size, and the
-// text below it is subtext.
+// text below it is subtext. The !important beats the one of the utility.
 [data-product='edifice2d'] .emptyscreen {
   .text-secondary {
-    // Read by the !important text-secondary utility.
-    --edifice-secondary: var(--primitive-text-color-default);
+    color: var(--primitive-text-color-default) !important;
   }
 
   .h2 {

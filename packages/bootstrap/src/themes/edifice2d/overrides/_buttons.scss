@@ -1,5 +1,6 @@
 // The legacy Button and IconButton (`.btn`) are only themed for neo/one:
-// map their variables to the theme tokens, with the ButtonBeta values.
+// map the variants they render to the theme tokens, with the ButtonBeta
+// values. Other `.btn` uses (search, naked, circle, stack…) keep their style.
 // The 2px border is taken from the padding so every variant keeps the
 // ButtonBeta size (outline buttons need it, filled ones paint it).
 @mixin button-padding($block, $inline) {
@@ -8,20 +9,26 @@
 }
 
 [data-product='edifice2d'] {
-  .btn {
+  .btn:is(
+      .btn-primary,
+      .btn-secondary,
+      .btn-tertiary,
+      .btn-danger,
+      .btn-outline-primary,
+      .btn-outline-secondary,
+      .btn-outline-tertiary,
+      .btn-outline-danger,
+      .btn-ghost-primary,
+      .btn-ghost-secondary,
+      .btn-ghost-tertiary,
+      .btn-ghost-danger
+    ):not(.btn-search) {
     --edifice-btn-font-family: var(--font-button-family);
     --edifice-btn-font-size: var(--font-button-size);
     --edifice-btn-font-weight: var(--font-weight-bold);
     --edifice-btn-line-height: var(--font-button-lineheight);
     --edifice-btn-border-radius: var(--radius-button);
     --edifice-btn-border-width: var(--primitive-numbers-2);
-
-    &.btn-md {
-      @include button-padding(
-        var(--primitive-spacer-8),
-        var(--primitive-spacer-24)
-      );
-    }
 
     &.btn-sm {
       @include button-padding(
@@ -30,11 +37,38 @@
       );
     }
 
+    &.btn-md {
+      @include button-padding(
+        var(--primitive-spacer-8),
+        var(--primitive-spacer-24)
+      );
+    }
+
+    &.btn-lg {
+      @include button-padding(
+        var(--primitive-spacer-12),
+        var(--primitive-spacer-24)
+      );
+    }
+
     &.btn-icon:is(.btn-sm, .btn-md) {
       @include button-padding(
         var(--primitive-spacer-8),
         var(--primitive-spacer-8)
       );
+    }
+
+    &.btn-icon.btn-lg {
+      @include button-padding(
+        var(--primitive-spacer-12),
+        var(--primitive-spacer-12)
+      );
+    }
+
+    &.btn-ghost-tertiary {
+      --edifice-btn-font-family: var(--font-button-tertiary-family);
+      --edifice-btn-font-size: var(--font-button-tertiary-size);
+      --edifice-btn-line-height: var(--font-button-tertiary-lineheight);
     }
 
     &:is(:hover, :focus-visible) > span {
@@ -163,12 +197,6 @@
     &:focus-visible {
       outline-color: var(--color-text-button-primary-other-default);
     }
-  }
-
-  .btn-ghost-tertiary {
-    --edifice-btn-font-family: var(--font-button-tertiary-family);
-    --edifice-btn-font-size: var(--font-button-tertiary-size);
-    --edifice-btn-line-height: var(--font-button-tertiary-lineheight);
   }
 
   .btn-close {

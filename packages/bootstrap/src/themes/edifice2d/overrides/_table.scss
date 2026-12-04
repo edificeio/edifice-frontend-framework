@@ -17,7 +17,7 @@
     background-color: var(--color-secondary-pale);
   }
 
-  tbody > tr > * {
+  tbody > tr:not([data-virtual-spacer]) > * {
     background-color: var(--color-background-default);
   }
 }

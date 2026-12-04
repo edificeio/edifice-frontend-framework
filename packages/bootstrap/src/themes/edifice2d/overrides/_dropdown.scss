@@ -1,9 +1,13 @@
 // Dropdown, its menu and the Select trigger read the neo palette (secondary
 // blue for focus and selection, Bootstrap shadow): use the edifice2d tokens,
 // with the Input look for the trigger.
+// The menu shadow is also given to --edifice-box-shadow, read by the
+// !important shadow utility the React DropdownMenu adds.
 [data-product='edifice2d'] {
   .dropdown-menu {
     --edifice-box-shadow: var(--primitive-box-shadow);
+
+    box-shadow: var(--primitive-box-shadow);
   }
 
   .dropdown-item[role='menuitemradio'][aria-checked='true'] {

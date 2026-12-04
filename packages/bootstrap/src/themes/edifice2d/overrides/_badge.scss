@@ -1,10 +1,10 @@
 [data-product='edifice2d'] .badge {
   // The React Badge gives status badges the `caption fw-normal` classes (neo
-  // look): the edifice2d status badge text is bold 14/22.
+  // look): the edifice2d status badge text is bold 14/22. The !important
+  // beats the one of the fw-normal utility.
   &.badge-status {
     font-size: var(--primitive-font-size-small);
     line-height: var(--primitive-font-lineheight-2xs);
-    // Beats the !important of the fw-normal utility.
     font-weight: var(--font-weight-bold) !important;
   }
 
