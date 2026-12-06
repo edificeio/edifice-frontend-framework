@@ -55,6 +55,10 @@ const Tooltip = ({
   const [arrowElement, setArrowElement] = useState<HTMLDivElement | null>(null);
 
   const { styles, attributes } = usePopper(referenceElement, popperElement, {
+    // The tooltip is rendered next to its trigger: positioned absolutely, it was cut by any
+    // ancestor that hides its overflow (a card, a scrolling list) and squeezed to the width
+    // of its nearest positioned ancestor. Fixed, it is placed against the viewport.
+    strategy: 'fixed',
     placement,
     modifiers: [
       {

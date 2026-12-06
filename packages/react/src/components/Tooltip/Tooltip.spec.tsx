@@ -36,6 +36,22 @@ describe('Tooltip', () => {
     expect(screen.queryByText('Some help text')).not.toBeInTheDocument();
   });
 
+  it('places the message against the viewport, so that no ancestor cuts it', async () => {
+    const { user, container } = render(
+      <div style={{ overflow: 'hidden' }}>
+        <Tooltip message="Some help text">
+          <button>Trigger</button>
+        </Tooltip>
+      </div>,
+    );
+
+    await user.hover(screen.getByText('Trigger'));
+
+    expect(container.querySelector('.tooltip')).toHaveStyle({
+      position: 'fixed',
+    });
+  });
+
   it('renders the icon next to the message when visible', async () => {
     const { user } = render(
       <Tooltip message="Some help text" icon={<span>icon</span>}>
