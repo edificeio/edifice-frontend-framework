@@ -14,7 +14,7 @@
 | Editor (barre d'outils)     | overrides/\_editor-toolbar.scss | Teintes des boutons média                                                                                                                 |
 | EmptyScreen                 | overrides/\_emptyscreen.scss    | Couleur et taille du titre, couleur du texte                                                                                              |
 | Modal                       | overrides/\_modal.scss          | Rayons, padding de la petite modale, taille du titre                                                                                      |
-| Table                       | overrides/\_table.scss          | Bordures, en-tête, lignes blanches, cellules                                                                                              |
+| Table                       | overrides/\_table.scss          | Bordures, en-tête (celui du tableau de partage compris), lignes blanches, cellules                                                        |
 | AudioRecorder               | overrides/\_audio-recorder.scss | Boutons ghost de la barre d'outils                                                                                                        |
 | VideoRecorder               | overrides/\_video-recorder.scss | Boutons ghost de la barre d'outils                                                                                                        |
 
