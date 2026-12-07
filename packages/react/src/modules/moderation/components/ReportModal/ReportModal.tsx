@@ -1,6 +1,10 @@
 import { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
-import { ButtonBeta as Button, ModalBeta } from '../../../../components';
+import {
+  ButtonBeta as Button,
+  ModalBeta as Modal,
+} from '../../../../components';
 import { IconRafterRight, IconSend } from '../../../icons/components';
 import { useReportForm } from '../../hooks/useReportForm';
 import type { OpenReportOptions } from '../../types';
@@ -32,26 +36,26 @@ export function ReportModal({ isOpen, options, onClose }: ReportModalProps) {
   const title = t(`moderation.report.title.${module}`, {
     defaultValue: t('moderation.report.title.default'),
   });
+  const subtitle =
+    step === 'form' ? t('moderation.report.subtitle') : undefined;
 
   // The modal cannot be closed while the report is being sent.
   const handleClose = () => {
     if (!isPending) onClose();
   };
 
-  return (
-    <ModalBeta
+  // Rendered in the shared #portal element, like the other modals.
+  return createPortal(
+    <Modal
       id="moderation-report-modal"
       isOpen={isOpen}
       size="l"
       onModalClose={handleClose}
     >
-      <ModalBeta.Header
-        onModalClose={handleClose}
-        subtitle={step === 'form' ? t('moderation.report.subtitle') : undefined}
-      >
+      <Modal.Header onModalClose={handleClose} subtitle={subtitle}>
         {title}
-      </ModalBeta.Header>
-      <ModalBeta.Body>
+      </Modal.Header>
+      <Modal.Body>
         {step === 'warning' ? (
           <ReportWarningStep author={author} />
         ) : (
@@ -62,8 +66,8 @@ export function ReportModal({ isOpen, options, onClose }: ReportModalProps) {
             onSubmit={submit}
           />
         )}
-      </ModalBeta.Body>
-      <ModalBeta.Footer>
+      </Modal.Body>
+      <Modal.Footer>
         <Button
           type="button"
           variant="ghost"
@@ -95,7 +99,8 @@ export function ReportModal({ isOpen, options, onClose }: ReportModalProps) {
             {t('moderation.report.submit')}
           </Button>
         )}
-      </ModalBeta.Footer>
-    </ModalBeta>
+      </Modal.Footer>
+    </Modal>,
+    document.getElementById('portal') ?? document.body,
   );
 }

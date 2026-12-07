@@ -40,6 +40,24 @@ async function fillAndSubmit(
 }
 
 describe('ReportModal', () => {
+  beforeEach(() => {
+    const portal = document.createElement('div');
+    portal.id = 'portal';
+    document.body.appendChild(portal);
+  });
+
+  afterEach(() => {
+    document.getElementById('portal')?.remove();
+  });
+
+  it('renders in the shared #portal element, like the other modals', () => {
+    renderModal();
+
+    expect(document.getElementById('portal')).toContainElement(
+      screen.getByText('Signaler le message'),
+    );
+  });
+
   describe('warning step', () => {
     it('shows the title matching the module', () => {
       renderModal();

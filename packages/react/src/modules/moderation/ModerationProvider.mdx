@@ -21,7 +21,7 @@ import {
 } from '@edifice.io/react/moderation';
 ```
 
-Render `ModerationProvider` once, under `EdificeClientProvider`. The app must also provide a `QueryClientProvider`, a `Toaster` (rendered by `Layout` and `PageLayout`) and a `<div id="portal" />`, where the modal is rendered like the other modals.
+Render `ModerationProvider` once, under `EdificeClientProvider`. The app must also provide a `QueryClientProvider`, and a `Toaster` (rendered by `Layout` and `PageLayout`). Like the other modals, the report modal is rendered in the `<div id="portal" />` element (or in `document.body` if the page has none).
 
 ```tsx
 <EdificeClientProvider params={{ app: 'conversation' }}>
