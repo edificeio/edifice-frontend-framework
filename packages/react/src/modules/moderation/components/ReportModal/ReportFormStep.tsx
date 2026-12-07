@@ -41,7 +41,7 @@ export function ReportFormStep({
   return (
     <form
       id={formId}
-      className="d-flex flex-column gap-24"
+      className="report-modal__form"
       onSubmit={(event) => {
         event.preventDefault();
         onSubmit();
@@ -49,7 +49,7 @@ export function ReportFormStep({
     >
       <div
         ref={reasonsRef}
-        className="d-flex flex-column gap-12"
+        className="report-modal__reasons"
         role="radiogroup"
         aria-label={t('moderation.report.reason.label')}
         aria-required="true"
