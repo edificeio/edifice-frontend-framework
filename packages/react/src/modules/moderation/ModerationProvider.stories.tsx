@@ -83,6 +83,10 @@ const meta: Meta<typeof ReportDemo> = {
       },
     },
     docs: {
+      story: {
+        inline: false, // Renders in an iframe
+        iframeHeight: 700, // Sets height in pixels
+      },
       description: {
         component:
           "Modale de signalement ouverte par `useReportModal().openReport(options)`. L'API moderation est mockée via MSW. Cliquez sur « Signaler » pour l'ouvrir.",
