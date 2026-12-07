@@ -1,7 +1,28 @@
-import { render, renderHook, screen } from '~/setup';
+import type { ReactNode } from 'react';
+import { render, renderHook, screen, waitFor } from '~/setup';
+import { MODERATION_CREATE_WORKFLOW } from '../constants';
 import { useReportModal } from '../context/ModerationContext';
 import type { OpenReportOptions } from '../types';
 import { ModerationProvider } from './ModerationProvider';
+
+const { hasWorkflowRight } = vi.hoisted(() => ({
+  hasWorkflowRight: vi.fn(),
+}));
+
+vi.mock('@edifice.io/client', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@edifice.io/client')>();
+  return {
+    ...actual,
+    odeServices: {
+      ...actual.odeServices,
+      rights: () => ({ sessionHasWorkflowRight: hasWorkflowRight }),
+    },
+  };
+});
+
+const providerWrapper = ({ children }: { children: ReactNode }) => (
+  <ModerationProvider>{children}</ModerationProvider>
+);
 
 const options: OpenReportOptions = {
   module: 'conversation',
@@ -26,6 +47,42 @@ function renderWithProvider() {
 }
 
 describe('ModerationProvider', () => {
+  beforeEach(() => {
+    hasWorkflowRight.mockResolvedValue(true);
+  });
+
+  describe('canReport', () => {
+    it('is false until the right is loaded', () => {
+      hasWorkflowRight.mockReturnValue(new Promise(() => {}));
+
+      const { result } = renderHook(() => useReportModal(), {
+        wrapper: providerWrapper,
+      });
+
+      expect(result.current.canReport).toBe(false);
+    });
+
+    it('checks the moderation create workflow right', async () => {
+      const { result } = renderHook(() => useReportModal(), {
+        wrapper: providerWrapper,
+      });
+
+      await waitFor(() => expect(result.current.canReport).toBe(true));
+      expect(hasWorkflowRight).toHaveBeenCalledWith(MODERATION_CREATE_WORKFLOW);
+    });
+
+    it('is false without the right', async () => {
+      hasWorkflowRight.mockResolvedValue(false);
+
+      const { result } = renderHook(() => useReportModal(), {
+        wrapper: providerWrapper,
+      });
+
+      await waitFor(() => expect(hasWorkflowRight).toHaveBeenCalled());
+      expect(result.current.canReport).toBe(false);
+    });
+  });
+
   it('opens the report modal on the warning step', async () => {
     const { user } = renderWithProvider();
 

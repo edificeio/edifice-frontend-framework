@@ -17,12 +17,11 @@ The `moderation` module lets any React app report a content to the moderation AP
 ```tsx
 import {
   ModerationProvider,
-  useCanReport,
   useReportModal,
 } from '@edifice.io/react/moderation';
 ```
 
-Render `ModerationProvider` once, under `EdificeClientProvider`. The app must also provide a `QueryClientProvider`, and a `Toaster` (rendered by `Layout` and `PageLayout`).
+Render `ModerationProvider` once, under `EdificeClientProvider`. The app must also provide a `QueryClientProvider`, a `Toaster` (rendered by `Layout` and `PageLayout`) and a `<div id="portal" />`, where the modal is rendered like the other modals.
 
 ```tsx
 <EdificeClientProvider params={{ app: 'conversation' }}>
@@ -37,8 +36,7 @@ Render `ModerationProvider` once, under `EdificeClientProvider`. The app must al
 ```tsx
 function ReportButton({ message }: { message: Message }) {
   const { t } = useTranslation();
-  const { openReport } = useReportModal();
-  const canReport = useCanReport();
+  const { openReport, canReport } = useReportModal();
 
   if (!canReport) return null;
 
@@ -79,7 +77,7 @@ function ReportButton({ message }: { message: Message }) {
 
 ## Rights
 
-`useCanReport()` tells whether the user owns the workflow right to report (`MODERATION_CREATE_WORKFLOW` in `constants.ts`, the only place to change it). It returns `false` until the rights are loaded. The modal does not check the right itself: hide your report button with this hook.
+`useReportModal().canReport` tells whether the user owns the workflow right to report (`MODERATION_CREATE_WORKFLOW` in `constants.ts`, the only place to change it). `ModerationProvider` checks it once for the whole app, and it is `false` until the rights are loaded. The modal does not check the right itself: hide your report button with `canReport`.
 
 ## Translations
 

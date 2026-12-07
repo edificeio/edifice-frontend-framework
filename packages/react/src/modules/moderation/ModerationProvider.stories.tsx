@@ -6,7 +6,6 @@ import { getI18n } from 'react-i18next';
 
 import { ButtonBeta as Button } from '../../components';
 import { MODERATION_CREATE_WORKFLOW } from './constants';
-import { useCanReport } from './hooks';
 import { ModerationProvider } from './provider';
 import { useReportModal } from './context/ModerationContext';
 import type { OpenReportOptions } from './types';
@@ -37,8 +36,7 @@ const userWithReportRight = http.get('/auth/oauth2/userinfo', () =>
 
 /** Report button of a consumer app, shown only to users allowed to report. */
 function ReportDemo(options: OpenReportOptions) {
-  const { openReport } = useReportModal();
-  const canReport = useCanReport();
+  const { openReport, canReport } = useReportModal();
 
   if (!canReport) return <p>Vous n'avez pas le droit de signaler.</p>;
 
