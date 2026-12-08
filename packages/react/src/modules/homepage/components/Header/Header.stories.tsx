@@ -86,7 +86,7 @@ const meta: Meta<typeof Header> = {
     docs: {
       description: {
         component:
-          'Header is the main navigation header component for Edifice applications. It provides access to applications, messaging, search, user account, and other core platform features. The header adapts to different screen sizes and includes dropdown menus for mobile navigation. It integrates with user authentication, conversations, help systems, and theme management. It always renders with its own `data-product` (`edifice2d` by default, overridable with `dataProduct`), so the theme toolbar does not change its look.',
+          'Header is the main navigation header component for Edifice applications. It provides access to applications, messaging, search, user account, and other core platform features. The header adapts to different screen sizes and includes dropdown menus for mobile navigation. It integrates with user authentication, conversations, help systems, and theme management. It always renders with its own `data-product`, so the theme toolbar does not change its look: by default the platform theme from `useHeaderTheme()` (the theme-conf `layout.header` override theme, else `designSystemTheme`, `edifice2d` here), overridable with `dataProduct`.',
       },
     },
     msw: {
@@ -272,8 +272,9 @@ export const InsideNeoApp: Story = {
 };
 
 /**
- * A platform theme imposed through the theme-conf `layout.header` override
- * (here `crna`): the header takes that theme instead of edifice2d.
+ * A platform theme (here `crna`), as declared by the theme-conf
+ * `designSystemTheme` key or `layout.header` override: the header takes that
+ * theme instead of edifice2d.
  */
 export const WithProductOverride: Story = {
   args: {

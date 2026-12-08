@@ -108,11 +108,7 @@ export const Layout = ({
   const renderHeader = !headless ? (
     isHeaderV2 ? (
       <Suspense fallback={null}>
-        <HeaderV2
-          src={theme?.basePath}
-          dataProduct={override?.theme}
-          onNotificationsClick={toggleOverlay}
-        />
+        <HeaderV2 src={theme?.basePath} onNotificationsClick={toggleOverlay} />
       </Suspense>
     ) : (
       <Header is1d={theme?.is1d} src={theme?.basePath} />
