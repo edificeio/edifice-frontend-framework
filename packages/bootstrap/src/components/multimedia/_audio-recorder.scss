@@ -1,3 +1,9 @@
+@use 'recorder-mixins';
+
+:where(:root, [data-product]) {
+  @include recorder-mixins.audio-default-illustration-vars;
+}
+
 .audio-recorder {
   --audio-recorder-max-width: 64.4rem;
   --audio-recorder-min-height: auto;
@@ -99,8 +105,6 @@
   --audio-recorder-error-radius: var(--primitive-border-radius-md);
   --audio-recorder-error-color: var(--primitive-grey-900);
   --audio-recorder-error-illustration-width: 27.8rem;
-  --audio-recorder-error-illustration-ratio: 278 / 234;
-  --audio-recorder-error-illustration: url('./images/emptyscreen/illu-audiorecorder.svg');
 
   display: flex;
   flex-direction: column;
