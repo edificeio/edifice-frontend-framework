@@ -8,17 +8,20 @@ import Layout from './Layout';
  * Replaces the global `timeline` handlers so the Notifications panel is not
  * empty: the global `/timeline/lastNotifications` mock filters on the saved
  * timeline preference (BLOG, WIKI), which no mocked notification matches.
- * The override comes first so MSW picks it over the global route.
+ * The override comes first so MSW picks it over the global route. Only the
+ * first page has results: the infinite scroll stops on an empty page.
  */
 const notificationsHandlers = {
   timeline: [
-    http.get('/timeline/lastNotifications', () =>
-      HttpResponse.json({
-        number: mockNotifications.length,
-        results: mockNotifications,
+    http.get('/timeline/lastNotifications', ({ request }) => {
+      const page = new URL(request.url).searchParams.get('page') ?? '0';
+      const results = page === '0' ? mockNotifications : [];
+      return HttpResponse.json({
+        number: results.length,
+        results,
         status: 'ok',
-      }),
-    ),
+      });
+    }),
     ...timelineHandlers,
   ],
 };

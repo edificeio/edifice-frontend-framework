@@ -72,8 +72,9 @@ describe('NotificationList', () => {
     );
 
     await user.click(screen.getByTestId('notification-item-options-button'));
-    // First menu entry is the report action (both rights are granted).
-    await user.click((await screen.findAllByRole('menuitem'))[0]);
+    await user.click(
+      await screen.findByRole('menuitem', { name: /signaler/i }),
+    );
 
     const modal = await screen.findByRole('dialog');
     expect(modal.closest('.notification-list')).toBeNull();
