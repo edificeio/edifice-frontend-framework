@@ -1,5 +1,5 @@
 import { Meta, StoryObj } from '@storybook/react-vite';
-import { http, HttpResponse } from 'msw';
+import { HttpResponse, http } from 'msw';
 
 import Layout from './Layout';
 
@@ -71,12 +71,34 @@ type Story = StoryObj<typeof Layout>;
 export const Default: Story = {};
 
 /**
- * `theme-conf.js` registers `uiOverrides: { 'layout.header': { variant: 'v2', theme: 'crna' } }`
+ * `theme-conf.js` registers `uiOverrides: { 'layout.header': { variant: 'v2' } }`
  * on the matching platform entry: `Layout` switches to the new Header
  * (`modules/homepage/components/Header`) and mounts the Notifications overlay
  * behind the bell icon — click it to open the panel.
  */
 export const HeaderV2: Story = {
+  parameters: {
+    msw: {
+      handlers: mockThemeConfWithUiOverrides({
+        'layout.header': { variant: 'v2' },
+      }),
+    },
+    docs: {
+      description: {
+        story:
+          'The header, the Notifications panel and its filter modal always render in their own `edifice2d` theme, so the theme toolbar does not change their look. The panel uses the real `NotificationListContainer` (list content mocked via the global MSW handlers).',
+      },
+    },
+  },
+};
+
+/**
+ * Same as `HeaderV2`, with a platform theme imposed through
+ * `uiOverrides: { 'layout.header': { variant: 'v2', theme: 'crna' } }`:
+ * the header, the Notifications panel and its filter modal take that theme
+ * instead of edifice2d.
+ */
+export const HeaderV2WithProductOverride: Story = {
   parameters: {
     msw: {
       handlers: mockThemeConfWithUiOverrides({
@@ -86,7 +108,7 @@ export const HeaderV2: Story = {
     docs: {
       description: {
         story:
-          'The Notifications panel uses the real `NotificationListContainer` (list content mocked via the global MSW handlers).',
+          'The `theme` of the `layout.header` override (here `crna`) is applied to the header, the Notifications panel and its filter modal.',
       },
     },
   },

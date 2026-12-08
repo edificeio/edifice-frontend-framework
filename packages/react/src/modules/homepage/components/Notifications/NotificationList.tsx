@@ -40,6 +40,12 @@ export type NotificationListProps = {
    * action still requires its workflow right, see `NotificationItem`.
    */
   canManageNotifications?: boolean;
+
+  /**
+   * CSS theme (`data-product`) applied to elements rendered outside the list's
+   * subtree (e.g. the portaled filter modal), so they match its theme.
+   */
+  dataProduct?: string;
 };
 
 const NotificationList = ({
@@ -52,6 +58,7 @@ const NotificationList = ({
   hasNextPage,
   isLoading,
   canManageNotifications = true,
+  dataProduct,
 }: NotificationListProps) => {
   const { t } = useTranslation();
 
@@ -85,6 +92,7 @@ const NotificationList = ({
                 notificationTypes={notificationTypes}
                 selectedTypes={selectedTypes}
                 onFilterChange={handleFilterChange}
+                dataProduct={dataProduct}
               />
             )}
           </Flex>
