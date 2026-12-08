@@ -10,6 +10,7 @@ import {
 
 export function EdificeThemeProvider({
   defaultTheme,
+  redesigned = false,
   children,
 }: EdificeThemeProps) {
   const { appCode } = useEdificeClient();
@@ -50,6 +51,16 @@ export function EdificeThemeProvider({
         ?.setAttribute(attribute.data, attribute.value);
     });
   }, [confQuery?.data, defaultTheme]);
+
+  const designSystemTheme = confQuery?.data?.theme?.designSystemTheme;
+
+  useEffect(() => {
+    // The design system theme goes on <body>, not <html>: the legacy
+    // `[data-product=neo|one]` rules matched from <html> keep styling the
+    // legacy elements still on the page (buttons, base font, dyslexic skin).
+    if (!redesigned || !designSystemTheme) return;
+    document.body.setAttribute('data-product', designSystemTheme);
+  }, [redesigned, designSystemTheme]);
 
   const values = useMemo(
     () => ({

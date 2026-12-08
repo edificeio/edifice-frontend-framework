@@ -1,5 +1,6 @@
 import { App, USER_PREFS } from '../globals';
 import { IWebApp } from '../session/interfaces';
+import type { DesignSystemTheme } from './designSystemTheme';
 import { configure } from './Framework';
 
 //-------------------------------------
@@ -185,6 +186,10 @@ export interface IThemeConfOverriding {
   parent: 'panda' | 'theme-open-ent';
   child: string;
   bootstrapVersion: string;
+  /** Theme of the design system for this platform (e.g. `ent77`), applied to the redesigned apps, the header and the notifications. */
+  designSystemTheme?: string;
+  /** Value of the `data-theme` attribute, when it differs from `child`. */
+  npmTheme?: string;
   skins: Array<string>;
   help: string;
   group?: string;
@@ -247,6 +252,8 @@ export interface IOdeTheme {
   themeName: string;
   themeUrl: string;
   npmTheme: string | undefined;
+  /** Resolved theme of the design system: the platform's `designSystemTheme`, or `edifice2d` (2D) / `edifice1d` (1D) by default. */
+  designSystemTheme: DesignSystemTheme;
   uiOverrides?: Record<string, UiOverride>;
 }
 

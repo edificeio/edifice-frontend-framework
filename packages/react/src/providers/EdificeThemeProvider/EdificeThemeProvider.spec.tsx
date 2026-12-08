@@ -30,9 +30,12 @@ function mockConf(theme?: Record<string, unknown>) {
   useConf.mockReturnValue(theme ? { data: { theme } } : { data: undefined });
 }
 
-function renderProvider(defaultTheme?: EdificeThemeProps['defaultTheme']) {
+function renderProvider(
+  defaultTheme?: EdificeThemeProps['defaultTheme'],
+  redesigned?: boolean,
+) {
   return render(
-    <EdificeThemeProvider defaultTheme={defaultTheme}>
+    <EdificeThemeProvider defaultTheme={defaultTheme} redesigned={redesigned}>
       <ThemeConsumer />
     </EdificeThemeProvider>,
   );
@@ -53,6 +56,7 @@ describe('EdificeThemeProvider', () => {
     ['data-skin', 'data-theme', 'data-product'].forEach((attribute) =>
       html().removeAttribute(attribute),
     );
+    document.body.removeAttribute('data-product');
   });
 
   it('queries the configuration of the current application', () => {
@@ -142,5 +146,57 @@ describe('EdificeThemeProvider', () => {
     renderProvider();
 
     await waitFor(() => expect(html()).not.toHaveAttribute('data-product'));
+  });
+
+  describe('design system theme', () => {
+    const conf = {
+      bootstrapVersion: 'ode-bootstrap-neo',
+      skinName: 'default',
+      themeName: 'cg77',
+      designSystemTheme: 'ent77',
+    };
+
+    it('leaves the body untouched in a legacy app', async () => {
+      document.body.setAttribute('data-product', 'initial');
+      mockConf(conf);
+
+      renderProvider();
+
+      await waitFor(() =>
+        expect(html()).toHaveAttribute('data-product', 'neo'),
+      );
+      expect(document.body).toHaveAttribute('data-product', 'initial');
+    });
+
+    it('writes the design system theme on the body of a redesigned app', async () => {
+      mockConf(conf);
+
+      renderProvider(undefined, true);
+
+      await waitFor(() =>
+        expect(document.body).toHaveAttribute('data-product', 'ent77'),
+      );
+    });
+
+    it('keeps the legacy attributes on the html element of a redesigned app', async () => {
+      mockConf(conf);
+
+      renderProvider(undefined, true);
+
+      await waitFor(() => {
+        expect(html()).toHaveAttribute('data-product', 'neo');
+        expect(html()).toHaveAttribute('data-theme', 'cg77');
+        expect(html()).toHaveAttribute('data-skin', 'default');
+      });
+    });
+
+    it('keeps the initial body theme while the configuration is loading', () => {
+      document.body.setAttribute('data-product', 'edifice2d');
+      mockConf(undefined);
+
+      renderProvider(undefined, true);
+
+      expect(document.body).toHaveAttribute('data-product', 'edifice2d');
+    });
   });
 });
