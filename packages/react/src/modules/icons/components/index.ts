@@ -115,6 +115,7 @@ export { default as IconPaperclip } from './IconPaperclip';
 export { default as IconParcoursCitoyen } from './IconParcoursCitoyen';
 export { default as IconParcoursSecours } from './IconParcoursSecours';
 export { default as IconPause } from './IconPause';
+export { default as IconPhoneOutgoing } from './IconPhoneOutgoing';
 export { default as IconPinOff } from './IconPinOff';
 export { default as IconPinOn } from './IconPinOn';
 export { default as IconPlaceholder } from './IconPlaceholder';
