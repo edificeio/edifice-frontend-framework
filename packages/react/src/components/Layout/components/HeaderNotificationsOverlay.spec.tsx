@@ -8,10 +8,15 @@ vi.mock(
   () => ({
     NotificationListContainer: ({
       onCloseNotifications,
+      dataProduct,
     }: {
       onCloseNotifications?: () => void;
+      dataProduct?: string;
     }) => (
-      <div data-testid="notification-list-container">
+      <div
+        data-testid="notification-list-container"
+        data-list-product={dataProduct}
+      >
         <button onClick={onCloseNotifications}>close-from-list</button>
       </div>
     ),
@@ -48,5 +53,35 @@ describe('HeaderNotificationsOverlay', () => {
     await user.click(screen.getByText('close-from-list'));
 
     expect(useOverlayStore.getState().overlayOpen).toBe(false);
+  });
+
+  it('renders the panel with its own edifice2d theme by default', () => {
+    act(() => useOverlayStore.setState({ overlayOpen: true }));
+
+    render(<HeaderNotificationsOverlay />);
+
+    expect(document.querySelector('.pagelayout-overlay')).toHaveAttribute(
+      'data-product',
+      'edifice2d',
+    );
+    expect(screen.getByTestId('notification-list-container')).toHaveAttribute(
+      'data-list-product',
+      'edifice2d',
+    );
+  });
+
+  it('applies the given theme to the panel and forwards it to the list', () => {
+    act(() => useOverlayStore.setState({ overlayOpen: true }));
+
+    render(<HeaderNotificationsOverlay dataProduct="crna" />);
+
+    expect(document.querySelector('.pagelayout-overlay')).toHaveAttribute(
+      'data-product',
+      'crna',
+    );
+    expect(screen.getByTestId('notification-list-container')).toHaveAttribute(
+      'data-list-product',
+      'crna',
+    );
   });
 });

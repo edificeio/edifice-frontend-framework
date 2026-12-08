@@ -42,8 +42,10 @@ export type NotificationListProps = {
   canManageNotifications?: boolean;
 
   /**
-   * CSS theme (`data-product`) applied to elements rendered outside the list's
-   * subtree (e.g. the portaled filter modal), so they match its theme.
+   * CSS theme (`data-product`) applied to the modals portaled out of the
+   * list's subtree (filter and report), which cannot inherit its theme.
+   * Defaults to `edifice2d`, the theme the new header and its notifications
+   * panel render in.
    */
   dataProduct?: string;
 };
@@ -58,7 +60,7 @@ const NotificationList = ({
   hasNextPage,
   isLoading,
   canManageNotifications = true,
-  dataProduct,
+  dataProduct = 'edifice2d',
 }: NotificationListProps) => {
   const { t } = useTranslation();
 
@@ -127,6 +129,7 @@ const NotificationList = ({
                   <NotificationItem
                     notification={notification}
                     canManage={canManageNotifications}
+                    dataProduct={dataProduct}
                   />
                   <Divider className="border-grey-300 my-0" />
                 </li>

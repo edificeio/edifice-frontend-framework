@@ -5,8 +5,9 @@ export type NotificationListContainerProps = {
   /** Callback when the notifications list is closed */
   onCloseNotifications?: () => void;
   /**
-   * CSS theme (`data-product`) applied to elements rendered outside the list's
-   * subtree (e.g. the portaled filter modal), so they match its theme.
+   * CSS theme (`data-product`) applied to the modals portaled out of the
+   * list's subtree (filter and report). Defaults to `edifice2d`, see
+   * `NotificationList`.
    */
   dataProduct?: string;
 };
