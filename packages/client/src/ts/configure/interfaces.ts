@@ -252,8 +252,8 @@ export interface IOdeTheme {
   themeName: string;
   themeUrl: string;
   npmTheme: string | undefined;
-  /** Resolved theme of the design system: the platform's `designSystemTheme`, or `edifice2d` (2D) / `edifice1d` (1D) by default. */
-  designSystemTheme: DesignSystemTheme;
+  /** Resolved theme of the design system: the platform's `designSystemTheme`, or `edifice2d` (2D) / `edifice1d` (1D) by default. Always set by the configuration service; optional so that hand-built themes (mocks, fixtures) still type-check. */
+  designSystemTheme?: DesignSystemTheme;
   uiOverrides?: Record<string, UiOverride>;
 }
 

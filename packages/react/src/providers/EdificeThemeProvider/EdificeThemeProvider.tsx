@@ -59,7 +59,14 @@ export function EdificeThemeProvider({
     // `[data-product=neo|one]` rules matched from <html> keep styling the
     // legacy elements still on the page (buttons, base font, dyslexic skin).
     if (!redesigned || !designSystemTheme) return;
-    document.body.setAttribute('data-product', designSystemTheme);
+    const { body } = document;
+    // Restored on unmount or opt-out, e.g. the initial theme of the app HTML.
+    const previous = body.getAttribute('data-product');
+    body.setAttribute('data-product', designSystemTheme);
+    return () => {
+      if (previous === null) body.removeAttribute('data-product');
+      else body.setAttribute('data-product', previous);
+    };
   }, [redesigned, designSystemTheme]);
 
   const values = useMemo(

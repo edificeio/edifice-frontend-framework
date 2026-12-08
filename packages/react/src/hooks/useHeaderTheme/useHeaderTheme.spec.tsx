@@ -20,6 +20,10 @@ const renderHeaderTheme = (theme?: Record<string, unknown>) =>
     .current;
 
 describe('useHeaderTheme', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   it('uses edifice2d while the configuration is loading', () => {
     expect(renderHeaderTheme(undefined)).toBe('edifice2d');
   });
@@ -46,7 +50,9 @@ describe('useHeaderTheme', () => {
     ).toBe('crna');
   });
 
-  it('ignores an unknown override theme', () => {
+  it('ignores an unknown override theme with a warning', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
     expect(
       renderHeaderTheme({
         is1d: false,
@@ -54,6 +60,22 @@ describe('useHeaderTheme', () => {
         uiOverrides: { 'layout.header': { variant: 'v2', theme: 'cg77' } },
       }),
     ).toBe('ent77');
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('"cg77"'));
+  });
+
+  it('does not warn about a valid or absent override theme', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+    renderHeaderTheme({
+      designSystemTheme: 'ent77',
+      uiOverrides: { 'layout.header': { variant: 'v2', theme: 'crna' } },
+    });
+    renderHeaderTheme({
+      designSystemTheme: 'ent77',
+      uiOverrides: { 'layout.header': 'v2' },
+    });
+
+    expect(warn).not.toHaveBeenCalled();
   });
 
   it('never uses the legacy theme of the app', () => {

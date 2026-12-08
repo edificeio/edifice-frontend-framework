@@ -190,6 +190,48 @@ describe('EdificeThemeProvider', () => {
       });
     });
 
+    it('restores the initial body theme on unmount', async () => {
+      document.body.setAttribute('data-product', 'edifice2d');
+      mockConf(conf);
+
+      const { unmount } = renderProvider(undefined, true);
+      await waitFor(() =>
+        expect(document.body).toHaveAttribute('data-product', 'ent77'),
+      );
+      unmount();
+
+      expect(document.body).toHaveAttribute('data-product', 'edifice2d');
+    });
+
+    it('removes the body theme on unmount when there was none', async () => {
+      mockConf(conf);
+
+      const { unmount } = renderProvider(undefined, true);
+      await waitFor(() =>
+        expect(document.body).toHaveAttribute('data-product', 'ent77'),
+      );
+      unmount();
+
+      expect(document.body).not.toHaveAttribute('data-product');
+    });
+
+    it('restores the initial body theme when the app opts out', async () => {
+      document.body.setAttribute('data-product', 'edifice2d');
+      mockConf(conf);
+
+      const { rerender } = renderProvider(undefined, true);
+      await waitFor(() =>
+        expect(document.body).toHaveAttribute('data-product', 'ent77'),
+      );
+      rerender(
+        <EdificeThemeProvider redesigned={false}>
+          <ThemeConsumer />
+        </EdificeThemeProvider>,
+      );
+
+      expect(document.body).toHaveAttribute('data-product', 'edifice2d');
+    });
+
     it('keeps the initial body theme while the configuration is loading', () => {
       document.body.setAttribute('data-product', 'edifice2d');
       mockConf(undefined);

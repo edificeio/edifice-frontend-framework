@@ -1,4 +1,7 @@
+import { useEffect } from 'react';
+
 import {
+  DESIGN_SYSTEM_THEMES,
   isDesignSystemTheme,
   type DesignSystemTheme,
 } from '@edifice.io/client';
@@ -15,7 +18,9 @@ export const HEADER_SUPPORTS_1D = false;
 
 /**
  * Theme (`data-product`) of the header v2 and of the notifications panel, in
- * every app: never the legacy theme of the app.
+ * every app. Never the legacy theme of the app (`neo` / `one` derived from
+ * `bootstrapVersion`); the design system ports `neo` / `one` stay valid when
+ * the platform declares them.
  *
  * 1. the platform's `layout.header` override theme, when valid;
  * 2. `edifice2d` on a 1D platform, while the header has no 1D design;
@@ -24,8 +29,16 @@ export const HEADER_SUPPORTS_1D = false;
 export default function useHeaderTheme(): DesignSystemTheme {
   const { theme } = useEdificeTheme();
   const overrideTheme = useUiOverride('layout.header')?.theme;
+  const isValidOverride = isDesignSystemTheme(overrideTheme);
 
-  if (isDesignSystemTheme(overrideTheme)) return overrideTheme;
+  useEffect(() => {
+    if (overrideTheme === undefined || isValidOverride) return;
+    console.warn(
+      `[theme-conf] Unknown layout.header theme "${String(overrideTheme)}", the header uses the platform theme. Expected one of: ${DESIGN_SYSTEM_THEMES.join(', ')}.`,
+    );
+  }, [overrideTheme, isValidOverride]);
+
+  if (isValidOverride) return overrideTheme;
   if (theme?.is1d && !HEADER_SUPPORTS_1D) return 'edifice2d';
   return theme?.designSystemTheme ?? 'edifice2d';
 }
