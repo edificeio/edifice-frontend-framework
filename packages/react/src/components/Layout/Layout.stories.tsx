@@ -1,7 +1,27 @@
+import { mockNotifications, timelineHandlers } from '@edifice.io/config';
 import { Meta, StoryObj } from '@storybook/react-vite';
 import { HttpResponse, http } from 'msw';
 
 import Layout from './Layout';
+
+/**
+ * Replaces the global `timeline` handlers so the Notifications panel is not
+ * empty: the global `/timeline/lastNotifications` mock filters on the saved
+ * timeline preference (BLOG, WIKI), which no mocked notification matches.
+ * The override comes first so MSW picks it over the global route.
+ */
+const notificationsHandlers = {
+  timeline: [
+    http.get('/timeline/lastNotifications', () =>
+      HttpResponse.json({
+        number: mockNotifications.length,
+        results: mockNotifications,
+        status: 'ok',
+      }),
+    ),
+    ...timelineHandlers,
+  ],
+};
 
 /**
  * Builds the `/theme` + `/assets/theme-conf.js` MSW handler pair for a given
@@ -79,14 +99,17 @@ export const Default: Story = {};
 export const HeaderV2: Story = {
   parameters: {
     msw: {
-      handlers: mockThemeConfWithUiOverrides({
-        'layout.header': { variant: 'v2' },
-      }),
+      handlers: {
+        ...mockThemeConfWithUiOverrides({
+          'layout.header': { variant: 'v2' },
+        }),
+        ...notificationsHandlers,
+      },
     },
     docs: {
       description: {
         story:
-          'The header, the Notifications panel and its filter modal always render in their own `edifice2d` theme, so the theme toolbar does not change their look. The panel uses the real `NotificationListContainer` (list content mocked via the global MSW handlers).',
+          'The header, the Notifications panel and its modals (filter, report) always render in their own `edifice2d` theme, so the theme toolbar does not change their look. The panel uses the real `NotificationListContainer` (list content mocked by `notificationsHandlers`): open a notification options menu to report it.',
       },
     },
   },
@@ -95,20 +118,23 @@ export const HeaderV2: Story = {
 /**
  * Same as `HeaderV2`, with a platform theme imposed through
  * `uiOverrides: { 'layout.header': { variant: 'v2', theme: 'crna' } }`:
- * the header, the Notifications panel and its filter modal take that theme
+ * the header, the Notifications panel and its modals (filter, report) take that theme
  * instead of edifice2d.
  */
 export const HeaderV2WithProductOverride: Story = {
   parameters: {
     msw: {
-      handlers: mockThemeConfWithUiOverrides({
-        'layout.header': { variant: 'v2', theme: 'crna' },
-      }),
+      handlers: {
+        ...mockThemeConfWithUiOverrides({
+          'layout.header': { variant: 'v2', theme: 'crna' },
+        }),
+        ...notificationsHandlers,
+      },
     },
     docs: {
       description: {
         story:
-          'The `theme` of the `layout.header` override (here `crna`) is applied to the header, the Notifications panel and its filter modal.',
+          'The `theme` of the `layout.header` override (here `crna`) is applied to the header, the Notifications panel and its modals (filter, report).',
       },
     },
   },
