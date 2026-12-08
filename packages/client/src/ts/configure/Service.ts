@@ -1,6 +1,7 @@
 import { App, ERROR_CODE } from '../globals';
 import { IOdeServices } from '../services/OdeServices';
 import { IWebApp } from '../session/interfaces';
+import { resolveDesignSystemTheme } from './designSystemTheme';
 import { configure } from './Framework';
 import { IGetConf, IOdeTheme, IThemeConf } from './interfaces';
 
@@ -188,6 +189,10 @@ export class ConfService {
       themeName: themeOverride?.child,
       themeUrl,
       npmTheme: themeOverride?.npmTheme ?? undefined,
+      designSystemTheme: resolveDesignSystemTheme(
+        themeOverride?.designSystemTheme,
+        is1d,
+      ),
       uiOverrides: themeOverride?.uiOverrides,
     };
   }

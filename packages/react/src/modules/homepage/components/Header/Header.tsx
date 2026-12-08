@@ -13,6 +13,7 @@ import {
   useBreakpoint,
   useCarbonioUnread,
   useConversation,
+  useHeaderTheme,
   useUser,
 } from '../../../../hooks';
 
@@ -40,10 +41,10 @@ export interface HeaderProps {
   onNotificationsClick?: () => void;
   /**
    * CSS theme (`data-product`) scoped to the header's own subtree,
-   * independently of the page's ambient theme. Defaults to `edifice2d`, the
-   * only theme the Header v2 is designed for, so it keeps its look inside
-   * legacy-themed apps (e.g. neo). A platform can still impose its own theme
-   * (e.g. `crna`) through the theme-conf `layout.header` override.
+   * independently of the page's ambient theme, so the header keeps its look
+   * inside legacy-themed apps (e.g. neo). Defaults to `useHeaderTheme()`: the
+   * theme-conf `layout.header` override theme, else the platform's design
+   * system theme (`edifice2d` on 1D platforms for now).
    */
   dataProduct?: string;
 }
@@ -51,9 +52,10 @@ export interface HeaderProps {
 const Header = ({
   src = '',
   onNotificationsClick,
-  dataProduct = 'edifice2d',
+  dataProduct,
 }: HeaderProps): JSX.Element => {
   const { t } = useTranslation();
+  const headerTheme = useHeaderTheme();
   const { messages } = useConversation();
   const { user, avatar } = useUser();
 
@@ -120,7 +122,7 @@ const Header = ({
   };
 
   return (
-    <header className={classes} data-product={dataProduct}>
+    <header className={classes} data-product={dataProduct ?? headerTheme}>
       <Navbar>
         <Logo
           src={`${src}/img/illustrations/logo-v2.png`}

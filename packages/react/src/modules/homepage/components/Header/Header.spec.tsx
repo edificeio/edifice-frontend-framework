@@ -16,6 +16,7 @@ const {
   useConversation,
   useUser,
   useHeader,
+  useHeaderTheme,
   useEdificeTheme,
 } = vi.hoisted(() => ({
   useBreakpoint: vi.fn(),
@@ -23,6 +24,7 @@ const {
   useConversation: vi.fn(),
   useUser: vi.fn(),
   useHeader: vi.fn(),
+  useHeaderTheme: vi.fn(),
   useEdificeTheme: vi.fn(),
 }));
 
@@ -32,6 +34,7 @@ vi.mock('../../../../hooks', async (importOriginal) => ({
   useConversation,
   useUser,
   useBreakpoint,
+  useHeaderTheme,
 }));
 
 vi.mock('../../../../components/Layout/hooks/useHeader', () => ({
@@ -62,6 +65,7 @@ function setup({
   communitiesWorkflow = false,
   conversationWorflow = false,
   theme = { logoutCallback: '/portal' },
+  headerTheme = 'edifice2d',
   dataProduct,
   onNotificationsClick,
   bookmarkedApps = [],
@@ -73,6 +77,7 @@ function setup({
   communitiesWorkflow?: boolean;
   conversationWorflow?: boolean;
   theme?: { logoutCallback?: string };
+  headerTheme?: string;
   dataProduct?: string;
   onNotificationsClick?: () => void;
   bookmarkedApps?: unknown[];
@@ -86,6 +91,7 @@ function setup({
   });
   useCarbonioUnread.mockReturnValue(carbonio);
   useEdificeTheme.mockReturnValue({ theme });
+  useHeaderTheme.mockReturnValue(headerTheme);
   useBreakpoint.mockReturnValue({ md: isTablet, lg: isDesktop });
   useHeader.mockReturnValue({
     userAvatar: '/avatar.png',
@@ -146,21 +152,21 @@ describe('homepage Header', () => {
     );
   });
 
-  it('scopes its own theme when a product is given', () => {
-    setup({ dataProduct: 'one' });
+  it('renders with its own header theme by default', () => {
+    setup({ headerTheme: 'ent77' });
+
+    expect(document.querySelector('header')).toHaveAttribute(
+      'data-product',
+      'ent77',
+    );
+  });
+
+  it('lets a given product win over the header theme', () => {
+    setup({ headerTheme: 'ent77', dataProduct: 'one' });
 
     expect(document.querySelector('header')).toHaveAttribute(
       'data-product',
       'one',
-    );
-  });
-
-  it('renders with its own edifice2d theme by default', () => {
-    setup();
-
-    expect(document.querySelector('header')).toHaveAttribute(
-      'data-product',
-      'edifice2d',
     );
   });
 

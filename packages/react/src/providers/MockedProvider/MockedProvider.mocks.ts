@@ -103,5 +103,6 @@ export const mockConf: IGetConf = {
     themeName: 'default',
     themeUrl: '',
     npmTheme: undefined,
+    designSystemTheme: 'edifice2d',
   },
 };

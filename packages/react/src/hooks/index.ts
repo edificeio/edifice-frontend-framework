@@ -15,6 +15,7 @@ export * from './useDropzone';
 export * from './useEdificeIcons';
 export * from './useGoogleDriveSearch';
 export * from './useHasWorkflow';
+export * from './useHeaderTheme';
 export * from './useHover';
 export * from './useHttpErrorToast';
 export * from './useImage';

@@ -2,6 +2,11 @@ export * from './apps/timeline/interfaces';
 export * from './audience/interface';
 export * from './calendar/interface';
 export * from './configure/interfaces';
+export {
+  DESIGN_SYSTEM_THEMES,
+  isDesignSystemTheme,
+  type DesignSystemTheme,
+} from './configure/designSystemTheme';
 export * from './directory/interface';
 export * from './embedder/interface';
 export * from './globals';
