@@ -37,9 +37,9 @@
     margin: 0;
     color: var(--primitive-blue-900);
     font-family: var(--font-family-title);
-    font-size: 3.6rem;
-    font-weight: 700;
-    line-height: 4.5rem;
+    font-size: var(--primitive-font-size-xl);
+    font-weight: var(--primitive-font-weight-bold);
+    line-height: var(--primitive-font-lineheight-xl);
     overflow-wrap: anywhere;
 
     // Own line, as wide as its text (unlike `display: block`).
@@ -90,7 +90,8 @@
     }
 
     &__catchphrase {
-      font-size: 2.8rem;
+      font-size: var(--primitive-font-size-l);
+      line-height: var(--primitive-font-lineheight-l);
     }
   }
 }
