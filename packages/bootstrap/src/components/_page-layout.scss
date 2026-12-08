@@ -326,8 +326,7 @@
     --pagelayout-content-padding-x: var(--primitive-spacer-16);
   }
 
-  // :where() pour que le modifier --no-padding, déclaré plus haut, l'emporte aussi sur mobile
-  :where(.pagelayout-content) {
+  .pagelayout-content {
     --pagelayout-content-padding-x: var(--primitive-spacer-16);
   }
 

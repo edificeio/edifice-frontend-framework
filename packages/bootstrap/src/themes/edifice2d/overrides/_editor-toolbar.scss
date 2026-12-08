@@ -1,8 +1,0 @@
-// The editor media buttons are tinted with legacy palette utilities (neo
-// green, purple, red and yellow): give them the edifice2d pale colors.
-[data-product='edifice2d'] .editor-toolbar {
-  --edifice-green-200: var(--primitive-green-200);
-  --edifice-purple-200: var(--primitive-pink-200);
-  --edifice-red-200: var(--primitive-orange-200);
-  --edifice-yellow-200: var(--primitive-yellow-200);
-}
