@@ -32,9 +32,13 @@ const notificationsHandlers = {
  * global handlers (see `Header.stories.tsx`): the `theme` key bundles BOTH
  * routes as one array — the merge replaces the whole key, so both must be
  * repeated on every override (not just the one route being changed),
- * otherwise `/theme` falls through to a 404.
+ * otherwise `/theme` falls through to a 404. `platform` adds keys to the
+ * platform entry (e.g. `designSystemTheme`).
  */
-function mockThemeConfWithUiOverrides(uiOverrides: Record<string, unknown>) {
+function mockThemeConfWithUiOverrides(
+  uiOverrides: Record<string, unknown>,
+  platform: Record<string, unknown> = {},
+) {
   return {
     theme: [
       http.get('/theme', () =>
@@ -61,6 +65,7 @@ function mockThemeConfWithUiOverrides(uiOverrides: Record<string, unknown>) {
                 ignoreSubjects: ['n-92', 'n-93'],
               },
               uiOverrides,
+              ...platform,
             },
           ],
         }),
@@ -138,6 +143,32 @@ export const HeaderV2WithProductOverride: Story = {
       description: {
         story:
           'The `theme` of the `layout.header` override (here `crna`) is applied to the header, the Notifications panel and its modals (filter, report).',
+      },
+    },
+  },
+};
+
+/**
+ * Same as `HeaderV2`, on a platform declaring `designSystemTheme: 'ent77'`
+ * in its theme-conf entry, without any `layout.header` theme: the header,
+ * the Notifications panel and its modals (filter, report) follow the
+ * platform theme (see `useHeaderTheme`).
+ */
+export const HeaderV2WithPlatformTheme: Story = {
+  parameters: {
+    msw: {
+      handlers: {
+        ...mockThemeConfWithUiOverrides(
+          { 'layout.header': { variant: 'v2' } },
+          { designSystemTheme: 'ent77' },
+        ),
+        ...notificationsHandlers,
+      },
+    },
+    docs: {
+      description: {
+        story:
+          'The platform `designSystemTheme` (here `ent77`) is applied to the header, the Notifications panel and its modals (filter, report) when the `layout.header` override sets no `theme`. An override `theme` would still take precedence.',
       },
     },
   },
