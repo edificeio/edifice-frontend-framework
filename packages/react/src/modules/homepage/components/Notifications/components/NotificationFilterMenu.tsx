@@ -11,6 +11,8 @@ export type NotificationFilterMenuProps = {
   selectedTypes: string[];
   /** Callback when the user validates a new filter selection */
   onFilterChange: (types: string[]) => void;
+  /** CSS theme (`data-product`) applied to the portaled filter modal */
+  dataProduct?: string;
 };
 
 /**
@@ -20,6 +22,7 @@ const NotificationFilterMenu = ({
   notificationTypes,
   selectedTypes,
   onFilterChange,
+  dataProduct,
 }: NotificationFilterMenuProps) => {
   const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
@@ -50,6 +53,7 @@ const NotificationFilterMenu = ({
           appliedTypes={selectedTypes}
           onCancel={() => setIsOpen(false)}
           onApply={handleApply}
+          dataProduct={dataProduct}
         />
       )}
     </>

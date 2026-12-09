@@ -1,5 +1,6 @@
 import clsx from 'clsx';
 import { useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import {
   AppIcon,
@@ -19,6 +20,11 @@ export type NotificationFilterModalProps = {
   appliedTypes: string[];
   onCancel: () => void;
   onApply: (types: string[]) => void;
+  /**
+   * CSS theme (`data-product`) set on the modal root: the modal is portaled
+   * out of its caller's subtree, so it cannot inherit the caller's theme.
+   */
+  dataProduct?: string;
 };
 
 /**
@@ -31,6 +37,7 @@ const NotificationFilterModal = ({
   appliedTypes,
   onCancel,
   onApply,
+  dataProduct,
 }: NotificationFilterModalProps) => {
   const { t, i18n } = useTranslation();
   const [selected, setSelected] = useState<string[]>(appliedTypes);
@@ -63,12 +70,13 @@ const NotificationFilterModal = ({
     setSelected(selected.length === allTypes.length ? [] : allTypes);
   };
 
-  return (
+  return createPortal(
     <Modal
       id="notification-filter-modal"
       size={'l'}
       isOpen={isOpen}
       onModalClose={onCancel}
+      data-product={dataProduct}
     >
       <Modal.Header
         subtitle={t('homepage.notifications.filter-modal.subtitle')}
@@ -138,7 +146,8 @@ const NotificationFilterModal = ({
           {t('homepage.notifications.filter-modal.confirm')}
         </Button>
       </Modal.Footer>
-    </Modal>
+    </Modal>,
+    (document.getElementById('portal') as HTMLElement) || document.body,
   );
 };
 

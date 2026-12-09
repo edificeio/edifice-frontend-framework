@@ -62,4 +62,22 @@ describe('NotificationList', () => {
       screen.queryByTestId('notification-item-options-button'),
     ).not.toBeInTheDocument();
   });
+
+  it('portals the report modal out of the list with the given theme', async () => {
+    const { user } = render(
+      <NotificationList
+        notifications={mockNotifications.slice(0, 1)}
+        dataProduct="crna"
+      />,
+    );
+
+    await user.click(screen.getByTestId('notification-item-options-button'));
+    await user.click(
+      await screen.findByRole('menuitem', { name: /signaler/i }),
+    );
+
+    const modal = await screen.findByRole('dialog');
+    expect(modal.closest('.notification-list')).toBeNull();
+    expect(modal).toHaveAttribute('data-product', 'crna');
+  });
 });
