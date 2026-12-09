@@ -7,6 +7,13 @@ export type ReportReason =
   | 'FAKE_NEWS'
   | 'OTHER';
 
+/** Values of the report form. */
+export interface ReportFormValues {
+  /** Empty until the user picks a reason */
+  reason: ReportReason | '';
+  comment: string;
+}
+
 /** Body of `POST /moderation/api/v1/cases`. */
 export interface CreateCasePayload {
   /** Application answering on the bus (`moderation.{module}.*`), e.g. `conversation` */

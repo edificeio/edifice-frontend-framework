@@ -1,9 +1,8 @@
 import { useRef } from 'react';
 import { useForm } from 'react-hook-form';
-import type { ReportFormValues } from '../components/ReportModal/ReportFormStep';
 import { isAlreadyReportedError } from '../services/api';
 import { useCreateReport } from '../services/queries';
-import type { OpenReportOptions } from '../types';
+import type { OpenReportOptions, ReportFormValues } from '../types';
 
 export interface UseReportFormOptions extends Pick<
   OpenReportOptions,

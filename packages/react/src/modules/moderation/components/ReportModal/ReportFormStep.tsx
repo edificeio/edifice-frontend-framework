@@ -4,12 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { FormControl, Label, Radio, TextArea } from '../../../../components';
 import { IconTextPage } from '../../../icons/components';
 import { COMMENT_MAX_LENGTH, REPORT_REASONS } from '../../constants';
-import type { ReportReason } from '../../types';
-
-export interface ReportFormValues {
-  reason: ReportReason | '';
-  comment: string;
-}
+import type { ReportFormValues, ReportReason } from '../../types';
 
 export interface ReportFormStepProps {
   formId: string;
