@@ -17,6 +17,12 @@ import useUiOverride from '../useUiOverride/useUiOverride';
 export const HEADER_SUPPORTS_1D = false;
 
 /**
+ * Unknown override themes already reported: the hook runs in both the header
+ * and the notifications panel, so each value is only warned about once.
+ */
+const warnedOverrideThemes = new Set<string>();
+
+/**
  * Theme (`data-product`) of the header v2 and of the notifications panel, in
  * every app. Never the legacy theme of the app (`neo` / `one` derived from
  * `bootstrapVersion`); the design system ports `neo` / `one` stay valid when
@@ -33,6 +39,9 @@ export default function useHeaderTheme(): DesignSystemTheme {
 
   useEffect(() => {
     if (overrideTheme === undefined || isValidOverride) return;
+    const key = String(overrideTheme);
+    if (warnedOverrideThemes.has(key)) return;
+    warnedOverrideThemes.add(key);
     console.warn(
       `[theme-conf] Unknown layout.header theme "${String(overrideTheme)}", the header uses the platform theme. Expected one of: ${DESIGN_SYSTEM_THEMES.join(', ')}.`,
     );

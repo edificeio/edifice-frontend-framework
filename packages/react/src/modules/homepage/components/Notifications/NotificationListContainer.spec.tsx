@@ -109,4 +109,21 @@ describe('NotificationListContainer', () => {
     ).getByRole('checkbox') as HTMLInputElement;
     expect(freshWikiCheckbox.checked).toBe(false);
   });
+
+  it('portals the filter modal out of the list with the edifice2d theme by default', async () => {
+    const { user } = render(<NotificationListContainer />);
+
+    const modal = await openFilterModal(user);
+
+    expect(modal.closest('.notification-list')).toBeNull();
+    expect(modal).toHaveAttribute('data-product', 'edifice2d');
+  });
+
+  it('applies the given theme to the portaled filter modal', async () => {
+    const { user } = render(<NotificationListContainer dataProduct="crna" />);
+
+    const modal = await openFilterModal(user);
+
+    expect(modal).toHaveAttribute('data-product', 'crna');
+  });
 });

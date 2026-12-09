@@ -159,4 +159,21 @@ describe('Notification Item', () => {
       screen.queryByTestId('notification-item-options-button'),
     ).not.toBeInTheDocument();
   });
+
+  it('portals the report modal in edifice2d when rendered on its own', async () => {
+    const { user } = render(
+      <div data-product="crna">
+        <NotificationItem notification={userNotificationCollaborativeWall} />
+      </div>,
+    );
+
+    await user.click(screen.getByTestId('notification-item-options-button'));
+    await user.click(
+      await screen.findByRole('menuitem', { name: /signaler/i }),
+    );
+
+    const modal = await screen.findByRole('dialog');
+    expect(modal.closest('[data-product="crna"]')).toBeNull();
+    expect(modal).toHaveAttribute('data-product', 'edifice2d');
+  });
 });
