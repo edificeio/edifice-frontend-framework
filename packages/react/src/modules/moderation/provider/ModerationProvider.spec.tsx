@@ -90,18 +90,20 @@ describe('ModerationProvider', () => {
     await user.click(screen.getByRole('button', { name: 'report' }));
 
     expect(screen.getByText('Signaler le message')).toBeInTheDocument();
-    expect(screen.getByTestId('moderation-report-next')).toBeInTheDocument();
+    expect(
+      screen.getByTestId('common-moderation-button-next'),
+    ).toBeInTheDocument();
   });
 
   it('starts a fresh report when reopened', async () => {
     const { user } = renderWithProvider();
     await user.click(screen.getByRole('button', { name: 'report' }));
-    await user.click(screen.getByTestId('moderation-report-next'));
+    await user.click(screen.getByTestId('common-moderation-button-next'));
     await user.click(screen.getByLabelText('Harcèlement'));
 
-    await user.click(screen.getByTestId('moderation-report-cancel'));
+    await user.click(screen.getByTestId('common-moderation-button-cancel'));
     await user.click(screen.getByRole('button', { name: 'report' }));
-    await user.click(screen.getByTestId('moderation-report-next'));
+    await user.click(screen.getByTestId('common-moderation-button-next'));
 
     expect(screen.getByLabelText('Harcèlement')).not.toBeChecked();
   });
@@ -114,12 +116,12 @@ describe('ModerationProvider', () => {
     );
 
     await user.click(screen.getByRole('button', { name: 'first' }));
-    await user.click(screen.getByTestId('moderation-report-next'));
+    await user.click(screen.getByTestId('common-moderation-button-next'));
     // The modal traps the focus, so trigger the second opening directly.
     screen.getByRole('button', { name: 'second', hidden: true }).click();
 
     expect(
-      await screen.findByTestId('moderation-report-next'),
+      await screen.findByTestId('common-moderation-button-next'),
     ).toBeInTheDocument();
   });
 

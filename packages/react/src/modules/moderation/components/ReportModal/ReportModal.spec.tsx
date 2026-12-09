@@ -26,7 +26,7 @@ function renderModal(options: Partial<OpenReportOptions> = {}) {
 }
 
 async function goToForm(user: ReturnType<typeof renderModal>['user']) {
-  await user.click(screen.getByTestId('moderation-report-next'));
+  await user.click(screen.getByTestId('common-moderation-button-next'));
 }
 
 async function fillAndSubmit(
@@ -35,8 +35,11 @@ async function fillAndSubmit(
 ) {
   await goToForm(user);
   await user.click(screen.getByLabelText('Harcèlement'));
-  await user.type(screen.getByTestId('moderation-report-comment'), comment);
-  await user.click(screen.getByTestId('moderation-report-submit'));
+  await user.type(
+    screen.getByTestId('common-moderation-input-comment'),
+    comment,
+  );
+  await user.click(screen.getByTestId('common-moderation-button-submit'));
 }
 
 describe('ReportModal', () => {
@@ -81,10 +84,8 @@ describe('ReportModal', () => {
       renderModal();
 
       // Decorative: hidden from assistive technologies, the text says it all.
-      expect(screen.getByTestId('moderation-report-envelope')).toHaveAttribute(
-        'alt',
-        '',
-      );
+      // An image with an empty alt has the "presentation" role.
+      expect(screen.getByRole('presentation')).toHaveAttribute('alt', '');
     });
 
     it('names the author who will not know who reported', () => {
@@ -106,7 +107,7 @@ describe('ReportModal', () => {
     it('closes on cancel', async () => {
       const { user, onClose } = renderModal();
 
-      await user.click(screen.getByTestId('moderation-report-cancel'));
+      await user.click(screen.getByTestId('common-moderation-button-cancel'));
 
       expect(onClose).toHaveBeenCalledTimes(1);
     });
@@ -116,12 +117,12 @@ describe('ReportModal', () => {
     it('moves the keyboard focus to the first reason', async () => {
       const { user } = renderModal();
 
-      screen.getByTestId('moderation-report-next').focus();
+      screen.getByTestId('common-moderation-button-next').focus();
       await user.keyboard('{Enter}');
 
       await waitFor(() =>
         expect(
-          screen.getByTestId('moderation-report-reason-FAKE_NEWS'),
+          screen.getByTestId('common-moderation-input-reason-fake-news'),
         ).toHaveFocus(),
       );
     });
@@ -156,7 +157,7 @@ describe('ReportModal', () => {
     it('enables the submit button once a reason is selected', async () => {
       const { user } = renderModal();
       await goToForm(user);
-      const submit = screen.getByTestId('moderation-report-submit');
+      const submit = screen.getByTestId('common-moderation-button-submit');
 
       expect(submit).toBeDisabled();
       await user.click(screen.getByLabelText('Harcèlement'));
@@ -168,10 +169,9 @@ describe('ReportModal', () => {
 
       await goToForm(user);
 
-      expect(screen.getByTestId('moderation-report-comment')).toHaveAttribute(
-        'maxLength',
-        '250',
-      );
+      expect(
+        screen.getByTestId('common-moderation-input-comment'),
+      ).toHaveAttribute('maxLength', '250');
     });
   });
 
@@ -211,11 +211,13 @@ describe('ReportModal', () => {
       await fillAndSubmit(user, 'Mon commentaire');
 
       await waitFor(() =>
-        expect(screen.getByTestId('moderation-report-submit')).toBeEnabled(),
+        expect(
+          screen.getByTestId('common-moderation-button-submit'),
+        ).toBeEnabled(),
       );
       expect(onClose).not.toHaveBeenCalled();
       expect(onSuccess).not.toHaveBeenCalled();
-      expect(screen.getByTestId('moderation-report-comment')).toHaveValue(
+      expect(screen.getByTestId('common-moderation-input-comment')).toHaveValue(
         'Mon commentaire',
       );
     });
@@ -226,7 +228,9 @@ describe('ReportModal', () => {
       await goToForm(user);
       await user.click(screen.getByLabelText('Harcèlement'));
 
-      await user.dblClick(screen.getByTestId('moderation-report-submit'));
+      await user.dblClick(
+        screen.getByTestId('common-moderation-button-submit'),
+      );
 
       await waitFor(() => expect(createCase).toHaveBeenCalledTimes(1));
     });
@@ -236,7 +240,7 @@ describe('ReportModal', () => {
       const { user, onClose } = renderModal();
       await goToForm(user);
       await user.click(screen.getByLabelText('Harcèlement'));
-      await user.click(screen.getByTestId('moderation-report-submit'));
+      await user.click(screen.getByTestId('common-moderation-button-submit'));
       await waitFor(() => expect(createCase).toHaveBeenCalled());
 
       fireEvent.keyDown(document, { key: 'Escape' });

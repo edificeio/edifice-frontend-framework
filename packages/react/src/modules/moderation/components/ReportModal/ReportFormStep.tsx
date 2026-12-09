@@ -14,6 +14,9 @@ export interface ReportFormStepProps {
   onSubmit: () => void;
 }
 
+/** `FAKE_NEWS` -> `fake-news`, for the data-testid convention. */
+const toKebabCase = (value: string) => value.toLowerCase().replaceAll('_', '-');
+
 /**
  * Second step of the report modal: the reason (required) and optional
  * details for the administrator.
@@ -55,7 +58,7 @@ export function ReportFormStep({
             value={value}
             model={reason}
             label={t(`moderation.report.reason.${value}`)}
-            data-testid={`moderation-report-reason-${value}`}
+            data-testid={`common-moderation-input-reason-${toKebabCase(value)}`}
             {...register('reason', { required: true })}
           />
         ))}
@@ -71,7 +74,7 @@ export function ReportFormStep({
           size="md"
           maxLength={COMMENT_MAX_LENGTH}
           showCounter
-          data-testid="moderation-report-comment"
+          data-testid="common-moderation-input-comment"
           {...register('comment', { maxLength: COMMENT_MAX_LENGTH })}
         />
       </FormControl>

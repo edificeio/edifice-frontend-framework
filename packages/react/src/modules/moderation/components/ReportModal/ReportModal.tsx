@@ -72,7 +72,7 @@ export function ReportModal({ isOpen, options, onClose }: ReportModalProps) {
           type="button"
           variant="ghost"
           color="tertiary"
-          data-testid="moderation-report-cancel"
+          data-testid="common-moderation-button-cancel"
           disabled={isPending}
           onClick={handleClose}
         >
@@ -82,7 +82,7 @@ export function ReportModal({ isOpen, options, onClose }: ReportModalProps) {
           <Button
             type="button"
             rightIcon={<IconRafterRight />}
-            data-testid="moderation-report-next"
+            data-testid="common-moderation-button-next"
             onClick={() => setStep('form')}
           >
             {t('moderation.report.next')}
@@ -94,7 +94,7 @@ export function ReportModal({ isOpen, options, onClose }: ReportModalProps) {
             leftIcon={<IconSend />}
             isLoading={isPending}
             disabled={!reason || isPending}
-            data-testid="moderation-report-submit"
+            data-testid="common-moderation-button-submit"
           >
             {t('moderation.report.submit')}
           </Button>

@@ -26,7 +26,6 @@ export function ReportWarningStep({ author }: ReportWarningStepProps) {
           alt=""
           width={196}
           height={212}
-          data-testid="moderation-report-envelope"
         />
       </div>
       <Alert type="info">
