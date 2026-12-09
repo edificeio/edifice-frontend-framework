@@ -1,14 +1,22 @@
+import { useHeaderTheme } from '../../../hooks';
 import { NotificationListContainer } from '../../../modules/homepage/components/Notifications/NotificationListContainer';
 import PageLayoutOverlay from '../../PageLayout/components/PageLayoutOverlay';
 import { useOverlay } from '../../PageLayout/hook/useOverlay';
 
 export interface HeaderNotificationsOverlayProps {
+  /**
+   * CSS theme (`data-product`) of the panel and of the modals it opens.
+   * Defaults to `useHeaderTheme()`, like the header v2, so both always share
+   * the same theme.
+   */
   dataProduct?: string;
 }
 
 const HeaderNotificationsOverlay = ({
-  dataProduct = 'edifice2d',
+  dataProduct,
 }: HeaderNotificationsOverlayProps) => {
+  const headerTheme = useHeaderTheme();
+  const theme = dataProduct ?? headerTheme;
   const { isOverlayOpen, updateOverlayOpen } = useOverlay();
   const handleClose = () => updateOverlayOpen(false);
 
@@ -20,12 +28,12 @@ const HeaderNotificationsOverlay = ({
     <PageLayoutOverlay
       onClose={handleClose}
       closeButton={false}
-      data-product={dataProduct}
+      data-product={theme}
     >
       {isOverlayOpen && (
         <NotificationListContainer
           onCloseNotifications={handleClose}
-          dataProduct={dataProduct}
+          dataProduct={theme}
         />
       )}
     </PageLayoutOverlay>

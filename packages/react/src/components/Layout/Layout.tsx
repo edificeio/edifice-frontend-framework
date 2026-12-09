@@ -116,7 +116,7 @@ export const Layout = ({
   ) : null;
 
   const renderNotificationsOverlay = !headless && isHeaderV2 && (
-    <HeaderNotificationsOverlay dataProduct={override?.theme} />
+    <HeaderNotificationsOverlay />
   );
 
   const renderCookies = showCookiesConsent && (

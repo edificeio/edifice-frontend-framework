@@ -1,5 +1,6 @@
 import { act, render, screen } from '~/setup';
 
+import { EdificeThemeContext } from '../../../providers/EdificeThemeProvider/EdificeThemeProvider.context';
 import { useOverlayStore } from '../../PageLayout/store/overlayStore';
 import HeaderNotificationsOverlay from './HeaderNotificationsOverlay';
 
@@ -25,7 +26,26 @@ vi.mock(
 
 afterEach(() => {
   act(() => useOverlayStore.setState({ overlayOpen: false }));
+  vi.restoreAllMocks();
 });
+
+const renderWithPlatformTheme = (theme: Record<string, unknown>) =>
+  render(
+    <EdificeThemeContext.Provider value={{ theme: theme as any }}>
+      <HeaderNotificationsOverlay />
+    </EdificeThemeContext.Provider>,
+  );
+
+const expectPanelTheme = (product: string) => {
+  expect(document.querySelector('.pagelayout-overlay')).toHaveAttribute(
+    'data-product',
+    product,
+  );
+  expect(screen.getByTestId('notification-list-container')).toHaveAttribute(
+    'data-list-product',
+    product,
+  );
+};
 
 describe('HeaderNotificationsOverlay', () => {
   it('does not mount NotificationListContainer while the overlay is closed', () => {
@@ -83,5 +103,37 @@ describe('HeaderNotificationsOverlay', () => {
       'data-list-product',
       'crna',
     );
+  });
+
+  it('follows the platform design system theme, like the header', () => {
+    act(() => useOverlayStore.setState({ overlayOpen: true }));
+
+    renderWithPlatformTheme({ is1d: false, designSystemTheme: 'ent77' });
+
+    expectPanelTheme('ent77');
+  });
+
+  it('takes the theme of the layout.header override', () => {
+    act(() => useOverlayStore.setState({ overlayOpen: true }));
+
+    renderWithPlatformTheme({
+      is1d: false,
+      designSystemTheme: 'ent77',
+      uiOverrides: { 'layout.header': { variant: 'v2', theme: 'crna' } },
+    });
+
+    expectPanelTheme('crna');
+  });
+
+  it('ignores an unknown override theme, like the header', () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    act(() => useOverlayStore.setState({ overlayOpen: true }));
+
+    renderWithPlatformTheme({
+      is1d: false,
+      uiOverrides: { 'layout.header': { variant: 'v2', theme: 'cg77' } },
+    });
+
+    expectPanelTheme('edifice2d');
   });
 });
