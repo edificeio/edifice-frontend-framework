@@ -1,21 +1,50 @@
-import { mockNotifications, timelineHandlers } from '@edifice.io/config';
+import {
+  mockNotifications,
+  timelineHandlers,
+  userbookHandlers,
+} from '@edifice.io/config';
 import { Meta, StoryObj } from '@storybook/react-vite';
 import { HttpResponse, http } from 'msw';
 
 import Layout from './Layout';
 
 /**
- * Replaces the global `timeline` handlers so the Notifications panel is not
- * empty: the global `/timeline/lastNotifications` mock filters on the saved
- * timeline preference (BLOG, WIKI), which no mocked notification matches.
- * The override comes first so MSW picks it over the global route. Only the
- * first page has results: the infinite scroll stops on an empty page.
+ * Notification types saved by the filter modal, seeded with the types of the
+ * mocked notifications so the panel is not empty: the global userbook mock
+ * saves BLOG and WIKI, which no mocked notification matches.
+ */
+let timelineTypes = [...new Set(mockNotifications.map((n) => n.type))];
+
+/**
+ * Replaces the global `userbook` and `timeline` handlers for the
+ * Notifications panel. The overrides come first so MSW picks them over the
+ * global routes. The list is filtered on the requested types, like the real
+ * endpoint, so the filter modal changes it. Only the first page has results:
+ * the infinite scroll stops on an empty page.
  */
 const notificationsHandlers = {
+  userbook: [
+    http.get('/userbook/preference/timeline', () =>
+      HttpResponse.json({
+        preference: JSON.stringify({ page: 0, type: timelineTypes }),
+      }),
+    ),
+    http.put('/userbook/preference/timeline', async ({ request }) => {
+      const { type } = (await request.json()) as { type?: string[] };
+      timelineTypes = type ?? [];
+      return HttpResponse.json({});
+    }),
+    ...userbookHandlers,
+  ],
   timeline: [
     http.get('/timeline/lastNotifications', ({ request }) => {
-      const page = new URL(request.url).searchParams.get('page') ?? '0';
-      const results = page === '0' ? mockNotifications : [];
+      const { searchParams } = new URL(request.url);
+      const page = searchParams.get('page') ?? '0';
+      const types = searchParams.getAll('type');
+      const results =
+        page === '0'
+          ? mockNotifications.filter((n) => types.includes(n.type))
+          : [];
       return HttpResponse.json({
         number: results.length,
         results,
