@@ -40,6 +40,14 @@ export type NotificationListProps = {
    * action still requires its workflow right, see `NotificationItem`.
    */
   canManageNotifications?: boolean;
+
+  /**
+   * CSS theme (`data-product`) applied to the modals portaled out of the
+   * list's subtree (filter and report), which cannot inherit its theme.
+   * Defaults to `edifice2d`, the theme the new header and its notifications
+   * panel render in.
+   */
+  dataProduct?: string;
 };
 
 const NotificationList = ({
@@ -52,6 +60,7 @@ const NotificationList = ({
   hasNextPage,
   isLoading,
   canManageNotifications = true,
+  dataProduct = 'edifice2d',
 }: NotificationListProps) => {
   const { t } = useTranslation();
 
@@ -85,6 +94,7 @@ const NotificationList = ({
                 notificationTypes={notificationTypes}
                 selectedTypes={selectedTypes}
                 onFilterChange={handleFilterChange}
+                dataProduct={dataProduct}
               />
             )}
           </Flex>
@@ -119,6 +129,7 @@ const NotificationList = ({
                   <NotificationItem
                     notification={notification}
                     canManage={canManageNotifications}
+                    dataProduct={dataProduct}
                   />
                   <Divider className="border-grey-300 my-0" />
                 </li>

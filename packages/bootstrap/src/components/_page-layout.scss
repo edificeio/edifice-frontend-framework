@@ -348,9 +348,11 @@
     z-index: 1065;
   }
 
+  // Kept below the ModalBeta backdrop (z-index 1069): modals opened from the
+  // overlay are portaled out of it, so their backdrop must still cover it.
   .pagelayout-overlay {
     top: 0;
-    z-index: 1070;
+    z-index: 1068;
     overscroll-behavior: contain;
   }
 

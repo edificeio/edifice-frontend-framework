@@ -18,6 +18,8 @@ export type NotificationOptionsMenuProps = {
   canReport?: boolean;
   /** Shows the delete action (default: true) */
   canDelete?: boolean;
+  /** CSS theme (`data-product`) applied to the portaled report modal */
+  dataProduct?: string;
 };
 
 /**
@@ -28,6 +30,7 @@ const NotificationOptionsMenu = ({
   notificationId,
   canReport = true,
   canDelete = true,
+  dataProduct,
 }: NotificationOptionsMenuProps) => {
   const { t } = useTranslation();
   const { mutate: reportNotification } = useReportNotification();
@@ -79,6 +82,7 @@ const NotificationOptionsMenu = ({
           isOpen={isReportModalOpen}
           onCancel={() => setIsReportModalOpen(false)}
           onConfirm={handleConfirmReport}
+          dataProduct={dataProduct}
         />
       )}
     </>

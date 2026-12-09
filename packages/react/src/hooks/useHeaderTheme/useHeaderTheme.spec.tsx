@@ -63,6 +63,18 @@ describe('useHeaderTheme', () => {
     expect(warn).toHaveBeenCalledWith(expect.stringContaining('"cg77"'));
   });
 
+  it('warns only once about the same unknown override theme', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const theme = {
+      uiOverrides: { 'layout.header': { variant: 'v2', theme: 'unknown' } },
+    };
+
+    renderHeaderTheme(theme);
+    renderHeaderTheme(theme);
+
+    expect(warn).toHaveBeenCalledTimes(1);
+  });
+
   it('does not warn about a valid or absent override theme', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
 
