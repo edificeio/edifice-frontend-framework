@@ -105,8 +105,6 @@
   --audio-recorder-error-radius: var(--primitive-border-radius-md);
   --audio-recorder-error-color: var(--primitive-grey-900);
   --audio-recorder-error-illustration-width: 27.8rem;
-  --audio-recorder-error-illustration-ratio: 278 / 234;
-  --audio-recorder-error-illustration: url('./images/emptyscreen/illu-audiorecorder.png');
 
   display: flex;
   flex-direction: column;

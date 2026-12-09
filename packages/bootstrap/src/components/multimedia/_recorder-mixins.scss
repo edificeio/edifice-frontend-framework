@@ -1,12 +1,12 @@
 // Default illustrations (edifice1d / edifice2d).
 @mixin audio-default-illustration-vars {
   --audio-recorder-error-illustration-ratio: 278 / 234;
-  --audio-recorder-error-illustration: url('./images/emptyscreen/illu-audiorecorder.svg');
+  --audio-recorder-error-illustration: url('./images/emptyscreen/illu-audiorecorder.png');
 }
 
 @mixin video-default-illustration-vars {
   --video-recorder-error-illustration-ratio: 278 / 234;
-  --video-recorder-error-illustration: url('./images/emptyscreen/illu-videorecorder.svg');
+  --video-recorder-error-illustration: url('./images/emptyscreen/illu-videorecorder.png');
 }
 
 // Illustrations shared by the "one" and "neo" products.
