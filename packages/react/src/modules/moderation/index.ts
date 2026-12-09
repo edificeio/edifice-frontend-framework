@@ -1,6 +1,6 @@
-export { COMMENT_MAX_LENGTH, REPORT_REASONS } from './constants';
+// Public API: keep it minimal, every export is a contract with the apps.
 export { useReportModal } from './context/ModerationContext';
-export * from './provider';
-export { isAlreadyReportedError, ModerationApiError } from './services/api';
-export { useCreateReport } from './services/queries';
-export * from './types';
+export type { ModerationContextValue } from './context/ModerationContext';
+export { ModerationProvider } from './provider';
+export type { ModerationProviderProps } from './provider';
+export type { OpenReportOptions, ReportReason } from './types';
