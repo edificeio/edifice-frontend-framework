@@ -26,7 +26,11 @@ export type NotificationProps = {
    * the report action when the notification has no sender.
    */
   canManage?: boolean;
-  /** CSS theme (`data-product`) applied to the portaled report modal */
+  /**
+   * CSS theme (`data-product`) applied to the portaled report modal, which
+   * cannot inherit it from the page (default: `edifice2d`, like
+   * `NotificationList`).
+   */
   dataProduct?: string;
 };
 
@@ -43,7 +47,7 @@ export type NotificationProps = {
 const NotificationItem = ({
   notification,
   canManage = true,
-  dataProduct,
+  dataProduct = 'edifice2d',
 }: NotificationProps) => {
   const notif = notificationAdapter(notification);
   const { canReport, canDelete } = getNotificationActions(

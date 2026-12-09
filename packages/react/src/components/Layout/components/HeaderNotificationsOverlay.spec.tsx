@@ -80,14 +80,7 @@ describe('HeaderNotificationsOverlay', () => {
 
     render(<HeaderNotificationsOverlay />);
 
-    expect(document.querySelector('.pagelayout-overlay')).toHaveAttribute(
-      'data-product',
-      'edifice2d',
-    );
-    expect(screen.getByTestId('notification-list-container')).toHaveAttribute(
-      'data-list-product',
-      'edifice2d',
-    );
+    expectPanelTheme('edifice2d');
   });
 
   it('applies the given theme to the panel and forwards it to the list', () => {
@@ -95,14 +88,7 @@ describe('HeaderNotificationsOverlay', () => {
 
     render(<HeaderNotificationsOverlay dataProduct="crna" />);
 
-    expect(document.querySelector('.pagelayout-overlay')).toHaveAttribute(
-      'data-product',
-      'crna',
-    );
-    expect(screen.getByTestId('notification-list-container')).toHaveAttribute(
-      'data-list-product',
-      'crna',
-    );
+    expectPanelTheme('crna');
   });
 
   it('follows the platform design system theme, like the header', () => {
