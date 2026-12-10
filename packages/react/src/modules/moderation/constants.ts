@@ -17,4 +17,4 @@ export const COMMENT_MAX_LENGTH = 250;
  * Workflow right required to create a report. Single source of truth: the
  * hook, the tests and the Storybook mocks all read this constant.
  */
-export const MODERATION_CREATE_WORKFLOW = 'moderation.user.create.feature';
+export const MODERATION_CREATE_WORKFLOW = 'org.entcore.admin.controllers.AdminController|fakeModerationFeature';
