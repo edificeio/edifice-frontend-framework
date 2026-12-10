@@ -48,8 +48,8 @@ build () {
   docker compose run -e NPM_TOKEN=$NPM_TOKEN --rm -u "$USER_UID:$GROUP_GID" node sh -c "pnpm run build"
 }
 
-publish () {
-  echo "[publish] Publish packages..."
+# Computes the branch, base tag and npm dist-tag shared by version and push.
+set_publish_context () {
   # Récupération de la branche locale (les "/" sont invalides dans un tag npm
   LOCAL_BRANCH=`echo $GIT_BRANCH | sed -e "s|origin/||g" | sed -e "s|/|-|g"`
   # Récupération de la date et du timestamp
@@ -71,6 +71,13 @@ publish () {
   echo "[publish] npm tag: $TAG_BRANCH"
 
 
+}
+
+# Sets the version of every package once. Kept apart from push so that
+# several registries (npmjs, Nexus) receive the exact same version.
+version () {
+  set_publish_context
+
   # Création de la nouvelle version
   if [ "$LOCAL_BRANCH" = "main" ]; then
     NEW_VERSION="$LATEST_TAG"
@@ -80,6 +87,11 @@ publish () {
     echo "[publish] Update version in all packages with the exact version"
     docker compose run -e NPM_TOKEN=$NPM_TOKEN --rm -u "$USER_UID:$GROUP_GID" node sh -c "pnpm -r exec npm version $NEW_VERSION --no-git-tag-version"
   fi
+}
+
+# Publishes the current package versions to the registry set in .npmrc.
+push () {
+  set_publish_context
 
   # Publier avec le tag de la branche
   echo "[publish] Publish with the branch tag"
@@ -108,8 +120,15 @@ do
     install)
       init && build
       ;;
+    version)
+      version
+      ;;
+    push)
+      push
+      ;;
     publish)
-      publish
+      echo "[publish] Publish packages..."
+      version && push
       ;;
     *)
       echo "Invalid argument : $param"
