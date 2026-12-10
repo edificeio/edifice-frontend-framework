@@ -1,0 +1,97 @@
+@use '../../themes/configs/breakpoints' as medias;
+
+// Report (moderation) modal.
+.report-modal {
+  &__warning {
+    display: flex;
+    flex-direction: column;
+    gap: var(--primitive-spacer-24);
+  }
+
+  // Two columns: the catchphrase wraps in the first one, the envelope sits in
+  // the second one, so the text never overlaps it, whatever its length.
+  &__banner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--primitive-spacer-24);
+    align-items: center;
+    min-height: 233px; // banner height in the mock-up
+    padding: var(--primitive-spacer-24) var(--primitive-spacer-32);
+    background:
+      url('./images/moderation/edifice-shape-quarter.svg') no-repeat right
+        bottom,
+      url('./images/moderation/background-moderation.svg') no-repeat center /
+        cover,
+      var(--primitive-yellow-100);
+    border-radius: var(--primitive-border-radius-md);
+  }
+
+  &__envelope {
+    display: block;
+    width: 196px; // the 392x424 image is exported at 2x for sharp screens
+    max-width: 100%;
+    height: auto;
+  }
+
+  &__catchphrase {
+    margin: 0;
+    color: var(--primitive-blue-900);
+    font-family: var(--font-family-title);
+    font-size: var(--primitive-font-size-xl);
+    font-weight: var(--primitive-font-weight-bold);
+    line-height: var(--primitive-font-lineheight-xl);
+    overflow-wrap: anywhere;
+
+    // Own line, as wide as its text (unlike `display: block`).
+    strong {
+      display: table;
+      margin: var(--primitive-spacer-4) 0;
+      padding: var(--primitive-spacer-4) var(--primitive-spacer-8);
+      color: var(--primitive-white);
+      background-color: var(--primitive-blue-700);
+      transform: rotate(-0.76deg); // slight tilt, as in the mock-up
+    }
+  }
+
+  &__form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--primitive-spacer-24);
+  }
+
+  &__reasons {
+    display: flex;
+    flex-direction: column;
+    gap: var(--primitive-spacer-12);
+  }
+
+  &__comment-label svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+// Small screens: one column without the envelope, to keep the modal short,
+// the Edifice shape at 75% of its size (172x160) while the background still
+// covers the banner, and a smaller catchphrase.
+@include medias.respond-below('tablet') {
+  .report-modal {
+    &__banner {
+      grid-template-columns: minmax(0, 1fr);
+      min-height: auto;
+      padding: var(--primitive-spacer-24);
+      background-size:
+        129px 120px,
+        cover;
+    }
+
+    &__envelope {
+      display: none;
+    }
+
+    &__catchphrase {
+      font-size: var(--primitive-font-size-l);
+      line-height: var(--primitive-font-lineheight-l);
+    }
+  }
+}
