@@ -1,0 +1,93 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+import * as moderationStories from './ModerationProvider.stories';
+
+<Meta of={moderationStories} />
+
+# Moderation
+
+The `moderation` module lets any React app report a content to the moderation API. It shows the same two-step modal everywhere: a warning, then the report form (reason and optional details).
+
+<Canvas of={moderationStories.Default} />
+<Controls of={moderationStories.Default} />
+
+## Install
+
+`@edifice.io/react` exports the module as a sub-module:
+
+```tsx
+import {
+  ModerationProvider,
+  useReportModal,
+} from '@edifice.io/react/moderation';
+```
+
+Render `ModerationProvider` once, under `EdificeClientProvider`. The app must also provide a `QueryClientProvider`, and a `Toaster` (rendered by `Layout` and `PageLayout`). Like the other modals, the report modal is rendered in the `<div id="portal" />` element (or in `document.body` if the page has none).
+
+```tsx
+<EdificeClientProvider params={{ app: 'conversation' }}>
+  <ModerationProvider>
+    <App />
+  </ModerationProvider>
+</EdificeClientProvider>
+```
+
+## Open the report modal
+
+```tsx
+function ReportButton({ message }: { message: Message }) {
+  const { t } = useTranslation();
+  const { openReport, canReport } = useReportModal();
+
+  if (!canReport) return null;
+
+  return (
+    <Button
+      onClick={() =>
+        openReport({
+          module: 'conversation',
+          path: `/conversation/messages/${message.id}`,
+          author: message.from.displayName,
+          onSuccess: ({ caseId }) => {
+            // Optional: the report was added to the case `caseId`
+          },
+        })
+      }
+    >
+      {t('report')}
+    </Button>
+  );
+}
+```
+
+| Option      | Required | Description                                                                      |
+| ----------- | -------- | -------------------------------------------------------------------------------- |
+| `module`    | yes      | App answering on the bus (`moderation.{module}.*`). Also picks the modal title.  |
+| `path`      | yes      | Path of the reported resource.                                                   |
+| `author`    | no       | Display name of the content author. Without it, a generic sentence is shown.     |
+| `onSuccess` | no       | Called with `{ caseId }` once the report is created (not when already reported). |
+
+`useReportModal` throws when it is called outside `ModerationProvider`.
+
+## Behavior
+
+- **201**: the modal closes, a success toast shows, then `onSuccess` is called.
+- **409 `case.already.exists`**: the modal closes and an info toast tells the user they already reported the content.
+- **Any other error**: an error toast shows and the modal stays open with the form filled, so the user can retry.
+- The modal cannot be closed while the report is being sent.
+
+## Rights
+
+`useReportModal().canReport` tells whether the user owns the workflow right to report (`MODERATION_CREATE_WORKFLOW` in `constants.ts`, the only place to change it). `ModerationProvider` checks it once for the whole app, and it is `false` until the rights are loaded. The modal does not check the right itself: hide your report button with `canReport`.
+
+## Translations
+
+The framework holds no translations: the app (or entcore) provides these keys. Interpolations use `[[ ]]`.
+
+- `moderation.report.title.<module>` (one per module, e.g. `moderation.report.title.conversation`) and `moderation.report.title.default` (fallback)
+- `moderation.report.catchphrase` (HTML: the `<strong>` part is highlighted)
+- `moderation.report.anonymity.author` (`[[author]]`) and `moderation.report.anonymity.default`
+- `moderation.report.subtitle`, `moderation.report.comment.label`
+- `moderation.report.reason.label` (short name of the reasons group, read by screen readers)
+- `moderation.report.reason.<REASON>` for `FAKE_NEWS`, `HARASSMENT`, `NUDITY`, `HATRED`, `VIOLENT_SCORNFUL`, `OTHER`
+- `moderation.report.cancel`, `moderation.report.next`, `moderation.report.submit`
+- `moderation.report.toast.success`, `moderation.report.toast.already`, `moderation.report.toast.error`

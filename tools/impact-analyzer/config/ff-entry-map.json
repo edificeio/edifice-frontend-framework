@@ -12,7 +12,8 @@
     "./modals": "src/modules/modals/index.ts",
     "./multimedia": "src/modules/multimedia/index.ts",
     "./widgets": "src/modules/widgets/index.ts",
-    "./homepage": "src/modules/homepage/index.ts"
+    "./homepage": "src/modules/homepage/index.ts",
+    "./moderation": "src/modules/moderation/index.ts"
   },
   "@edifice.io/client": {
     ".": "src/ts/index.ts"
