@@ -19,15 +19,28 @@ describe('Stop3018Container', () => {
     vi.restoreAllMocks();
   });
 
-  it.each([undefined, 'Teacher', 'Personnel'])(
-    'shows nothing to the %s profile',
+  it('shows nothing until the profile is known', () => {
+    mockProfile();
+
+    render(<Stop3018Container />);
+
+    expect(
+      screen.queryByRole('heading', { name: '3018 - stop au harcèlement !' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it.each(['Relative', 'Teacher', 'Personnel', 'Guest'])(
+    'shows the relative version to the %s profile',
     (profile) => {
       mockProfile(profile);
 
       render(<Stop3018Container />);
 
       expect(
-        screen.queryByRole('heading', { name: '3018 - stop au harcèlement !' }),
+        screen.getByText(/si vous suspectez une situation de harcèlement/),
+      ).toBeInTheDocument();
+      expect(
+        screen.queryByRole('button', { name: 'Suis-je harcelé ?' }),
       ).not.toBeInTheDocument();
     },
   );

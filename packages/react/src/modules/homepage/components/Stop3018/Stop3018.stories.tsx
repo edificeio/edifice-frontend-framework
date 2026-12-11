@@ -26,7 +26,7 @@ const meta: Meta<typeof Stop3018> = {
         component:
           'Homepage card of the 3018, the national helpline against harassment and online violence run by the e-Enfance association. ' +
           '"En savoir plus" opens a modal with advice and links to the e-Enfance resources. ' +
-          '`Stop3018Container` shows it to students and relatives only, with messages of their own; students also get the "Suis-je harcelé ?" quiz.',
+          '`Stop3018Container` shows students messages of their own and the "Suis-je harcelé ?" quiz; every other profile gets the relative version.',
       },
     },
   },
