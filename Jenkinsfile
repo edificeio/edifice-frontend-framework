@@ -9,7 +9,8 @@ pipeline {
 
   environment {
     NPM_TOKEN = credentials('npm-token')
-    NEXUS_PASSWORD = credentials('nexus-ode-password')
+    // Username/password credential: exposes NEXUS_NPM_USR and NEXUS_NPM_PSW
+    NEXUS_NPM = credentials('nexus-npm-publish')
   }
 
   stages {
@@ -49,7 +50,7 @@ pipeline {
           configFileProvider([configFile(fileId: '.npmrc-infra-front-nexus', variable: 'NPMRC')]) {
             sh 'cp $NPMRC .npmrc'
             // Nexus uses basic auth: NPM_TOKEN carries base64(user:password) for _auth
-            sh 'export NPM_TOKEN=$(printf "%s:%s" "$NEXUS_ODE_USERNAME" "$NEXUS_PASSWORD" | base64 | tr -d "\\n") && ./scripts/publish.sh push'
+            sh 'export NPM_TOKEN=$(printf "%s:%s" "$NEXUS_NPM_USR" "$NEXUS_NPM_PSW" | base64 | tr -d "\\n") && ./scripts/publish.sh push'
           }
         }
       }
