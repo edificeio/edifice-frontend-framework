@@ -58,6 +58,22 @@ describe('TextArea', () => {
     expect(textarea).not.toHaveAttribute('style');
   });
 
+  it('sets aria-invalid only when the FormControl status is invalid', () => {
+    const { rerender } = render(
+      <FormControl id="bio" status="invalid">
+        <TextArea size="md" />
+      </FormControl>,
+    );
+    expect(screen.getByRole('textbox')).toHaveAttribute('aria-invalid', 'true');
+
+    rerender(
+      <FormControl id="bio" status="valid">
+        <TextArea size="md" />
+      </FormControl>,
+    );
+    expect(screen.getByRole('textbox')).not.toHaveAttribute('aria-invalid');
+  });
+
   it('shows a character counter with the max length when showCounter is set', () => {
     render(
       <FormControl id="bio">

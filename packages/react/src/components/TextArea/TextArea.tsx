@@ -132,6 +132,10 @@ const TextArea = forwardRef(
             placeholder={placeholder}
             required={isRequired}
             readOnly={isReadOnly}
+            // Expose the error state to assistive technologies, not only
+            // through the border color. Placed before the spread so a
+            // consumer can still override it.
+            aria-invalid={status === 'invalid' || undefined}
             {...restProps}
             onChange={handleChange}
           />

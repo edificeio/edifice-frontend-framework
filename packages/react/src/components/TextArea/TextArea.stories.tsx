@@ -1,7 +1,6 @@
 import { StoryFn, StoryObj } from '@storybook/react-vite';
 
 import { Ref, useRef } from 'react';
-import { Button } from '../Button';
 import FormControl from '../Form/FormControl';
 import FormText from '../Form/FormText';
 import { Label } from '../Label';
@@ -45,6 +44,7 @@ type Story = StoryObj<typeof TextArea>;
 const Template: StoryFn<typeof TextArea> = (args) => {
   return (
     <FormControl id="example">
+      <Label>Description</Label>
       <TextArea {...args} />
     </FormControl>
   );
@@ -136,11 +136,14 @@ export const TextAreaFocused: Story = {
     };
 
     return (
-      <FormControl id="example-3" className="d-flex align-items-start gap-8">
-        <TextArea {...args} ref={textAreaRef} />
-        <ButtonBeta type="button" variant="filled" onClick={handleFocus}>
-          Focus
-        </ButtonBeta>
+      <FormControl id="example-3">
+        <Label>Description</Label>
+        <div className="d-flex align-items-start gap-8">
+          <TextArea {...args} ref={textAreaRef} />
+          <ButtonBeta type="button" variant="filled" onClick={handleFocus}>
+            Focus
+          </ButtonBeta>
+        </div>
       </FormControl>
     );
   },
@@ -185,6 +188,7 @@ export const ValidStatus: Story = {
   render: (args) => {
     return (
       <FormControl id="example-4" status="valid">
+        <Label>Description</Label>
         <TextArea {...args} />
       </FormControl>
     );
@@ -194,7 +198,7 @@ export const ValidStatus: Story = {
     docs: {
       description: {
         story:
-          "If textArea is valid (if condition met is true), we pass `status='valid'` through FormControl Component",
+          "If textArea is valid (if condition met is true), we pass `status='valid'` through FormControl Component. The status is only conveyed by the border color: always pair it with a `FormText` message (icon + text) in real forms.",
       },
     },
   },
@@ -204,6 +208,7 @@ export const ValidStatusWithMessage: Story = {
   render: (args) => {
     return (
       <FormControl id="example-4" status="valid">
+        <Label>Description</Label>
         <TextArea {...args} />
         <FormText>Informative message</FormText>
       </FormControl>
@@ -224,6 +229,7 @@ export const InvalidStatus: Story = {
   render: (args) => {
     return (
       <FormControl id="example-4" status="invalid">
+        <Label>Description</Label>
         <TextArea {...args} />
       </FormControl>
     );
@@ -233,7 +239,7 @@ export const InvalidStatus: Story = {
     docs: {
       description: {
         story:
-          "If textarea is invalid (if condition met is false), we pass `status='invalid'` through FormControl Component",
+          "If textarea is invalid (if condition met is false), we pass `status='invalid'` through FormControl Component. The field gets `aria-invalid`, but the error is only visible through the border color: always pair it with a `FormText` message (icon + text) in real forms.",
       },
     },
   },
@@ -243,6 +249,7 @@ export const InvalidStatusWithMessage: Story = {
   render: (args) => {
     return (
       <FormControl id="example-4" status="invalid">
+        <Label>Description</Label>
         <TextArea {...args} showCounter maxLength={50} />
         <FormText>Informative message</FormText>
       </FormControl>
@@ -274,6 +281,7 @@ export const ReadOnly: Story = {
   render: (args) => {
     return (
       <FormControl id="example-readonly" isReadOnly>
+        <Label>Description</Label>
         <TextArea {...args} />
       </FormControl>
     );
