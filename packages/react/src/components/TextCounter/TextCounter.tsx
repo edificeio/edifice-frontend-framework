@@ -6,20 +6,22 @@ export interface TextcounterProps {
    */
   currentLength: number;
   /**
-   * The maximum number of characters allowed in the text input
+   * The maximum number of characters allowed in the text input.
+   * When omitted, only the current length is displayed.
    */
-  maxLength: number;
+  maxLength?: number;
 }
 
 const Textcounter = ({ currentLength, maxLength }: TextcounterProps) => {
+  const hasMax = maxLength !== undefined;
+
   return (
     <span
-      className={clsx('caption text-end float-end mt-n32 py-2 px-12 ', {
-        'text-danger': currentLength === maxLength,
-        'text-gray-700': currentLength !== maxLength,
+      className={clsx('text-counter', {
+        'text-counter--max': hasMax && currentLength >= maxLength,
       })}
     >
-      {currentLength} / {maxLength}
+      {hasMax ? `${currentLength}/${maxLength}` : `${currentLength}`}
     </span>
   );
 };

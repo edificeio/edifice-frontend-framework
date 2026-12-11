@@ -1,0 +1,21 @@
+// Character counter displayed under a form field (used by `TextArea`).
+// Only `var(--primitive-*)`/`var(--color-*)` custom properties, no Bootstrap
+// class or SASS variable.
+.text-counter {
+  display: block;
+  margin-top: var(--primitive-spacer-4);
+  padding: 0 var(--primitive-spacer-8);
+  font-family: var(--font-family-body);
+  font-style: italic;
+  font-weight: var(--font-weight-regular);
+  font-size: var(--primitive-font-size-caption);
+  line-height: var(--primitive-font-lineheight-3xs);
+  color: var(--primitive-text-color-subtext);
+  text-align: right;
+  white-space: nowrap;
+
+  &--max {
+    font-weight: var(--font-weight-bold);
+    color: var(--color-support-danger-700);
+  }
+}

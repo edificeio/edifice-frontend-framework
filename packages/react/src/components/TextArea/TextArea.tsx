@@ -1,4 +1,4 @@
-import { forwardRef, Ref, useState } from 'react';
+import { forwardRef, Ref, useLayoutEffect, useRef, useState } from 'react';
 
 import clsx from 'clsx';
 
@@ -18,11 +18,12 @@ export interface TextAreaProps extends Omit<
   OmitTextAreaProps
 > {
   /**
-   * Control size of TextArea
+   * Control size of TextArea (padding, font size and minimum height)
    */
   size: Size;
   /**
-   * Control maxHeight of TextArea
+   * @deprecated The height is now driven by `size` — this prop has no
+   * effect and will be removed in a future major version.
    */
   height?: Size;
   /**
@@ -34,15 +35,17 @@ export interface TextAreaProps extends Omit<
    */
   disabled?: boolean;
   /**
-   * Remove validation icon
+   * @deprecated Validation icons no longer render inside the field —
+   * this prop has no effect and will be removed in a future major version.
    */
   noValidationIcon?: boolean;
   /**
-   * Optional class for styling purpose
+   * Optional class for styling purpose, applied to the field wrapper
    */
   className?: string;
   /**
-   * Show count of characters
+   * Show count of characters. Displays `current/max` when `maxLength` is
+   * set, `current` otherwise.
    */
   showCounter?: boolean;
 }
@@ -54,59 +57,89 @@ export interface TextAreaProps extends Omit<
 const TextArea = forwardRef(
   (
     {
-      noValidationIcon,
       placeholder,
       size = 'md',
-      height = 'md',
       className,
+      style,
       showCounter = false,
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      height,
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      noValidationIcon,
       ...restProps
     }: TextAreaProps,
-    ref: Ref<HTMLTextAreaElement>,
+    forwardedRef: Ref<HTMLTextAreaElement>,
   ) => {
     const { id, isRequired, isReadOnly, status } = useFormControl();
+    const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 
-    const [currentLength, setCurrentLength] = useState(
+    const [uncontrolledLength, setUncontrolledLength] = useState(
       restProps.defaultValue?.toString().length || 0,
     );
 
-    const classes = clsx(
+    // Uncontrolled consumers (e.g. react-hook-form's `register()`) set the
+    // field's initial value imperatively through `ref`, bypassing the
+    // `defaultValue` prop above and React's `onChange` — without this, the
+    // counter stays stuck at 0 until the user types.
+    useLayoutEffect(() => {
+      if (textareaRef.current) {
+        setUncontrolledLength(textareaRef.current.value.length);
+      }
+    }, []);
+
+    // Controlled consumers drive the value: derive the length from it so the
+    // counter follows programmatic updates too.
+    const currentLength =
+      restProps.value !== undefined
+        ? restProps.value.toString().length
+        : uncontrolledLength;
+
+    const setRefs = (node: HTMLTextAreaElement | null) => {
+      textareaRef.current = node;
+      if (typeof forwardedRef === 'function') {
+        forwardedRef(node);
+      } else if (forwardedRef) {
+        (
+          forwardedRef as React.MutableRefObject<HTMLTextAreaElement | null>
+        ).current = node;
+      }
+    };
+
+    const wrapperClasses = clsx(
+      'textarea',
       {
-        'form-control': !isReadOnly,
-        'form-control-lg': size === 'lg',
-        'form-control-sm': size === 'sm',
-        'textarea-height-lg': height === 'lg',
-        'textarea-height-md': height === 'md',
-        'textarea-height-sm': height === 'sm',
-        'is-invalid': status === 'invalid',
-        'is-valid': status === 'valid',
-        'form-control-plaintext': isReadOnly,
-        'no-validation-icon': noValidationIcon,
+        'textarea--lg': size === 'lg',
+        'textarea--sm': size === 'sm',
+        'textarea--invalid': status === 'invalid',
+        'textarea--valid': status === 'valid',
+        'textarea--plaintext': isReadOnly,
       },
       className,
     );
 
     const handleChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-      setCurrentLength(e.target.value.length);
+      setUncontrolledLength(e.target.value.length);
       restProps.onChange?.(e);
     };
 
     return (
       <>
-        <textarea
-          ref={ref}
-          id={id}
-          className={classes}
-          placeholder={placeholder}
-          required={isRequired}
-          readOnly={isReadOnly}
-          {...restProps}
-          onChange={handleChange}
-        />
-        {showCounter && !status && (
+        <div className={wrapperClasses} style={style}>
+          <textarea
+            ref={setRefs}
+            id={id}
+            className="textarea__field"
+            placeholder={placeholder}
+            required={isRequired}
+            readOnly={isReadOnly}
+            {...restProps}
+            onChange={handleChange}
+          />
+        </div>
+        {showCounter && (
           <Textcounter
             currentLength={currentLength}
-            maxLength={restProps.maxLength ?? 0}
+            maxLength={restProps.maxLength}
           />
         )}
       </>
