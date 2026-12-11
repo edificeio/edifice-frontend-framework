@@ -1,4 +1,11 @@
-import { forwardRef, ReactNode, Ref, useMemo } from 'react';
+import {
+  forwardRef,
+  ReactNode,
+  Ref,
+  useCallback,
+  useMemo,
+  useState,
+} from 'react';
 
 import { Context } from './FormContext';
 import FormText from './FormText';
@@ -54,6 +61,16 @@ const Root = forwardRef(
     }: FormControlProps,
     ref?: Ref<HTMLDivElement>,
   ) => {
+    // Slot provided by the field (e.g. TextArea) for `FormText` to render
+    // into, and ids of the registered messages for `aria-describedby`.
+    const [footerSlot, setFooterSlot] = useState<HTMLElement | null>(null);
+    const [messageIds, setMessageIds] = useState<string[]>([]);
+
+    const registerMessage = useCallback((messageId: string) => {
+      setMessageIds((ids) => [...ids, messageId]);
+      return () => setMessageIds((ids) => ids.filter((x) => x !== messageId));
+    }, []);
+
     const values = useMemo(
       () => ({
         id,
@@ -61,8 +78,21 @@ const Root = forwardRef(
         isRequired: isRequired!,
         isReadOnly: isReadOnly!,
         status: status!,
+        footerSlot,
+        setFooterSlot,
+        messageIds,
+        registerMessage,
       }),
-      [id, isOptional, isReadOnly, isRequired, status],
+      [
+        id,
+        isOptional,
+        isReadOnly,
+        isRequired,
+        status,
+        footerSlot,
+        messageIds,
+        registerMessage,
+      ],
     );
 
     return (

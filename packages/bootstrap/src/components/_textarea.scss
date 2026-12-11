@@ -1,13 +1,136 @@
-@use '../abstracts/' as *;
+// Intentionally independent from Bootstrap: no shared class name with
+// `.form-control` (left untouched in `_form-control.scss` for its other raw
+// consumers), no SASS variable, only `var(--primitive-*)`/`var(--color-*)`
+// custom properties. Mirrors `_input.scss` so both fields share the same
+// look and states.
+// The bordered box is the wrapper; padding lives on the field itself so the
+// native resize handle sits in the box corner and the whole box is clickable.
+// Minimum heights follow the design (3 lines of text + padding): lg 96px,
+// md 88px, sm 78px.
+.textarea {
+  display: flex;
+  width: 100%;
+  background-color: var(--primitive-white);
+  border: 1px solid var(--primitive-grey-300);
+  border-radius: var(--primitive-border-radius-lg);
+  transition:
+    border-color 150ms ease-in-out,
+    box-shadow 150ms ease-in-out;
 
-.textarea-height-lg {
-  height: 250px;
+  // `:where()` keeps these selectors at the specificity of `.textarea`
+  // alone, so `--invalid`/`--valid`/`:focus-within` below always win
+  // regardless of the filled state (same reasoning as `_input.scss`).
+  &:where(:has(.textarea__field:not(:placeholder-shown))) {
+    border-color: var(--primitive-grey-500);
+  }
+
+  &:where(:has(.textarea__field:disabled)) {
+    background-color: var(--primitive-grey-200);
+    border-color: var(--primitive-grey-500);
+    cursor: not-allowed;
+  }
+
+  &:focus-within {
+    border-color: var(--color-buttons-primary-default);
+    box-shadow: 0 0 0 2px var(--color-buttons-primary-pale);
+  }
+
+  &--invalid {
+    border-color: var(--color-support-danger-500);
+
+    &:focus-within {
+      border-color: var(--color-support-danger-500);
+      box-shadow: 0 0 0 2px var(--color-support-danger-300);
+    }
+  }
+
+  &--valid {
+    border-color: var(--color-support-success-500);
+
+    &:focus-within {
+      border-color: var(--color-support-success-500);
+      box-shadow: 0 0 0 2px var(--color-support-success-300);
+    }
+  }
+
+  &--plaintext {
+    background-color: transparent;
+    border-color: transparent;
+
+    .textarea__field {
+      padding: 0;
+      resize: none;
+    }
+  }
+
+  &__field {
+    display: block;
+    flex: 1 0 0;
+    width: 100%;
+    min-width: 0;
+    min-height: calc(
+      3 * var(--primitive-font-lineheight-xs) + 2 * var(--primitive-spacer-8)
+    );
+    margin: 0;
+    padding: var(--primitive-spacer-8) var(--primitive-spacer-12);
+    background-color: transparent;
+    border: none;
+    border-radius: inherit;
+    outline: none;
+    resize: vertical;
+    font-family: var(--font-family-body);
+    font-weight: var(--font-weight-regular);
+    font-size: var(--primitive-font-size-default);
+    line-height: var(--primitive-font-lineheight-xs);
+    color: var(--primitive-text-color-default);
+
+    &::placeholder {
+      font-style: italic;
+      color: var(--primitive-text-color-subtext);
+    }
+
+    &:disabled {
+      color: var(--primitive-grey-700);
+      cursor: not-allowed;
+    }
+  }
+
+  &--lg &__field {
+    min-height: calc(
+      3 * var(--primitive-font-lineheight-xs) + 2 * var(--primitive-spacer-12)
+    );
+    padding: var(--primitive-spacer-12) var(--primitive-spacer-16);
+  }
+
+  &--sm &__field {
+    // 6px vertical padding: there is no 6px spacer primitive.
+
+    --textarea-padding-y: calc(
+      var(--primitive-spacer-4) + var(--primitive-spacer-2)
+    );
+
+    min-height: calc(
+      3 * var(--primitive-font-lineheight-2xs) + 2 * var(--textarea-padding-y)
+    );
+    padding: var(--textarea-padding-y) var(--primitive-spacer-12);
+    font-size: var(--primitive-font-size-small);
+    line-height: var(--primitive-font-lineheight-2xs);
+  }
 }
 
-.textarea-height-md {
-  height: 150px;
-}
+// Bottom line under the field: FormText message (portaled into
+// `__message`) on the left, character counter on the right.
+.textarea-footer {
+  display: flex;
+  gap: var(--primitive-spacer-8);
+  align-items: flex-start;
 
-.textarea-height-sm {
-  height: 100px;
+  &__message {
+    flex: 1 0 0;
+    min-width: 0;
+  }
+
+  .text-counter {
+    flex: none;
+  }
 }
