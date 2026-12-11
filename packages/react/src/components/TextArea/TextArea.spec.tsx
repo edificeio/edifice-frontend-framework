@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
 import { render, screen } from '~/setup';
-import { FormControl } from '../Form';
+import { FormControl, FormText } from '../Form';
 import TextArea from './TextArea';
 
 describe('TextArea', () => {
@@ -115,7 +115,7 @@ describe('TextArea', () => {
   });
 
   it('flags the counter when the max length is reached', async () => {
-    const { user } = render(
+    const { container, user } = render(
       <FormControl id="bio">
         <TextArea size="md" showCounter maxLength={3} />
       </FormControl>,
@@ -123,7 +123,9 @@ describe('TextArea', () => {
 
     await user.type(screen.getByRole('textbox'), 'abc');
 
-    expect(screen.getByText('3/3')).toHaveClass('text-counter--max');
+    const counter = container.querySelector('.text-counter');
+    expect(counter).toHaveTextContent('3/3');
+    expect(counter).toHaveClass('text-counter--max');
   });
 
   it('follows the value of a controlled textarea', async () => {
@@ -166,5 +168,66 @@ describe('TextArea', () => {
     );
 
     expect(screen.getByText('5/10')).toBeInTheDocument();
+  });
+  it('renders the FormText message on the counter line', () => {
+    const { container } = render(
+      <FormControl id="bio" status="invalid">
+        <TextArea size="md" showCounter maxLength={50} />
+        <FormText>Error message</FormText>
+      </FormControl>,
+    );
+
+    const footer = container.querySelector('.textarea-footer')!;
+    const message = screen.getByText('Error message');
+    expect(footer.querySelector('.textarea-footer__message')).toContainElement(
+      message,
+    );
+    expect(footer).toContainElement(screen.getByText('0/50'));
+  });
+
+  it('describes the field with the FormText message and the counter', () => {
+    render(
+      <FormControl id="bio" status="invalid">
+        <TextArea
+          size="md"
+          showCounter
+          maxLength={50}
+          aria-describedby="external"
+        />
+        <FormText>Error message</FormText>
+      </FormControl>,
+    );
+
+    const ids = screen
+      .getByRole('textbox')
+      .getAttribute('aria-describedby')!
+      .split(' ');
+    const messageId = screen.getByText('Error message').closest('p')!.id;
+    expect(ids).toEqual(['external', messageId, 'bio-counter']);
+    expect(document.getElementById('bio-counter')).toHaveTextContent('0/50');
+  });
+
+  it('has no aria-describedby without message nor counter', () => {
+    render(
+      <FormControl id="bio">
+        <TextArea size="md" />
+      </FormControl>,
+    );
+
+    expect(screen.getByRole('textbox')).not.toHaveAttribute('aria-describedby');
+  });
+
+  it('announces the counter through a live region only at the limit', async () => {
+    const { container, user } = render(
+      <FormControl id="bio">
+        <TextArea size="md" showCounter maxLength={3} />
+      </FormControl>,
+    );
+    const live = container.querySelector('[aria-live="polite"]')!;
+
+    await user.type(screen.getByRole('textbox'), 'ab');
+    expect(live).toBeEmptyDOMElement();
+    await user.type(screen.getByRole('textbox'), 'c');
+    expect(live).toHaveTextContent('3/3');
   });
 });

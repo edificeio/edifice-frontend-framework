@@ -70,7 +70,8 @@ const TextArea = forwardRef(
     }: TextAreaProps,
     forwardedRef: Ref<HTMLTextAreaElement>,
   ) => {
-    const { id, isRequired, isReadOnly, status } = useFormControl();
+    const { id, isRequired, isReadOnly, status, setFooterSlot, messageIds } =
+      useFormControl();
     const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 
     const [uncontrolledLength, setUncontrolledLength] = useState(
@@ -117,6 +118,14 @@ const TextArea = forwardRef(
       className,
     );
 
+    // Reference the FormText messages and the counter, on top of any
+    // description the consumer already provides.
+    const counterId = showCounter ? `${id}-counter` : undefined;
+    const describedBy =
+      [restProps['aria-describedby'], ...(messageIds ?? []), counterId]
+        .filter(Boolean)
+        .join(' ') || undefined;
+
     const handleChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
       setUncontrolledLength(e.target.value.length);
       restProps.onChange?.(e);
@@ -137,15 +146,22 @@ const TextArea = forwardRef(
             // consumer can still override it.
             aria-invalid={status === 'invalid' || undefined}
             {...restProps}
+            aria-describedby={describedBy}
             onChange={handleChange}
           />
         </div>
-        {showCounter && (
-          <Textcounter
-            currentLength={currentLength}
-            maxLength={restProps.maxLength}
-          />
-        )}
+        {/* Bottom line: FormText renders its message into the slot (see
+            FormText), on the left of the counter. */}
+        <div className="textarea-footer">
+          <div ref={setFooterSlot} className="textarea-footer__message" />
+          {showCounter && (
+            <Textcounter
+              id={counterId}
+              currentLength={currentLength}
+              maxLength={restProps.maxLength}
+            />
+          )}
+        </div>
       </>
     );
   },

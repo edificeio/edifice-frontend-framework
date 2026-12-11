@@ -178,7 +178,7 @@ export const WithLabelAndMessage: Story = {
     docs: {
       description: {
         story:
-          'TextArea does not render its own label: compose it with `Label` and `FormText` inside a `FormControl`. The informative message is displayed below the counter for now (see ENABLING-1467 for the single-line layout of the design).',
+          'TextArea does not render its own label: compose it with `Label` and `FormText` inside a `FormControl`. Any `FormText` placed after the TextArea is rendered on the counter line (message on the left, counter on the right) and referenced by the field through `aria-describedby`, together with the counter.',
       },
     },
   },

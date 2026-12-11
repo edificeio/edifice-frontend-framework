@@ -117,3 +117,20 @@
     line-height: var(--primitive-font-lineheight-2xs);
   }
 }
+
+// Bottom line under the field: FormText message (portaled into
+// `__message`) on the left, character counter on the right.
+.textarea-footer {
+  display: flex;
+  gap: var(--primitive-spacer-8);
+  align-items: flex-start;
+
+  &__message {
+    flex: 1 0 0;
+    min-width: 0;
+  }
+
+  .text-counter {
+    flex: none;
+  }
+}
