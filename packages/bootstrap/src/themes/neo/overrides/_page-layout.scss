@@ -1,9 +1,32 @@
-[data-product='neo'] .pagelayout {
-  --pagelayout-headerheight: 8.5rem;
-}
+// The html element has the platform data-product. An app can set its own
+// data-product on a subtree. Only the nearest data-product applies.
+@scope ([data-product='neo']) to ([data-product]) {
+  .pagelayout {
+    &.pagelayout-centered {
+      --pagelayout-content-padding-x: var(--primitive-spacer-128);
 
-@media (width <= 767.98px) {
-  [data-product='neo'] .pagelayout {
-    --pagelayout-headerheight: 6.1rem;
+      position: relative;
+      isolation: isolate;
+      background: var(--primitive-grey-100);
+
+      &::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        max-width: 136rem;
+        margin-inline: auto;
+        background: var(--color-background-default);
+        box-shadow: var(--primitive-box-shadow);
+      }
+
+      .pagelayout-content {
+        padding-block: var(--primitive-spacer-8);
+      }
+    }
+
+    &.pagelayout-fullpage {
+      background: var(--color-background-default);
+    }
   }
 }
