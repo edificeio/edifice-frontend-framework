@@ -9,8 +9,6 @@ pipeline {
 
   environment {
     NPM_TOKEN = credentials('npm-token')
-    // Username/password credential: exposes NEXUS_NPM_USR and NEXUS_NPM_PSW
-    NEXUS_NPM = credentials('nexus-npm-publish')
   }
 
   stages {
@@ -47,10 +45,14 @@ pipeline {
       steps {
         // Transition: a Nexus failure marks the build unstable without undoing npmjs
         catchError(buildResult: 'UNSTABLE', stageResult: 'FAILURE') {
-          configFileProvider([configFile(fileId: '.npmrc-infra-front-nexus', variable: 'NPMRC')]) {
-            sh 'cp $NPMRC .npmrc'
-            // Nexus uses basic auth: NPM_TOKEN carries base64(user:password) for _auth
-            sh 'export NPM_TOKEN=$(printf "%s:%s" "$NEXUS_NPM_USR" "$NEXUS_NPM_PSW" | base64 | tr -d "\\n") && ./scripts/publish.sh push'
+          // Read here, not in a global environment: a missing credential must not block npmjs
+          withCredentials([usernamePassword(credentialsId: 'nexus-npm-publish', usernameVariable: 'NEXUS_NPM_USR', passwordVariable: 'NEXUS_NPM_PSW')]) {
+            configFileProvider([configFile(fileId: '.npmrc-infra-front-nexus', variable: 'NPMRC')]) {
+              sh 'cp $NPMRC .npmrc'
+              // Nexus uses basic auth: NPM_TOKEN carries base64(user:password) for _auth;
+              // set +x keeps it out of the log (Jenkins only masks the raw password)
+              sh 'set +x; export NPM_TOKEN=$(printf "%s:%s" "$NEXUS_NPM_USR" "$NEXUS_NPM_PSW" | base64 | tr -d "\\n") && ./scripts/publish.sh push'
+            }
           }
         }
       }
