@@ -1,6 +1,6 @@
 import { odeServices } from '@edifice.io/client';
 
-import { LibraryBook, LibraryLoansResponse } from '../../models';
+import { Book, BookLoansResponse } from '../../models';
 
 /**
  * Resolve the cover URL of an RSS `<item>`, looking successively at the
@@ -38,7 +38,7 @@ function findItemCover(item: Element): string | undefined {
  * @param xml Raw XML content of the RSS feed.
  * @returns The books described by the feed items.
  */
-export function parseRssFeed(xml: string): LibraryBook[] {
+export function parseRssFeed(xml: string): Book[] {
   const doc = new DOMParser().parseFromString(xml, 'application/xml');
   if (doc.querySelector('parsererror')) {
     throw new Error('Invalid RSS feed');
@@ -53,7 +53,7 @@ export function parseRssFeed(xml: string): LibraryBook[] {
       undefined;
 
     return {
-      id: guid || link || `library-book-${index}`,
+      id: guid || link || `book-${index}`,
       title: item.querySelector('title')?.textContent?.trim() ?? '',
       author,
       cover: findItemCover(item),
@@ -68,14 +68,14 @@ export function parseRssFeed(xml: string): LibraryBook[] {
  *
  * @returns A service exposing methods to retrieve the selection and the loans.
  */
-export const createLibraryService = () => ({
+export const createBookLoansService = () => ({
   /**
    * Fetch and parse the RSS feed listing the current books selection.
    *
    * @param feedUrl URL of the RSS feed.
    * @returns The books of the selection.
    */
-  async getSelection(feedUrl: string): Promise<LibraryBook[]> {
+  async getSelection(feedUrl: string): Promise<Book[]> {
     const http = odeServices.http();
     const xml = await http.get<string>(feedUrl, { responseType: 'text' });
     if (http.isResponseError()) {
@@ -91,9 +91,9 @@ export const createLibraryService = () => ({
    * @param loansUrl URL of the endpoint returning the user's loans.
    * @returns The user's loans and the number of books borrowed by each child.
    */
-  async getLoans(loansUrl: string): Promise<LibraryLoansResponse> {
+  async getLoans(loansUrl: string): Promise<BookLoansResponse> {
     const http = odeServices.http();
-    const response = await http.get<Partial<LibraryLoansResponse>>(loansUrl);
+    const response = await http.get<Partial<BookLoansResponse>>(loansUrl);
     if (http.isResponseError()) {
       throw new Error(http.latestResponse.statusText);
     }

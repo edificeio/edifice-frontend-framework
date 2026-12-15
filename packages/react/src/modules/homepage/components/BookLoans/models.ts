@@ -1,7 +1,7 @@
 /**
  * A book from the library selection RSS feed.
  */
-export interface LibraryBook {
+export interface Book {
   /** Unique identifier of the book (RSS `guid`, `link` or generated). */
   id: string;
   /** Title of the book. */
@@ -17,7 +17,7 @@ export interface LibraryBook {
 /**
  * A book currently borrowed by the user.
  */
-export interface LibraryLoan {
+export interface BookLoan {
   /** Unique identifier of the loan. */
   id: string;
   /** Title of the borrowed book. */
@@ -34,7 +34,7 @@ export interface LibraryLoan {
  * Number of books borrowed by a child, displayed to a relative instead of the
  * detail of the child's loans.
  */
-export interface LibraryChildLoans {
+export interface ChildBookLoans {
   /** Unique identifier of the child. */
   id: string;
   /** First name of the child. */
@@ -47,9 +47,9 @@ export interface LibraryChildLoans {
  * Loans of the user: the detail of a student's loans, or the number of books
  * borrowed by each child of a relative.
  */
-export interface LibraryLoansResponse {
+export interface BookLoansResponse {
   /** Books currently borrowed by the user. */
-  loans: LibraryLoan[];
+  loans: BookLoan[];
   /** Number of books borrowed by each child of the user. */
-  children: LibraryChildLoans[];
+  children: ChildBookLoans[];
 }

@@ -1,11 +1,11 @@
 import { Meta, StoryObj } from '@storybook/react-vite';
 
 import hillsBackground from '@edifice.io/bootstrap/dist/images/backgrounds/hills.svg';
-import { Library, LibraryProps } from './Library';
+import { BookLoans, BookLoansProps } from './BookLoans';
 
-const meta: Meta<typeof Library> = {
-  title: 'Modules/Homepage/Library',
-  component: Library,
+const meta: Meta<typeof BookLoans> = {
+  title: 'Modules/Homepage/BookLoans',
+  component: BookLoans,
   decorators: [
     (Story) => (
       <div
@@ -31,14 +31,14 @@ const meta: Meta<typeof Library> = {
     docs: {
       description: {
         component:
-          "Widget Bibliothèque — affiche les prêts en cours de l'utilisateur (« Mes prêts ») et une sélection de livres issue d'un flux RSS (« Sélection du moment », carrousel avec couverture, titre et auteur). Chaque section est masquée si elle est vide. Utiliser `LibraryContainer` pour récupérer les données depuis le backend (`rssFeedUrl` + `loansUrl`).",
+          "Widget Bibliothèque — affiche les prêts en cours de l'utilisateur (« Mes prêts ») et une sélection de livres issue d'un flux RSS (« Sélection du moment », carrousel avec couverture, titre et auteur). Chaque section est masquée si elle est vide. Utiliser `BookLoansContainer` pour récupérer les données depuis le backend (`rssFeedUrl` + `loansUrl`).",
       },
     },
   },
 };
 
 export default meta;
-type Story = StoryObj<typeof Library>;
+type Story = StoryObj<typeof BookLoans>;
 
 // Deterministic inline SVG book cover, safe for Chromatic snapshots
 const svgCover = (background: string, label: string) =>
@@ -46,7 +46,7 @@ const svgCover = (background: string, label: string) =>
     `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="400"><rect width="100%" height="100%" fill="${background}"/><text x="50%" y="50%" font-family="sans-serif" font-size="40" fill="#fff" text-anchor="middle" dominant-baseline="middle">${label}</text></svg>`,
   )}`;
 
-const mockBooks: LibraryProps['books'] = [
+const mockBooks: BookLoansProps['books'] = [
   {
     id: 'book-1',
     title: 'Le meilleurs des mondes',
@@ -77,7 +77,7 @@ const mockBooks: LibraryProps['books'] = [
   },
 ];
 
-const mockLoans: LibraryProps['loans'] = [
+const mockLoans: BookLoansProps['loans'] = [
   {
     id: 'loan-1',
     title: "Journal d'un dégonflé - Tome 3",

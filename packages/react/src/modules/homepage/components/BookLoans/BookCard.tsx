@@ -1,35 +1,33 @@
 import { IconLibrary } from '../../../icons/components';
-import { LibraryBook } from './models';
+import { Book } from './models';
 
-export interface LibraryBookCardProps {
+export interface BookCardProps {
   /** Book to display. */
-  book: LibraryBook;
+  book: Book;
 }
 
 /**
  * A book of the library selection: cover, title and author.
  * Rendered as an external link when the book provides one.
  */
-const LibraryBookCard = ({ book }: LibraryBookCardProps) => {
+const BookCard = ({ book }: BookCardProps) => {
   const content = (
     <>
-      <div className="library-book-card-cover">
+      <div className="book-card-cover">
         {book.cover ? (
           <img
             src={book.cover}
             alt=""
             loading="lazy"
-            className="library-book-card-cover-image"
+            className="book-card-cover-image"
           />
         ) : (
           <IconLibrary width={32} height={32} aria-hidden="true" />
         )}
       </div>
-      <div className="library-book-card-caption">
-        <span className="library-book-card-title">{book.title}</span>
-        {book.author && (
-          <span className="library-book-card-author">{book.author}</span>
-        )}
+      <div className="book-card-caption">
+        <span className="book-card-title">{book.title}</span>
+        {book.author && <span className="book-card-author">{book.author}</span>}
       </div>
     </>
   );
@@ -37,7 +35,7 @@ const LibraryBookCard = ({ book }: LibraryBookCardProps) => {
   if (book.link) {
     return (
       <a
-        className="library-book-card"
+        className="book-card"
         href={book.link}
         target="_blank"
         rel="noopener noreferrer"
@@ -48,9 +46,9 @@ const LibraryBookCard = ({ book }: LibraryBookCardProps) => {
     );
   }
 
-  return <article className="library-book-card">{content}</article>;
+  return <article className="book-card">{content}</article>;
 };
 
-LibraryBookCard.displayName = 'LibraryBookCard';
+BookCard.displayName = 'BookCard';
 
-export default LibraryBookCard;
+export default BookCard;

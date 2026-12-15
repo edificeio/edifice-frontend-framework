@@ -4,19 +4,19 @@ import { useTranslation } from 'react-i18next';
 
 import { Flex, IconButton } from '../../../../components';
 import { IconRafterLeft, IconRafterRight } from '../../../icons/components';
-import LibraryBookCard from './LibraryBookCard';
-import { LibraryBook } from './models';
+import BookCard from './BookCard';
+import { Book } from './models';
 
-export interface LibrarySelectionProps {
+export interface BookLoansSelectionProps {
   /** Books of the current selection. */
-  books: LibraryBook[];
+  books: Book[];
 }
 
 /**
- * "Sélection du moment" section of the library widget: a horizontal carousel
+ * "Sélection du moment" section of the book loans widget: a horizontal carousel
  * of books, paged with previous/next buttons.
  */
-const LibrarySelection = ({ books }: LibrarySelectionProps) => {
+const BookLoansSelection = ({ books }: BookLoansSelectionProps) => {
   const { t } = useTranslation();
   const scrollerRef = useRef<HTMLUListElement>(null);
   const [canScrollPrev, setCanScrollPrev] = useState(false);
@@ -48,19 +48,19 @@ const LibrarySelection = ({ books }: LibrarySelectionProps) => {
   if (books.length === 0) return null;
 
   return (
-    <section className="library-selection">
+    <section className="book-loans-selection">
       <Flex
         align="center"
         justify="between"
         gap="8"
-        className="library-selection-header"
+        className="book-loans-selection-header"
       >
-        <h4 className="library-selection-title">
-          {t('homepage.library.selection.title')}
+        <h4 className="book-loans-selection-title">
+          {t('homepage.book-loans.selection.title')}
         </h4>
         <Flex align="center" gap="4">
           <IconButton
-            aria-label={t('homepage.library.selection.previous')}
+            aria-label={t('homepage.book-loans.selection.previous')}
             color="tertiary"
             variant="ghost"
             icon={<IconRafterLeft />}
@@ -68,7 +68,7 @@ const LibrarySelection = ({ books }: LibrarySelectionProps) => {
             onClick={() => handleScrollBy(-1)}
           />
           <IconButton
-            aria-label={t('homepage.library.selection.next')}
+            aria-label={t('homepage.book-loans.selection.next')}
             color="tertiary"
             variant="ghost"
             icon={<IconRafterRight />}
@@ -80,12 +80,12 @@ const LibrarySelection = ({ books }: LibrarySelectionProps) => {
 
       <ul
         ref={scrollerRef}
-        className="library-selection-scroller"
+        className="book-loans-selection-scroller"
         onScroll={updateScrollState}
       >
         {books.map((book) => (
-          <li key={book.id} className="library-selection-item">
-            <LibraryBookCard book={book} />
+          <li key={book.id} className="book-loans-selection-item">
+            <BookCard book={book} />
           </li>
         ))}
       </ul>
@@ -93,6 +93,6 @@ const LibrarySelection = ({ books }: LibrarySelectionProps) => {
   );
 };
 
-LibrarySelection.displayName = 'LibrarySelection';
+BookLoansSelection.displayName = 'BookLoansSelection';
 
-export default LibrarySelection;
+export default BookLoansSelection;

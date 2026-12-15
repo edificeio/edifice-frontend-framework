@@ -1,23 +1,23 @@
-import { LibraryBook, LibraryChildLoans, LibraryLoan } from '../models';
+import { Book, ChildBookLoans, BookLoan } from '../models';
 import {
-  useLibraryLoans,
-  useLibrarySelection,
-} from '../services/queries/library';
+  useBookLoansQuery,
+  useBookLoansSelection,
+} from '../services/queries/bookLoans';
 
-export interface UseLibraryProps {
+export interface UseBookLoansProps {
   /** URL of the RSS feed listing the current books selection. */
   rssFeedUrl: string;
   /** URL of the endpoint returning the user's loans. */
   loansUrl: string;
 }
 
-export interface UseLibraryReturn {
+export interface UseBookLoansReturn {
   /** Books of the current selection. */
-  books: LibraryBook[];
+  books: Book[];
   /** Books currently borrowed by the user. */
-  loans: LibraryLoan[];
+  loans: BookLoan[];
   /** Number of books borrowed by each child, when the user is a relative. */
-  childrenLoans: LibraryChildLoans[];
+  childrenLoans: ChildBookLoans[];
   /** Loading state of the selection and loans queries. */
   isLoading: boolean;
   /** Error state of the selection query. */
@@ -27,7 +27,7 @@ export interface UseLibraryReturn {
 }
 
 /**
- * Custom hook providing the library widget data: the books selection coming
+ * Custom hook providing the book loans widget data: the books selection coming
  * from an RSS feed and the user's current loans. A relative gets the number of
  * books borrowed by each child instead of loans.
  *
@@ -36,12 +36,12 @@ export interface UseLibraryReturn {
  *
  * @returns Object containing books, loans, children loans, loading and error states.
  */
-export const useLibrary = ({
+export const useBookLoans = ({
   rssFeedUrl,
   loansUrl,
-}: UseLibraryProps): UseLibraryReturn => {
-  const selectionQuery = useLibrarySelection(rssFeedUrl);
-  const loansQuery = useLibraryLoans(loansUrl);
+}: UseBookLoansProps): UseBookLoansReturn => {
+  const selectionQuery = useBookLoansSelection(rssFeedUrl);
+  const loansQuery = useBookLoansQuery(loansUrl);
 
   return {
     books: selectionQuery.data ?? [],

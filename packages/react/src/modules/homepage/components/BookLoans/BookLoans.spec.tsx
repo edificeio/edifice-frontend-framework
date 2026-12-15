@@ -1,6 +1,6 @@
 import { render, screen } from '~/setup';
-import { Library } from './Library';
-import { LibraryBook, LibraryChildLoans, LibraryLoan } from './models';
+import { BookLoans } from './BookLoans';
+import { Book, ChildBookLoans, BookLoan } from './models';
 import { parseRssFeed } from './services/api';
 
 const books = [
@@ -16,7 +16,7 @@ const books = [
     title: 'Le Meilleur des mondes',
     author: 'Aldous Huxley',
   },
-] satisfies Array<LibraryBook>;
+] satisfies Array<Book>;
 
 const loans = [
   {
@@ -25,16 +25,16 @@ const loans = [
     cover: 'https://library.example.com/covers/loan.jpg',
     dueDate: '2099-04-30',
   },
-] satisfies Array<LibraryLoan>;
+] satisfies Array<BookLoan>;
 
 const mockScrollMetrics = () => {
   vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockReturnValue(600);
   vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(300);
 };
 
-describe('Library', () => {
+describe('BookLoans', () => {
   it('renders the widget title', () => {
-    render(<Library loans={loans} books={books} />);
+    render(<BookLoans loans={loans} books={books} />);
 
     expect(
       screen.getByRole('heading', { name: 'Bibliothèque' }),
@@ -44,7 +44,7 @@ describe('Library', () => {
   it('renders the "see more" button and calls the callback when clicked', async () => {
     const onSeeMoreClick = vi.fn();
     const { user } = render(
-      <Library loans={loans} books={books} onSeeMoreClick={onSeeMoreClick} />,
+      <BookLoans loans={loans} books={books} onSeeMoreClick={onSeeMoreClick} />,
     );
 
     const button = screen.getByTestId('home-card-header-action');
@@ -55,7 +55,7 @@ describe('Library', () => {
   });
 
   it('does not render the "see more" button when no callback is provided', () => {
-    render(<Library loans={loans} books={books} />);
+    render(<BookLoans loans={loans} books={books} />);
 
     expect(
       screen.queryByTestId('home-card-header-action'),
@@ -63,9 +63,9 @@ describe('Library', () => {
   });
 });
 
-describe('LibraryLoans', () => {
+describe('BookLoansList', () => {
   it('renders the loans with their formatted due date', () => {
-    render(<Library loans={loans} books={books} />);
+    render(<BookLoans loans={loans} books={books} />);
 
     expect(
       screen.getByRole('heading', { name: 'Mes prêts' }),
@@ -77,29 +77,29 @@ describe('LibraryLoans', () => {
   });
 
   it('does not highlight a loan due in the future', () => {
-    render(<Library loans={loans} books={books} />);
+    render(<BookLoans loans={loans} books={books} />);
 
     expect(screen.getByText('À rendre avant le 30/04')).not.toHaveClass(
-      'library-loan-due--overdue',
+      'book-loan-due--overdue',
     );
   });
 
   it('highlights an overdue loan', () => {
     render(
-      <Library
+      <BookLoans
         loans={[{ id: 'loan-2', title: '1984', dueDate: '2020-01-15' }]}
         books={books}
       />,
     );
 
     expect(screen.getByText('À rendre avant le 15/01')).toHaveClass(
-      'library-loan-due--overdue',
+      'book-loan-due--overdue',
     );
   });
 
   it('highlights a loan the library states as overdue', () => {
     render(
-      <Library
+      <BookLoans
         loans={[
           { id: 'loan-3', title: '1984', dueDate: '2099-01-15', overdue: true },
         ]}
@@ -108,12 +108,12 @@ describe('LibraryLoans', () => {
     );
 
     expect(screen.getByText('À rendre avant le 15/01')).toHaveClass(
-      'library-loan-due--overdue',
+      'book-loan-due--overdue',
     );
   });
 
   it('hides the section when there is no loan', () => {
-    render(<Library loans={[]} books={books} />);
+    render(<BookLoans loans={[]} books={books} />);
 
     expect(
       screen.queryByRole('heading', { name: 'Mes prêts' }),
@@ -121,15 +121,17 @@ describe('LibraryLoans', () => {
   });
 });
 
-describe('LibraryChildrenLoans', () => {
+describe('BookLoansChildren', () => {
   const childrenLoans = [
     { id: 'child-1', firstName: 'Emma', loansCount: 2 },
     { id: 'child-2', firstName: 'Louis', loansCount: 1 },
     { id: 'child-3', firstName: 'Jade', loansCount: 0 },
-  ] satisfies Array<LibraryChildLoans>;
+  ] satisfies Array<ChildBookLoans>;
 
   it('renders the number of books borrowed by each child', () => {
-    render(<Library loans={[]} childrenLoans={childrenLoans} books={books} />);
+    render(
+      <BookLoans loans={[]} childrenLoans={childrenLoans} books={books} />,
+    );
 
     expect(
       screen.getByRole('heading', { name: 'Prêts de mes enfants' }),
@@ -141,14 +143,16 @@ describe('LibraryChildrenLoans', () => {
   });
 
   it('does not list a child who borrowed no book', () => {
-    render(<Library loans={[]} childrenLoans={childrenLoans} books={books} />);
+    render(
+      <BookLoans loans={[]} childrenLoans={childrenLoans} books={books} />,
+    );
 
     expect(screen.queryByText('Jade')).not.toBeInTheDocument();
   });
 
   it('hides the section when no child borrowed a book', () => {
     render(
-      <Library
+      <BookLoans
         loans={[]}
         childrenLoans={[{ id: 'child-3', firstName: 'Jade', loansCount: 0 }]}
         books={books}
@@ -161,9 +165,9 @@ describe('LibraryChildrenLoans', () => {
   });
 });
 
-describe('LibrarySelection', () => {
+describe('BookLoansSelection', () => {
   it('renders the books with title and author', () => {
-    render(<Library loans={loans} books={books} />);
+    render(<BookLoans loans={loans} books={books} />);
 
     expect(
       screen.getByRole('heading', { name: 'Sélection du moment' }),
@@ -175,7 +179,7 @@ describe('LibrarySelection', () => {
   });
 
   it('renders a book as an external link when it provides one', () => {
-    render(<Library loans={loans} books={books} />);
+    render(<BookLoans loans={loans} books={books} />);
 
     const link = screen.getByRole('link', { name: '1984' });
     expect(link).toHaveAttribute(
@@ -186,7 +190,7 @@ describe('LibrarySelection', () => {
   });
 
   it('hides the section when there is no book', () => {
-    render(<Library loans={loans} books={[]} />);
+    render(<BookLoans loans={loans} books={[]} />);
 
     expect(
       screen.queryByRole('heading', { name: 'Sélection du moment' }),
@@ -195,7 +199,7 @@ describe('LibrarySelection', () => {
 
   it('disables the previous button when the carousel is at the beginning', () => {
     mockScrollMetrics();
-    render(<Library loans={loans} books={books} />);
+    render(<BookLoans loans={loans} books={books} />);
 
     expect(screen.getByRole('button', { name: 'Précédent' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Suivant' })).toBeEnabled();
@@ -207,7 +211,7 @@ describe('LibrarySelection', () => {
     HTMLElement.prototype.scrollBy =
       scrollBySpy as unknown as typeof HTMLElement.prototype.scrollBy;
 
-    const { user } = render(<Library loans={loans} books={books} />);
+    const { user } = render(<BookLoans loans={loans} books={books} />);
 
     await user.click(screen.getByRole('button', { name: 'Suivant' }));
 
@@ -273,7 +277,7 @@ describe('parseRssFeed', () => {
     const parsedBooks = parseRssFeed(rssFeed);
 
     expect(parsedBooks[2]).toEqual({
-      id: 'library-book-2',
+      id: 'book-2',
       title: 'Fahrenheit 451',
       author: undefined,
       cover: 'https://library.example.com/covers/fahrenheit-451.jpg',

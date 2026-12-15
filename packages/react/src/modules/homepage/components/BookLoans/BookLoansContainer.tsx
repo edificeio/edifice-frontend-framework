@@ -2,10 +2,10 @@ import { useTranslation } from 'react-i18next';
 
 import { TextSkeleton } from '../../../../components';
 import HomeCard from '../HomeCard/HomeCard';
-import { useLibrary } from './hooks/useLibrary';
-import { Library } from './Library';
+import { useBookLoans } from './hooks/useBookLoans';
+import { BookLoans } from './BookLoans';
 
-export interface LibraryContainerProps {
+export interface BookLoansContainerProps {
   /**
    * URL of the RSS feed listing the current books selection.
    * i.e. "/mediacentre/library/selection/rss"
@@ -22,24 +22,24 @@ export interface LibraryContainerProps {
 
 /**
  * Fetches the library data (RSS selection + user loans) and renders the
- * Library widget. The widget is hidden when there is nothing to display.
+ * Book loans widget. The widget is hidden when there is nothing to display.
  */
-export function LibraryContainer({
+export function BookLoansContainer({
   rssFeedUrl,
   loansUrl,
   onSeeMoreClick,
-}: LibraryContainerProps) {
+}: BookLoansContainerProps) {
   const { t } = useTranslation();
-  const { books, loans, childrenLoans, isLoading } = useLibrary({
+  const { books, loans, childrenLoans, isLoading } = useBookLoans({
     rssFeedUrl,
     loansUrl,
   });
 
   if (isLoading) {
     return (
-      <HomeCard variant="primary" className="library-card">
-        <HomeCard.Header title={t('homepage.library.title')} />
-        <HomeCard.Content className="library-card-content">
+      <HomeCard variant="primary" className="book-loans-card">
+        <HomeCard.Header title={t('homepage.book-loans.title')} />
+        <HomeCard.Content className="book-loans-card-content">
           <TextSkeleton size="lg" />
           <TextSkeleton size="lg" />
           <TextSkeleton size="lg" />
@@ -55,7 +55,7 @@ export function LibraryContainer({
   }
 
   return (
-    <Library
+    <BookLoans
       books={books}
       loans={loans}
       childrenLoans={childrenLoans}
@@ -64,4 +64,4 @@ export function LibraryContainer({
   );
 }
 
-LibraryContainer.displayName = 'LibraryContainer';
+BookLoansContainer.displayName = 'BookLoansContainer';

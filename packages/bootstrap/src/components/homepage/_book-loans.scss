@@ -1,13 +1,13 @@
 @use '../../themes/configs/primitives' as *;
 
-.library-card {
+.book-loans-card {
   &-content {
     gap: var(--primitive-spacer-16);
   }
 }
 
 // Shared style of the widget section titles ("Mes prêts", "Sélection du moment")
-%library-section-title {
+%book-loans-heading {
   margin: 0;
   color: var(--primitive-text-color-default);
   font-family: var(--font-family-body);
@@ -17,7 +17,7 @@
 }
 
 // ---- "Mes prêts" section ----
-.library-loans {
+.book-loans-section {
   --background-color: var(--primitive-grey-100);
 
   display: flex;
@@ -29,7 +29,7 @@
     var(--primitive-spacer-12);
 
   &-title {
-    @extend %library-section-title;
+    @extend %book-loans-heading;
   }
 
   &-list {
@@ -42,7 +42,7 @@
   }
 }
 
-.library-loan {
+.book-loan {
   display: flex;
   align-items: center;
   gap: var(--primitive-spacer-12);
@@ -95,13 +95,13 @@
 }
 
 // ---- "Sélection du moment" section ----
-.library-selection {
+.book-loans-selection {
   display: flex;
   flex-direction: column;
   gap: var(--primitive-spacer-8);
 
   &-title {
-    @extend %library-section-title;
+    @extend %book-loans-heading;
   }
 
   &-scroller {
@@ -127,7 +127,7 @@
   }
 }
 
-.library-book-card {
+.book-card {
   --background-color: #{$yellow-100};
 
   display: flex;
