@@ -20,31 +20,33 @@ export { useFileToAttachment } from './hooks/useFileToAttachment';
 
 export interface AddAttachmentsProps {
   attachments: Attachment[];
+  addButtonLabel?: string;
+  editMode?: boolean;
+  isMutating?: boolean;
+  /** Si fourni et qu'il y a plusieurs pièces jointes, affiche un bouton « télécharger tout ». */
+  downloadAllUrl?: string;
+  /** Si fourni, chaque pièce jointe affiche un bouton télécharger avec l'URL retournée. */
+  getDownloadUrl?: (attachmentId: string) => string;
   onChange?: (attachments: Attachment[]) => void;
   onFilesSelected?: (files: File[]) => void;
   onRemoveAttachment?: (attachmentId: string) => void;
-  editMode?: boolean;
-  isMutating?: boolean;
   onCopyToWorkspace?: (
     attachments: Attachment[],
     folderId: string,
   ) => Promise<boolean>;
-  /** Si fourni, chaque pièce jointe affiche un bouton télécharger avec l'URL retournée. */
-  getDownloadUrl?: (attachmentId: string) => string;
-  /** Si fourni et qu'il y a plusieurs pièces jointes, affiche un bouton « télécharger tout ». */
-  downloadAllUrl?: string;
 }
 
 export const AddAttachments = ({
   attachments,
+  addButtonLabel,
+  editMode = false,
+  isMutating = false,
+  downloadAllUrl,
   onChange,
   onFilesSelected,
   onRemoveAttachment,
-  editMode = false,
-  isMutating = false,
   onCopyToWorkspace,
   getDownloadUrl,
-  downloadAllUrl,
 }: AddAttachmentsProps) => {
   const { t } = useTranslation();
   const inputRef = useRef<HTMLInputElement | null>(null);
@@ -177,7 +179,7 @@ export const AddAttachments = ({
             leftIcon={<IconPlus />}
             data-testid="common-add-attachments-button-add-attachment"
           >
-            {t('add.attachment')}
+            {addButtonLabel ?? t('add.attachment')}
           </Button>
           <input
             ref={inputRef}
