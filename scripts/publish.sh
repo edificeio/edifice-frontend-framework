@@ -32,6 +32,7 @@ clean () {
   rm -rf packages/**/node_modules
   rm -rf packages/**/dist
   rm -rf packages/**/.turbo
+  rm -rf .archives
 }
 
 init () {
@@ -89,20 +90,36 @@ version () {
   fi
 }
 
-# Publishes the current package versions to the registry set in .npmrc.
+# Packs every public package once into .archives. npmjs and Nexus then
+# receive these exact files: packing again for each registry can produce a
+# different archive (the order of the keys of package.json may change), so a
+# lockfile written against one registry would fail on the other.
+pack () {
+  echo "[pack] Pack public packages into .archives"
+  rm -rf .archives
+  mkdir .archives
+  docker compose run --rm -u "$USER_UID:$GROUP_GID" node sh scripts/pack-archives.sh
+}
+
+# Publishes the archives of .archives to the registry set in .npmrc.
 push () {
   set_publish_context
 
-  # Publier avec le tag de la branche
-  echo "[publish] Publish with the branch tag"
+  if ! ls .archives/*.tgz > /dev/null 2>&1; then
+    echo "[publish] No archive in .archives: run pack first"
+    return 1
+  fi
+
   # Default to dry run if not specified
   DRY_RUN=${DRY_RUN:-true}
-  
   if [ "$DRY_RUN" = "true" ]; then
-    docker compose run -e NPM_TOKEN=$NPM_TOKEN --rm -u "$USER_UID:$GROUP_GID" node sh -c "pnpm publish -r --no-git-checks --tag $TAG_BRANCH --dry-run"
+    DRY_RUN_OPTION="--dry-run"
   else
-    docker compose run -e NPM_TOKEN=$NPM_TOKEN --rm -u "$USER_UID:$GROUP_GID" node sh -c "pnpm publish -r --no-git-checks --tag $TAG_BRANCH --access public"
+    DRY_RUN_OPTION=""
   fi
+
+  echo "[publish] Publish with the branch tag"
+  docker compose run -e NPM_TOKEN=$NPM_TOKEN --rm -u "$USER_UID:$GROUP_GID" node sh scripts/publish-archives.sh "$TAG_BRANCH" $DRY_RUN_OPTION
 }
 
 for param in "$@"
@@ -123,12 +140,15 @@ do
     version)
       version
       ;;
+    pack)
+      pack
+      ;;
     push)
       push
       ;;
     publish)
       echo "[publish] Publish packages..."
-      version && push
+      version && pack && push
       ;;
     *)
       echo "Invalid argument : $param"
