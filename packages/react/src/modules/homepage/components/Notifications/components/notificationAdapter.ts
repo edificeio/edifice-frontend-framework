@@ -88,6 +88,43 @@ const parseNotificationMessage = (message: string): string => {
 const keepsMessageLinks = (params: NotificationModel['params']): boolean =>
   !!params.projectId && !params.resourceUri;
 
+/** Resolves a link target against the current page, or returns `null` unless it is a http(s) URL. */
+const resolveHttpHref = (href: string | null): URL | null => {
+  if (!href) return null;
+  try {
+    const url = new URL(href, window.location.href);
+    return url.protocol === 'http:' || url.protocol === 'https:' ? url : null;
+  } catch {
+    return null;
+  }
+};
+
+/**
+ * Keeps the links of an external message, which is written by a third party:
+ * each anchor is rebuilt with its resolved http(s) `href` only, every other
+ * attribute being dropped. A link leaving the platform opens in a new tab.
+ * An anchor without a http(s) target becomes `<strong>` text, like the links
+ * of native notifications.
+ */
+const sanitizeMessageLinks = (message: string): string => {
+  // An inert document: parsing it neither loads nor runs anything.
+  const doc = new DOMParser().parseFromString(message, 'text/html');
+  doc.body.querySelectorAll('a').forEach((anchor) => {
+    const url = resolveHttpHref(anchor.getAttribute('href'));
+    const safeLink = doc.createElement(url ? 'a' : 'strong');
+    if (url) {
+      safeLink.setAttribute('href', url.href);
+      if (url.origin !== window.location.origin) {
+        safeLink.setAttribute('target', '_blank');
+        safeLink.setAttribute('rel', 'noopener noreferrer');
+      }
+    }
+    safeLink.append(...Array.from(anchor.childNodes));
+    anchor.replaceWith(safeLink);
+  });
+  return doc.body.innerHTML;
+};
+
 export const getAppCodeAndI18nKey = (appCode: string): [string, string] => {
   appCode = appCode.toLowerCase();
   const appI18nKey: string = `homepage.notification.type.${appCode}`;
@@ -142,7 +179,7 @@ export const getAppCodeAndI18nKey = (appCode: string): [string, string] => {
  * - Converts the MongoDB `$date` timestamp to a JS `Date`.
  * - Normalises the `type` field into a kebab-case `appCode` (e.g. `"BLOG_POST"` → `"blog-post"`).
  * - Strips anchor tags from the message, keeping only the inner text as `<strong>`,
- *   except for external notifications without `resourceUri` whose links are kept.
+ *   except for external notifications without `resourceUri` whose http(s) links are kept.
  */
 export const notificationAdapter = (
   notification: NotificationModel,
@@ -161,7 +198,7 @@ export const notificationAdapter = (
       );
   const date = new Date(notification.date.$date);
   const message = keepLinks
-    ? notification.message
+    ? sanitizeMessageLinks(notification.message)
     : parseNotificationMessage(notification.message);
   const base = {
     id: notification._id,

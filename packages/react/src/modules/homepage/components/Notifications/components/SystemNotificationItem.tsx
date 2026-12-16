@@ -22,6 +22,14 @@ const SystemNotificationItem = ({
   const { params, message, date, uri } = notification;
   const { t } = useTranslation();
   const appName = t(params.appCode);
+  const appIcon = (
+    <AppIcon
+      app={params.appCode}
+      size="24"
+      variant="square"
+      className="notification-item-app-icon"
+    />
+  );
 
   return (
     <CommonNotificationItem
@@ -30,19 +38,20 @@ const SystemNotificationItem = ({
       date={date}
       menu={menu}
       picture={
-        <a
-          href={uri}
-          title={appName}
-          data-testid="notification-item-app-icon"
-          aria-label={t('homepage.notifications.app-icon.placeholder')}
-        >
-          <AppIcon
-            app={params.appCode}
-            size="24"
-            variant="square"
-            className="notification-item-app-icon"
-          />
-        </a>
+        // Without uri there is nothing to open: an anchor without href would
+        // be announced as a link while being unreachable with the keyboard.
+        uri ? (
+          <a
+            href={uri}
+            title={appName}
+            data-testid="notification-item-app-icon"
+            aria-label={t('homepage.notifications.app-icon.placeholder')}
+          >
+            {appIcon}
+          </a>
+        ) : (
+          appIcon
+        )
       }
     />
   );

@@ -218,3 +218,25 @@ export const userNotificationForm: NotificationModel = {
   'message':
     '<span>Nouvelle notification Formulaire </span>\n<span>de </span><a href="https://recette-ode1.opendigitaleducation.com/userbook/annuaire#3bc6df93-4e92-45a3-b344-9e5dd34ba767">Moreau Michelle</a>\n:<br/>\n\nMoreau Michelle<span> vous a envoyé un formulaire. </span>\n\n<span>Accéder au formulaire </span>\n<a href="https://recette-ode1.opendigitaleducation.com/formulaire#/form/50/new">bug de Loic - SUPPORT-3810</a>\n',
 };
+
+// ELEA — external notification, sent through POST /timeline/external/...
+// It has no resourceUri: its links only live in the message.
+export const userNotificationElea: NotificationModel = {
+  '_id': '7c1f0a52-3b6e-4d19-9a8c-5e2d7f4b1c03',
+  'type': 'ELEA',
+  'event-type': 'EXTERNAL_NOTIFICATION',
+  'resource': '1765353600000external_notification',
+  'sender': 'f8744866-2992-4b17-9d18-ff3fdb6e8c96',
+  'params': {
+    body: 'Le devoir <a href="https://elea.example/mod/assign/view.php?id=88">DM n°2</a> est à rendre pour vendredi.',
+    username: 'argus rusard',
+    uri: '/userbook/annuaire#f8744866-2992-4b17-9d18-ff3fdb6e8c96#',
+    subject: 'Devoir à rendre',
+    projectId: 'elea',
+  },
+  'date': {
+    $date: '2026-12-10T08:00:00.000Z',
+  },
+  'message':
+    '<span>\n    <a href="https://recette-ode1.opendigitaleducation.com/userbook/annuaire#f8744866-2992-4b17-9d18-ff3fdb6e8c96#">argus rusard</a>\n    <h6>Devoir à rendre</h6>\n     Le devoir <a href="https://elea.example/mod/assign/view.php?id=88">DM n°2</a> est à rendre pour vendredi. \n  </span>\n',
+};
