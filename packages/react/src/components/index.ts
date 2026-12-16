@@ -57,6 +57,7 @@ export * from './Switch';
 export * from './Table';
 export * from './Tabs';
 export * from './TextArea';
+export * from './TimePicker';
 export * from './Toolbar';
 export * from './Tooltip';
 export * from './Tree';

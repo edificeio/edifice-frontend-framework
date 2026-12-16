@@ -36,8 +36,8 @@
   }
 
   &:focus-within {
-    border-color: var(--color-buttons-primary-default);
-    box-shadow: 0 0 0 2px var(--color-buttons-primary-pale);
+    border-color: var(--color-buttons-secondary-default);
+    box-shadow: 0 0 0 2px var(--color-buttons-secondary-pale);
   }
 
   // Only once there's something to clear — not on an empty, freshly
