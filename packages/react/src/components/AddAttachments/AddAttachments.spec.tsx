@@ -89,4 +89,26 @@ describe('AddAttachments', () => {
       expect(screen.getByText('Add to folder')).toBeInTheDocument(),
     );
   });
+
+  it('uses the provided addButtonLabel for the add button', () => {
+    render(
+      <AddAttachments
+        attachments={[]}
+        editMode
+        addButtonLabel="Add attachment (10 MB max)"
+      />,
+    );
+
+    expect(
+      screen.getByTestId('common-add-attachments-button-add-attachment'),
+    ).toHaveTextContent('Add attachment (10 MB max)');
+  });
+
+  it('falls back to the default label when addButtonLabel is not provided', () => {
+    render(<AddAttachments attachments={[]} editMode />);
+
+    expect(
+      screen.getByTestId('common-add-attachments-button-add-attachment'),
+    ).toHaveTextContent('Add attachment');
+  });
 });

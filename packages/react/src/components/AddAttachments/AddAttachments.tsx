@@ -20,6 +20,13 @@ export { useFileToAttachment } from './hooks/useFileToAttachment';
 
 export interface AddAttachmentsProps {
   attachments: Attachment[];
+  /**
+   * La taille max d'une PJ est définie dans nginx mais peut être surchargée dans Cloudflare ou K8S.
+   * Et peut également être surchargée par application.
+   * Cette propriété, si fournie, permet donc, entre autres, de préciser à l'utilisateur dans le libellé du bouton la taille max autorisée.
+   * (Par défaut le libellé du bouton est défini dans la clé "add.attachment" dans les trads de portal).
+   * A noter que ce libellé doit arriver déjà traduit.
+   */
   addButtonLabel?: string;
   editMode?: boolean;
   isMutating?: boolean;

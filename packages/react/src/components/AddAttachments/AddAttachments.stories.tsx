@@ -118,6 +118,32 @@ export const ModeEdition: Story = {
   },
 };
 
+/** Personnalisation du libellé du bouton d'ajout. */
+export const LibelleBoutonPersonnalise: Story = {
+  render: (args) => {
+    const [attachments, setAttachments] = useState<Attachment[]>(
+      args.attachments ?? [],
+    );
+    return (
+      <AddAttachments
+        {...args}
+        attachments={attachments}
+        onChange={setAttachments}
+        onFilesSelected={args.onFilesSelected}
+        onRemoveAttachment={args.onRemoveAttachment}
+        editMode={true}
+      />
+    );
+  },
+  args: {
+    attachments: mockAttachments,
+    editMode: true,
+    addButtonLabel: 'Ajouter une pièce jointe (250 Mo max)',
+    onFilesSelected: fn(),
+    onRemoveAttachment: fn(),
+  },
+};
+
 /** Mode visualisation seule : pas de bouton ajouter ni supprimer. */
 export const ModeVisualisation: Story = {
   args: {
