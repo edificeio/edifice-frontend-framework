@@ -26,8 +26,8 @@ pipeline {
 
     stage('Version') {
       steps {
-        // Set the version once: npmjs and Nexus must receive the same one
-        sh './scripts/publish.sh version'
+        // Set the version and pack once: npmjs and Nexus must receive the same archives
+        sh './scripts/publish.sh version pack'
       }
     }
 
