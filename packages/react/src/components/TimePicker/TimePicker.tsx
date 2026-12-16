@@ -73,7 +73,13 @@ const toDayjs = (value?: string): Dayjs | undefined => {
 };
 
 /**
- * Wraps the time panel to disable Ant Design's hover preview: hovering a cell
+ * Wraps the time panel to adjust two Ant Design behaviors:
+ *
+ * - Focus: clicking a cell would move the focus from the input to the panel.
+ * Preventing the mousedown default keeps it on the input, so the user can
+ * keep typing and the field stays focused.
+ *
+ * - Hover preview: hovering a cell
  * would otherwise display that time (greyed) in the input. Ant Design has no
  * option for it. React computes mouseenter/mouseleave from the native
  * mouseout/mouseover events of the element left (possibly outside the panel,
@@ -81,7 +87,7 @@ const toDayjs = (value?: string): Dayjs | undefined => {
  * capture, before reaching React's root listener.
  * CSS :hover styles of the cells are not affected.
  */
-const PanelWithoutHoverPreview = ({ children }: { children: ReactNode }) => {
+const TimePanelWrapper = ({ children }: { children: ReactNode }) => {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -100,7 +106,11 @@ const PanelWithoutHoverPreview = ({ children }: { children: ReactNode }) => {
     };
   }, []);
 
-  return <div ref={ref}>{children}</div>;
+  return (
+    <div ref={ref} onMouseDown={(event) => event.preventDefault()}>
+      {children}
+    </div>
+  );
 };
 
 /**
@@ -180,7 +190,7 @@ const TimePicker = forwardRef<HTMLElement, TimePickerProps>(
     };
 
     const renderPanel = (panel: ReactNode) => (
-      <PanelWithoutHoverPreview>{panel}</PanelWithoutHoverPreview>
+      <TimePanelWrapper>{panel}</TimePanelWrapper>
     );
 
     return (

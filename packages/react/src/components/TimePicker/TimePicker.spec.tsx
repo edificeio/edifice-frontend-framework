@@ -148,6 +148,19 @@ describe('TimePicker', () => {
     expect(input).toHaveValue('14:30');
   });
 
+  it('keeps the focus on the input when a time is picked in the panel', async () => {
+    const { user } = render(<TimePicker data-testid="time-picker" />);
+
+    const input = screen.getByTestId('time-picker');
+    await user.click(input);
+    const [hours] = document.querySelectorAll('.ant-picker-time-panel-column');
+    await user.click(
+      hours.querySelectorAll('.ant-picker-time-panel-cell-inner')[14],
+    );
+
+    expect(input).toHaveFocus();
+  });
+
   it('does not preview a hovered time in the input', async () => {
     const { user } = render(
       <TimePicker value="09:00" data-testid="time-picker" />,
