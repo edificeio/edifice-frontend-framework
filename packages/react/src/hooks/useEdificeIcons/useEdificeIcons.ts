@@ -25,6 +25,8 @@ export default function useEdificeIcons() {
     'school-widget': 'ic-widget-schoolbook',
     'universalis-widget': 'ic-widget-universalis',
     'briefme-widget': 'ic-widget-briefme',
+    // No cantine icon yet in the theme.
+    'cantine-widget': PLACEHOLDER_ICON,
   };
   /**
    * Map between apps and their CSS code.
