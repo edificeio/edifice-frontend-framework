@@ -97,7 +97,7 @@ function MessageList({ messages }: { messages: Message[] }) {
     <MessageItem
       key={message.id}
       message={message}
-      // { exists, reason, createdAt }, undefined while loading
+      // { exists, reason, createdAt }, or undefined (see below)
       report={reported?.get(paths[index])}
     />
   ));
@@ -107,6 +107,7 @@ function MessageList({ messages }: { messages: Message[] }) {
 - **Call it once per list**, not once per item: each call is one request to `POST /moderation/api/v1/cases/_exists`.
 - **No request** while `paths` is empty, or when the user does not own the workflow right (or while it is loading). Same right as for reporting, checked by the hook itself: no need for `ModerationProvider`.
 - **Refreshed after a report** made with the report modal (also on an already reported answer), for the queries of the same `module`.
+- **`data` stays `undefined` without a request** (no paths, no right): show a loader with `isFetching`, not `isPending`, or it would spin forever.
 - **Errors show no toast**: read `isError` if needed. `reason` and `createdAt` (ISO string) are `null` when `exists` is `false`.
 
 ## Translations
