@@ -14,6 +14,14 @@
     margin-inline-end: var(--primitive-spacer-8);
   }
 
+  // Focused or filled (input not showing its placeholder): default text color.
+  &.ant-picker-focused,
+  &:has(.ant-picker-input > input:not(:placeholder-shown)) {
+    .ant-picker-prefix {
+      color: var(--primitive-text-color-default);
+    }
+  }
+
   // The input only holds digits, ":" and the mask letters ('HH:mm', fixed by
   // Ant Design): lowercase displays the mask and placeholder as 'hh:mm'.
   .ant-picker-input > input,

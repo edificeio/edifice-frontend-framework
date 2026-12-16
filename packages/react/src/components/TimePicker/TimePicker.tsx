@@ -1,7 +1,13 @@
 import { TimePicker as AntTimePicker, GetRef } from 'antd';
 import clsx from 'clsx';
 import dayjs, { Dayjs } from 'dayjs';
-import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
+import {
+  forwardRef,
+  ReactNode,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+} from 'react';
 
 import { IconClock } from '../../modules/icons/components';
 
@@ -64,6 +70,37 @@ const toDayjs = (value?: string): Dayjs | undefined => {
     .minute(Number(match[2]))
     .second(0)
     .millisecond(0);
+};
+
+/**
+ * Wraps the time panel to disable Ant Design's hover preview: hovering a cell
+ * would otherwise display that time (greyed) in the input. Ant Design has no
+ * option for it. React computes mouseenter/mouseleave from the native
+ * mouseout/mouseover events of the element left (possibly outside the panel,
+ * e.g. the input), so those involving the panel are stopped at document
+ * capture, before reaching React's root listener.
+ * CSS :hover styles of the cells are not affected.
+ */
+const PanelWithoutHoverPreview = ({ children }: { children: ReactNode }) => {
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const isInPanel = (node: EventTarget | null) =>
+      node instanceof Node && !!ref.current?.contains(node);
+    const stop = (event: MouseEvent) => {
+      if (isInPanel(event.target) || isInPanel(event.relatedTarget)) {
+        event.stopPropagation();
+      }
+    };
+    document.addEventListener('mouseover', stop, true);
+    document.addEventListener('mouseout', stop, true);
+    return () => {
+      document.removeEventListener('mouseover', stop, true);
+      document.removeEventListener('mouseout', stop, true);
+    };
+  }, []);
+
+  return <div ref={ref}>{children}</div>;
 };
 
 /**
@@ -142,8 +179,16 @@ const TimePicker = forwardRef<HTMLElement, TimePickerProps>(
       return triggerNode.parentElement || document.body;
     };
 
+    const renderPanel = (panel: ReactNode) => (
+      <PanelWithoutHoverPreview>{panel}</PanelWithoutHoverPreview>
+    );
+
     return (
-      <AntTimePicker {...antProps} getPopupContainer={setPopupContainer} />
+      <AntTimePicker
+        {...antProps}
+        getPopupContainer={setPopupContainer}
+        panelRender={renderPanel}
+      />
     );
   },
 );

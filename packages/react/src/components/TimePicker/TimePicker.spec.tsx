@@ -148,6 +148,21 @@ describe('TimePicker', () => {
     expect(input).toHaveValue('14:30');
   });
 
+  it('does not preview a hovered time in the input', async () => {
+    const { user } = render(
+      <TimePicker value="09:00" data-testid="time-picker" />,
+    );
+
+    const input = screen.getByTestId('time-picker');
+    await user.click(input);
+    const [hours] = document.querySelectorAll('.ant-picker-time-panel-column');
+    await user.hover(
+      hours.querySelectorAll('.ant-picker-time-panel-cell-inner')[14],
+    );
+
+    expect(input).toHaveValue('09:00');
+  });
+
   it('calls onChange with undefined when the value is cleared', async () => {
     const onChange = vi.fn();
     const { user, container } = render(
