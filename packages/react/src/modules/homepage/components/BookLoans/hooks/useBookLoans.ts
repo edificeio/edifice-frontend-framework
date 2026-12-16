@@ -5,8 +5,8 @@ import {
 } from '../services/queries/bookLoans';
 
 export interface UseBookLoansProps {
-  /** URL of the RSS feed listing the current books selection. */
-  rssFeedUrl: string;
+  /** URL of the RSS feed listing the current books selection. No selection is fetched when omitted. */
+  rssFeedUrl?: string;
   /** URL of the endpoint returning the user's loans. */
   loansUrl: string;
 }

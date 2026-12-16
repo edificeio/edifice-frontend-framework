@@ -28,8 +28,11 @@ export const bookLoansQueryOptions = {
   },
 };
 
-export const useBookLoansSelection = (feedUrl: string) => {
-  return useQuery(bookLoansQueryOptions.getSelection(feedUrl));
+export const useBookLoansSelection = (feedUrl?: string) => {
+  return useQuery({
+    ...bookLoansQueryOptions.getSelection(feedUrl ?? ''),
+    enabled: !!feedUrl,
+  });
 };
 
 export const useBookLoansQuery = (loansUrl: string) => {

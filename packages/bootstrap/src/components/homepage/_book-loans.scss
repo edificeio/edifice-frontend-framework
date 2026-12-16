@@ -4,6 +4,12 @@
   &-content {
     gap: var(--primitive-spacer-16);
   }
+
+  &-empty {
+    margin: 0;
+    color: var(--primitive-text-color-subtext);
+    font-size: var(--primitive-font-size-small);
+  }
 }
 
 // Shared style of the widget section titles ("Mes prêts", "Sélection du moment")

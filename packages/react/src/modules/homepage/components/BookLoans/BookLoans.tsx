@@ -14,6 +14,8 @@ export interface BookLoansProps {
   childrenLoans?: ChildBookLoans[];
   /** Books selection coming from the library RSS feed, displayed in the carousel. */
   books: Book[];
+  /** Whether the loans could not be fetched, to tell it apart from having no loan. */
+  hasLoansError?: boolean;
   /** Handle a click on the "See more" button. When omitted, the button is hidden. */
   onSeeMoreClick?: () => void;
 }
@@ -23,15 +25,21 @@ export interface BookLoansProps {
  *
  * Displays the user's current loans, or the number of books borrowed by each
  * child for a relative, and the books selection provided by the library RSS
- * feed. Each section is hidden when it has no content.
+ * feed. Each section is hidden when it has no content; a message replaces
+ * them when they are all empty.
  */
 export function BookLoans({
   loans,
   childrenLoans = [],
   books,
+  hasLoansError = false,
   onSeeMoreClick,
 }: BookLoansProps) {
   const { t } = useTranslation();
+  const isEmpty =
+    loans.length === 0 &&
+    books.length === 0 &&
+    !childrenLoans.some((child) => child.loansCount > 0);
 
   return (
     <HomeCard variant="primary" className="book-loans-card">
@@ -45,6 +53,15 @@ export function BookLoans({
         <BookLoansList loans={loans} />
         <BookLoansChildren childrenLoans={childrenLoans} />
         <BookLoansSelection books={books} />
+        {isEmpty && (
+          <p className="book-loans-card-empty">
+            {t(
+              hasLoansError
+                ? 'homepage.book-loans.error'
+                : 'homepage.book-loans.empty',
+            )}
+          </p>
+        )}
       </HomeCard.Content>
     </HomeCard>
   );

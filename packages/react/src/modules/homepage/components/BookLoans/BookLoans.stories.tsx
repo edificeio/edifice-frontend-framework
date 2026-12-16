@@ -31,7 +31,7 @@ const meta: Meta<typeof BookLoans> = {
     docs: {
       description: {
         component:
-          "Widget Bibliothèque — affiche les prêts en cours de l'utilisateur (« Mes prêts ») et une sélection de livres issue d'un flux RSS (« Sélection du moment », carrousel avec couverture, titre et auteur). Chaque section est masquée si elle est vide. Utiliser `BookLoansContainer` pour récupérer les données depuis le backend (`rssFeedUrl` + `loansUrl`).",
+          "Widget Bibliothèque — affiche les prêts en cours de l'utilisateur (« Mes prêts ») et une sélection de livres issue d'un flux RSS (« Sélection du moment », carrousel avec couverture, titre et auteur). Chaque section est masquée si elle est vide, et un message les remplace quand elles le sont toutes. Utiliser `BookLoansContainer` pour récupérer les données depuis le backend (`loansUrl`, par défaut `/appregistry/esidoc/loans`, et `rssFeedUrl`, facultatif).",
       },
     },
   },

@@ -377,6 +377,9 @@ i18n.use(initReactI18next).init({
         //----------------- BookLoans -----------------
         'homepage.book-loans.title': 'Bibliothèque',
         'homepage.book-loans.see.more': 'Voir plus',
+        'homepage.book-loans.empty': 'Aucun prêt en cours.',
+        'homepage.book-loans.error':
+          'Vos prêts sont indisponibles pour le moment.',
         'homepage.book-loans.loans.title': 'Mes prêts',
         'homepage.book-loans.loans.due-date': 'À rendre avant le [[date]]',
         'homepage.book-loans.children.title': 'Prêts de mes enfants',
