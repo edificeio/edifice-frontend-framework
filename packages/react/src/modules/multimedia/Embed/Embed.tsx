@@ -36,7 +36,6 @@ const Embed = ({ onSuccess }: EmbedProps) => {
       <FormControl id="iframeContent">
         <TextArea
           size="md"
-          height="sm"
           placeholder={t('bbm.embed.placeholder')}
           onChange={handleContentChange}
         />
