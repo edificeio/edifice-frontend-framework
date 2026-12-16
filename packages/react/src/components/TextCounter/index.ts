@@ -1,2 +1,2 @@
-export { default as TextArea } from './TextCounter';
+export { default as Textcounter } from './TextCounter';
 export * from './TextCounter';
