@@ -1,6 +1,8 @@
 import {
   supportNotification,
+  systemNotificationElea,
   userMoodNotificationLoison,
+  userNotificationElea,
   userNotificationForm,
 } from '@edifice.io/config';
 import type { Decorator, Meta, StoryObj } from '@storybook/react-vite';
@@ -68,6 +70,34 @@ export const UserMoodNotification: Story = {
 export const SystemNotification: Story = {
   args: {
     notification: supportNotification,
+  },
+};
+
+export const ExternalUserNotification: Story = {
+  args: {
+    notification: userNotificationElea,
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'An external notification (ELEA here, sent through `/timeline/external/...`) has no `resourceUri`: its http(s) links are kept in the message, so the item itself is not a link. A link leaving the platform opens in a new tab.',
+      },
+    },
+  },
+};
+
+export const ExternalSystemNotification: Story = {
+  args: {
+    notification: systemNotificationElea,
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Same as above without a sender: the app icon is displayed and, as the notification has no target of its own, it is not a link either.',
+      },
+    },
   },
 };
 
