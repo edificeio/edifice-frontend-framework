@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import { act, renderHook, waitFor } from '~/setup';
 import { ModerationApiError } from '../api/moderationService';
-import { useCreateReport, useReportedContents } from './moderation';
+import { useCreateReport, useHasReported } from './moderation';
 
 const {
   toastSuccess,
@@ -96,7 +96,7 @@ describe('useCreateReport', () => {
   });
 });
 
-describe('useReportedContents', () => {
+describe('useHasReported', () => {
   const reported = new Map([
     [
       '/a',
@@ -112,7 +112,7 @@ describe('useReportedContents', () => {
 
   function check(paths: string[], wrapper = createWrapper()) {
     return renderHook(
-      ({ paths }) => useReportedContents({ module: 'conversation', paths }),
+      ({ paths }) => useHasReported({ module: 'conversation', paths }),
       { wrapper, initialProps: { paths } },
     );
   }
@@ -176,7 +176,7 @@ describe('useReportedContents', () => {
     const wrapper = createWrapper();
     const conversation = check(['/a'], wrapper);
     const blog = renderHook(
-      () => useReportedContents({ module: 'blog', paths: ['/a'] }),
+      () => useHasReported({ module: 'blog', paths: ['/a'] }),
       { wrapper },
     );
     await waitFor(() =>

@@ -1,1 +1,1 @@
-export { useCreateReport, useReportedContents } from './moderation';
+export { useCreateReport, useHasReported } from './moderation';

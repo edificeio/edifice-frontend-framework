@@ -19,7 +19,7 @@ export const moderationQueryKeys = {
  * list is empty or the user is not allowed to report. Refreshed after a
  * report made with the report modal. Errors show no toast.
  */
-export const useReportedContents = ({ module, paths }: CasesExistPayload) => {
+export const useHasReported = ({ module, paths }: CasesExistPayload) => {
   const canReport = useHasWorkflow(MODERATION_CREATE_WORKFLOW) === true;
 
   return useQuery({

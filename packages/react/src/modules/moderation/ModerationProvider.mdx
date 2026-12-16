@@ -81,14 +81,14 @@ function ReportButton({ message }: { message: Message }) {
 
 ## Know which contents were reported
 
-`useReportedContents` tells, for each path, whether the current user already reported it (a pending report on the current version of the content). Use it to show a message on reported contents: the message is up to the app.
+`useHasReported` tells, for each path, whether the current user already reported it (a pending report on the current version of the content). Use it to show a message on reported contents: the message is up to the app.
 
 ```tsx
-import { useReportedContents } from '@edifice.io/react/moderation';
+import { useHasReported } from '@edifice.io/react/moderation';
 
 function MessageList({ messages }: { messages: Message[] }) {
   const paths = messages.map(({ id }) => `/conversation/messages/${id}`);
-  const { data: reported } = useReportedContents({
+  const { data: reported } = useHasReported({
     module: 'conversation',
     paths,
   });

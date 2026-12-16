@@ -43,7 +43,7 @@ export interface OpenReportOptions {
   onSuccess?: (result: { caseId: string }) => void;
 }
 
-/** Contents to check with `useReportedContents`. */
+/** Contents to check with `useHasReported`. */
 export interface CasesExistPayload {
   /** Application answering on the bus (`moderation.{module}.*`) */
   module: string;

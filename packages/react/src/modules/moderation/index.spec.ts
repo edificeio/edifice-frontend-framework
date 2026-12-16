@@ -4,8 +4,8 @@ describe('moderation public API', () => {
   it('only exposes the provider and the hooks', () => {
     expect(Object.keys(moderation).sort()).toEqual([
       'ModerationProvider',
+      'useHasReported',
       'useReportModal',
-      'useReportedContents',
     ]);
   });
 });
