@@ -42,3 +42,21 @@ export interface OpenReportOptions {
   /** Called once the report has been created */
   onSuccess?: (result: { caseId: string }) => void;
 }
+
+/** Contents to check with `useReportedContents`. */
+export interface CasesExistPayload {
+  /** Application answering on the bus (`moderation.{module}.*`) */
+  module: string;
+  /** Paths of the resources, same format as for a report */
+  paths: string[];
+}
+
+/** Whether the current user reported a content, and how. */
+export interface ReportedContent {
+  /** `true` if the user has a pending report on the current version */
+  exists: boolean;
+  /** Reason of the report, `null` when `exists` is `false` */
+  reason: ReportReason | null;
+  /** ISO date of the report, `null` when `exists` is `false` */
+  createdAt: string | null;
+}

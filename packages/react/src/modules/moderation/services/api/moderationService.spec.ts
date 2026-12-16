@@ -126,3 +126,53 @@ describe('isAlreadyReportedError', () => {
     expect(isAlreadyReportedError(new Error('boom'))).toBe(false);
   });
 });
+
+describe('moderationService.casesExist', () => {
+  const payload = { module: 'conversation', paths: ['/a', '/b'] };
+
+  it('posts the paths as ids and maps the answer by path', async () => {
+    respondWith(200, [
+      {
+        id: { path: '/a' },
+        exists: true,
+        reason: 'HATRED',
+        createdAt: '2026-12-11T10:12:36.043Z',
+      },
+      { id: { path: '/b' }, exists: false, reason: null, createdAt: null },
+    ]);
+
+    const result = await service.casesExist(payload);
+
+    expect(http.postJson).toHaveBeenCalledWith(
+      '/moderation/api/v1/cases/_exists',
+      { module: 'conversation', ids: [{ path: '/a' }, { path: '/b' }] },
+      { disableNotifications: true },
+    );
+    expect(result.get('/a')).toEqual({
+      exists: true,
+      reason: 'HATRED',
+      createdAt: '2026-12-11T10:12:36.043Z',
+    });
+    expect(result.get('/b')?.exists).toBe(false);
+  });
+
+  it('rejects with the status on failure', async () => {
+    respondWith(502, { type: 'resource.check.failed' });
+
+    const error = await captureError(service.casesExist(payload));
+
+    expect(error).toBeInstanceOf(ModerationApiError);
+    expect(error).toMatchObject({
+      status: 502,
+      type: 'resource.check.failed',
+    });
+  });
+
+  it('rejects a 2xx answer that is not a list', async () => {
+    respondWith(200, '<html>login</html>');
+
+    const error = await captureError(service.casesExist(payload));
+
+    expect(error).toBeInstanceOf(ModerationApiError);
+  });
+});

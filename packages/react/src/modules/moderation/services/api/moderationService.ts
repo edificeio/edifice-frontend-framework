@@ -1,5 +1,10 @@
 import { odeServices } from '@edifice.io/client';
-import type { CreateCasePayload, CreateCaseResult } from '../../types';
+import type {
+  CasesExistPayload,
+  CreateCasePayload,
+  CreateCaseResult,
+  ReportedContent,
+} from '../../types';
 
 /** Error type returned by the API when the user already reported the content. */
 const ALREADY_REPORTED_TYPE = 'case.already.exists';
@@ -26,27 +31,26 @@ export const isAlreadyReportedError = (error: unknown): boolean =>
  *
  * @param baseURL The base URL of the moderation API.
  */
-export const createModerationService = (baseURL: string) => ({
-  /**
-   * Reports a content. Rejects with a `ModerationApiError` on failure.
-   */
-  async createCase({
-    comment,
-    ...payload
-  }: CreateCasePayload): Promise<CreateCaseResult> {
-    const http = odeServices.http();
-    const body: CreateCasePayload = comment?.trim()
-      ? { ...payload, comment }
-      : payload;
+/** One item of the `POST /cases/_exists` answer. */
+interface CaseExistsItem extends ReportedContent {
+  id: { path: string };
+}
 
-    let result: CreateCaseResult | undefined;
+/**
+ * Creates a service calling the moderation API.
+ *
+ * @param baseURL The base URL of the moderation API.
+ */
+export const createModerationService = (baseURL: string) => {
+  /** Posts to the moderation API. Rejects with a `ModerationApiError`. */
+  const post = async <T>(url: string, body: unknown) => {
+    const http = odeServices.http();
     try {
-      result = await http.postJson<CreateCaseResult>(
-        `${baseURL}/moderation/api/v1/cases`,
-        body,
-        // The report modal shows its own toasts: skip the global error event.
-        { disableNotifications: true },
-      );
+      const result = await http.postJson<T>(`${baseURL}${url}`, body, {
+        // The callers handle errors themselves: skip the global error event.
+        disableNotifications: true,
+      });
+      return { result, status: http.latestResponse?.status ?? 500 };
     } catch (errorBody) {
       // The http service rejects with the response body. It is a shared
       // singleton: read the status right away, before another request ends.
@@ -55,12 +59,55 @@ export const createModerationService = (baseURL: string) => ({
         (errorBody as { type?: string } | undefined)?.type,
       );
     }
+  };
 
-    // A 2xx answer without case id is not a created report (e.g. a login
-    // page served once the session expired).
-    if (typeof result?.id !== 'string') {
-      throw new ModerationApiError(http.latestResponse?.status ?? 500);
-    }
-    return result;
-  },
-});
+  return {
+    /**
+     * Reports a content. Rejects with a `ModerationApiError` on failure.
+     */
+    async createCase({
+      comment,
+      ...payload
+    }: CreateCasePayload): Promise<CreateCaseResult> {
+      const body: CreateCasePayload = comment?.trim()
+        ? { ...payload, comment }
+        : payload;
+      const { result, status } = await post<CreateCaseResult>(
+        '/moderation/api/v1/cases',
+        body,
+      );
+
+      // A 2xx answer without case id is not a created report (e.g. a login
+      // page served once the session expired).
+      if (typeof result?.id !== 'string') {
+        throw new ModerationApiError(status);
+      }
+      return result;
+    },
+
+    /**
+     * Tells, for each path, whether the current user reported it. Rejects
+     * with a `ModerationApiError` on failure.
+     */
+    async casesExist({
+      module,
+      paths,
+    }: CasesExistPayload): Promise<Map<string, ReportedContent>> {
+      const { result, status } = await post<CaseExistsItem[]>(
+        '/moderation/api/v1/cases/_exists',
+        { module, ids: paths.map((path) => ({ path })) },
+      );
+
+      // Same guard as `createCase`: a 2xx answer must be the expected list.
+      if (!Array.isArray(result)) {
+        throw new ModerationApiError(status);
+      }
+      return new Map(
+        result.map(({ id, exists, reason, createdAt }) => [
+          id.path,
+          { exists, reason, createdAt },
+        ]),
+      );
+    },
+  };
+};
