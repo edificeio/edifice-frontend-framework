@@ -1,0 +1,15 @@
+// Only `var(--primitive-*)` / theme custom properties: no SASS variable,
+// no dependency on abstracts or the Bootstrap vendor.
+.edifice.ant-picker.time-picker {
+  --ant-color-border: var(--primitive-grey-300); // Ant Design border token
+
+  height: var(--primitive-spacer-40);
+  padding: var(--primitive-spacer-8) var(--primitive-spacer-12);
+  border-radius: var(--primitive-border-radius-lg);
+
+  // Clock icon: color and gap with the input text.
+  .ant-picker-prefix {
+    color: var(--primitive-text-color-subtext);
+    margin-inline-end: var(--primitive-spacer-8);
+  }
+}
