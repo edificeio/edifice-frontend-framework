@@ -1,7 +1,7 @@
-import { TimePicker as AntTimePicker } from 'antd';
+import { TimePicker as AntTimePicker, GetRef } from 'antd';
 import clsx from 'clsx';
 import dayjs, { Dayjs } from 'dayjs';
-import { forwardRef } from 'react';
+import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
 
 import { IconClock } from '../../modules/icons/components';
 
@@ -16,7 +16,12 @@ export interface TimePickerProps extends Omit<
   React.HTMLAttributes<HTMLElement>,
   // Excluded because they are redefined below with different signatures:
   // onSelect is excluded because it conflicts with Ant Design's own onSelect signature.
-  'onChange' | 'value' | 'defaultValue' | 'onSelect' // defaultValue is excluded by design choice to simplify the API (only controlled mode with value prop is supported)
+  // placeholder is excluded because it is always the 'HH:mm' format, matching the input mask.
+  | 'onChange'
+  | 'value'
+  | 'defaultValue' // defaultValue is excluded by design choice to simplify the API (only controlled mode with value prop is supported)
+  | 'onSelect'
+  | 'placeholder'
 > {
   /**
    * Selected time as a 24-hour 'HH:mm' string (e.g. '14:30'),
@@ -36,11 +41,6 @@ export interface TimePickerProps extends Omit<
    * @default 1
    */
   minuteStep?: number;
-
-  /**
-   * Placeholder displayed when no value is selected.
-   */
-  placeholder?: string;
 
   /**
    * Disables the input and prevents the time popup from opening.
@@ -88,17 +88,30 @@ const toDayjs = (value?: string): Dayjs | undefined => {
  */
 const TimePicker = forwardRef<HTMLElement, TimePickerProps>(
   (
-    {
-      value,
-      onChange,
-      minuteStep = 1,
-      placeholder,
-      disabled,
-      className,
-      ...htmlProps
-    },
+    { value, onChange, minuteStep = 1, disabled, className, ...htmlProps },
     ref,
   ) => {
+    const pickerRef = useRef<GetRef<typeof AntTimePicker>>(null);
+
+    // Keep exposing Ant Design's picker instance through the forwarded ref.
+    useImperativeHandle(ref, () => pickerRef.current as any);
+
+    // Ant Design's clear button prevents the mousedown default, so clicking it
+    // never focuses the input. Focus it explicitly, like the Input component.
+    // This native listener runs before Ant Design's onClear (React delegated
+    // handler), which then closes the popup the focus may have opened.
+    useEffect(() => {
+      const root = pickerRef.current?.nativeElement;
+      if (!root) return;
+      const handleClick = (event: MouseEvent) => {
+        if ((event.target as Element).closest('.ant-picker-clear')) {
+          pickerRef.current?.focus();
+        }
+      };
+      root.addEventListener('click', handleClick);
+      return () => root.removeEventListener('click', handleClick);
+    }, []);
+
     const handleChange = (time: Dayjs | null) => {
       onChange?.(time ? time.format(VALUE_FORMAT) : undefined);
     };
@@ -106,7 +119,8 @@ const TimePicker = forwardRef<HTMLElement, TimePickerProps>(
     const antProps = {
       value: toDayjs(value),
       onChange: handleChange,
-      format: VALUE_FORMAT,
+      // Mask mode: the ":" separator is inserted automatically, users only type digits.
+      format: { format: VALUE_FORMAT, type: 'mask' as const },
       minuteStep: minuteStep as any, // Cast necessary because Ant Design types minuteStep as a union of divisors of 60.
       showSecond: false,
       // Selection is applied immediately, without an "OK" confirmation button.
@@ -115,10 +129,11 @@ const TimePicker = forwardRef<HTMLElement, TimePickerProps>(
       // Clock icon displayed on the left of the input instead of Ant Design's default right one.
       prefix: <IconClock width={20} height={20} />,
       suffixIcon: null,
-      placeholder,
       disabled,
-      ref: ref as any, // Cast necessary because AntTimePicker expects a specific type, but our API exposes only HTMLElement to avoid dependency on Ant Design-specific features.
+      ref: pickerRef,
       ...htmlProps,
+      // Same as the mask shown on focus. Set after htmlProps so it cannot be overridden.
+      placeholder: VALUE_FORMAT,
       // 'time-picker' scopes the Edifice styles (see bootstrap _time-picker.scss).
       className: clsx('time-picker', className),
     };

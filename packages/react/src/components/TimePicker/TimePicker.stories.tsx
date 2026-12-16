@@ -49,7 +49,6 @@ export const Default: Story = {
   args: {
     value: undefined,
     minuteStep: 1,
-    placeholder: 'hh:mm',
     disabled: false,
     onChange: (time) => {
       console.log('Selected time:', time);
@@ -61,7 +60,6 @@ export const Default: Story = {
       <TimePicker
         value={time}
         minuteStep={args.minuteStep}
-        placeholder={args.placeholder}
         disabled={args.disabled}
         data-testid="time-picker-default"
         onChange={(newTime) => {

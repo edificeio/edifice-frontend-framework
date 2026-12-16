@@ -1,4 +1,4 @@
-import { render, screen } from '~/setup';
+import { fireEvent, render, screen } from '~/setup';
 import TimePicker from './TimePicker';
 
 describe('TimePicker', () => {
@@ -32,12 +32,12 @@ describe('TimePicker', () => {
     expect(screen.getByTestId('time-picker')).toHaveValue('09:05');
   });
 
-  it('displays the placeholder', () => {
-    render(<TimePicker placeholder="hh:mm" data-testid="time-picker" />);
+  it('always uses HH:mm as placeholder', () => {
+    render(<TimePicker data-testid="time-picker" />);
 
     expect(screen.getByTestId('time-picker')).toHaveAttribute(
       'placeholder',
-      'hh:mm',
+      'HH:mm',
     );
   });
 
@@ -67,7 +67,18 @@ describe('TimePicker', () => {
     ).toHaveLength(2);
   });
 
-  it('calls onChange with an HH:mm string when a time is typed and confirmed', async () => {
+  it('displays the HH:mm mask when the empty input is focused', async () => {
+    const { user } = render(<TimePicker data-testid="time-picker" />);
+
+    const input = screen.getByTestId('time-picker');
+    expect(input).toHaveValue('');
+
+    await user.click(input);
+
+    expect(input).toHaveValue('HH:mm');
+  });
+
+  it('inserts the ":" separator automatically when only digits are typed', async () => {
     const onChange = vi.fn();
     const { user } = render(
       <TimePicker onChange={onChange} data-testid="time-picker" />,
@@ -75,10 +86,40 @@ describe('TimePicker', () => {
 
     const input = screen.getByTestId('time-picker');
     await user.click(input);
-    await user.type(input, '10:45{Enter}');
+    await user.keyboard('1045{Enter}');
 
+    expect(input).toHaveValue('10:45');
     expect(onChange).toHaveBeenCalledTimes(1);
     expect(onChange).toHaveBeenCalledWith('10:45');
+  });
+
+  it('also accepts the ":" separator when typed', async () => {
+    const onChange = vi.fn();
+    const { user } = render(
+      <TimePicker onChange={onChange} data-testid="time-picker" />,
+    );
+
+    const input = screen.getByTestId('time-picker');
+    await user.click(input);
+    await user.keyboard('10:45{Enter}');
+
+    expect(onChange).toHaveBeenCalledWith('10:45');
+  });
+
+  it.each([
+    ['incomplete', '10'],
+    ['invalid', '2599'],
+  ])('does not call onChange for an %s time', async (_, digits) => {
+    const onChange = vi.fn();
+    const { user } = render(
+      <TimePicker onChange={onChange} data-testid="time-picker" />,
+    );
+
+    await user.click(screen.getByTestId('time-picker'));
+    await user.keyboard(digits);
+    await user.tab();
+
+    expect(onChange).not.toHaveBeenCalled();
   });
 
   it('does not display a footer (no "Now" nor "OK" button)', async () => {
@@ -123,6 +164,30 @@ describe('TimePicker', () => {
     );
 
     expect(onChange).toHaveBeenCalledWith(undefined);
+  });
+
+  it('focuses the input when the clear button is clicked while unfocused', () => {
+    const { container } = render(
+      <TimePicker value="09:00" data-testid="time-picker" />,
+    );
+
+    const input = screen.getByTestId('time-picker');
+    expect(input).not.toHaveFocus();
+
+    // fireEvent does not move the focus by itself (unlike user-event),
+    // mirroring browsers where Ant Design prevents the mousedown default.
+    fireEvent.click(container.querySelector('.ant-picker-clear') as Element);
+
+    expect(input).toHaveFocus();
+  });
+
+  it('forwards the ref to the picker instance', () => {
+    const ref = { current: null as any };
+    render(<TimePicker ref={ref} data-testid="time-picker" />);
+
+    ref.current.focus();
+
+    expect(screen.getByTestId('time-picker')).toHaveFocus();
   });
 
   it('disables the input and does not open the popup when disabled', async () => {
