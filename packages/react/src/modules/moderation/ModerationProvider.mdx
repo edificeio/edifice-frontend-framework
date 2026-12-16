@@ -79,6 +79,36 @@ function ReportButton({ message }: { message: Message }) {
 
 `useReportModal().canReport` tells whether the user owns the workflow right to report (`MODERATION_CREATE_WORKFLOW` in `constants.ts`, the only place to change it). `ModerationProvider` checks it once for the whole app, and it is `false` until the rights are loaded. The modal does not check the right itself: hide your report button with `canReport`.
 
+## Know which contents were reported
+
+`useReportedContents` tells, for each path, whether the current user already reported it (a pending report on the current version of the content). Use it to show a message on reported contents: the message is up to the app.
+
+```tsx
+import { useReportedContents } from '@edifice.io/react/moderation';
+
+function MessageList({ messages }: { messages: Message[] }) {
+  const paths = messages.map(({ id }) => `/conversation/messages/${id}`);
+  const { data: reported } = useReportedContents({
+    module: 'conversation',
+    paths,
+  });
+
+  return messages.map((message, index) => (
+    <MessageItem
+      key={message.id}
+      message={message}
+      // { exists, reason, createdAt }, undefined while loading
+      report={reported?.get(paths[index])}
+    />
+  ));
+}
+```
+
+- **Call it once per list**, not once per item: each call is one request to `POST /moderation/api/v1/cases/_exists`.
+- **No request** while `paths` is empty, or when the user does not own the workflow right (or while it is loading). Same right as for reporting, checked by the hook itself: no need for `ModerationProvider`.
+- **Refreshed after a report** made with the report modal (also on an already reported answer), for the queries of the same `module`.
+- **Errors show no toast**: read `isError` if needed. `reason` and `createdAt` (ISO string) are `null` when `exists` is `false`.
+
 ## Translations
 
 The framework holds no translations: the app (or entcore) provides these keys. Interpolations use `[[ ]]`.
