@@ -1,0 +1,31 @@
+.edifice.ant-picker.time-picker {
+  --ant-color-border: var(--primitive-grey-300);
+  --ant-date-picker-hover-border-color: var(--primitive-grey-300);
+  --ant-date-picker-active-border-color: var(--color-buttons-secondary-default);
+  --ant-date-picker-active-shadow: 0 0 0 2px var(--color-buttons-secondary-pale);
+
+  height: var(--primitive-spacer-40);
+  padding: var(--primitive-spacer-8) var(--primitive-spacer-12);
+  border-radius: var(--primitive-border-radius-lg);
+
+  // Clock icon: color and gap with the input text.
+  .ant-picker-prefix {
+    color: var(--primitive-text-color-subtext);
+    margin-inline-end: var(--primitive-spacer-8);
+  }
+
+  // Focused or filled (input not showing its placeholder): default text color.
+  &.ant-picker-focused,
+  &:has(.ant-picker-input > input:not(:placeholder-shown)) {
+    .ant-picker-prefix {
+      color: var(--primitive-text-color-default);
+    }
+  }
+
+  // The input only holds digits, ":" and the mask letters ('HH:mm', fixed by
+  // Ant Design): lowercase displays the mask and placeholder as 'hh:mm'.
+  .ant-picker-input > input,
+  .ant-picker-input > input::placeholder {
+    text-transform: lowercase;
+  }
+}
