@@ -1,8 +1,3 @@
-// Intentionally independent from Bootstrap: no shared class name with
-// `.form-control` (left untouched in `_form-control.scss` for its other raw
-// consumers), no SASS variable, only `var(--primitive-*)`/`var(--color-*)`
-// custom properties. Mirrors `_input.scss` so both fields share the same
-// look and states.
 // The bordered box is the wrapper; padding lives on the field itself so the
 // native resize handle sits in the box corner and the whole box is clickable.
 // Minimum heights follow the design (3 lines of text + padding): lg 96px,
@@ -17,9 +12,6 @@
     border-color 150ms ease-in-out,
     box-shadow 150ms ease-in-out;
 
-  // `:where()` keeps these selectors at the specificity of `.textarea`
-  // alone, so `--invalid`/`--valid`/`:focus-within` below always win
-  // regardless of the filled state (same reasoning as `_input.scss`).
   &:where(:has(.textarea__field:not(:placeholder-shown))) {
     border-color: var(--primitive-grey-500);
   }
