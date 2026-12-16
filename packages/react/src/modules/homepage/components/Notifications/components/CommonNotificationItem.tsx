@@ -32,7 +32,7 @@ const CommonNotificationItem = ({
   menu,
   messageSuffix,
 }: NotificationItemProps) => {
-  const { formatTimeAgo, formatDate } = useDate();
+  const { formatRelativeDate, formatLongDateTime } = useDate();
 
   const content = (
     <Flex direction="column" gap="8">
@@ -44,8 +44,8 @@ const CommonNotificationItem = ({
         {messageSuffix}
       </Flex>
       {children}
-      <p className="notification-item-date" title={formatDate(date, 'LLL')}>
-        {formatTimeAgo(date)}
+      <p className="notification-item-date" title={formatLongDateTime(date)}>
+        {formatRelativeDate(date)}
       </p>
     </Flex>
   );
