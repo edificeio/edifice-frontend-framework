@@ -17,6 +17,7 @@ The `moderation` module lets any React app report a content to the moderation AP
 ```tsx
 import {
   ModerationProvider,
+  useHasReported,
   useReportModal,
 } from '@edifice.io/react/moderation';
 ```
@@ -81,34 +82,7 @@ function ReportButton({ message }: { message: Message }) {
 
 ## Know which contents were reported
 
-`useHasReported` tells, for each path, whether the current user already reported it (a pending report on the current version of the content). Use it to show a message on reported contents: the message is up to the app.
-
-```tsx
-import { useHasReported } from '@edifice.io/react/moderation';
-
-function MessageList({ messages }: { messages: Message[] }) {
-  const paths = messages.map(({ id }) => `/conversation/messages/${id}`);
-  const { data: reported } = useHasReported({
-    module: 'conversation',
-    paths,
-  });
-
-  return messages.map((message, index) => (
-    <MessageItem
-      key={message.id}
-      message={message}
-      // { exists, reason, createdAt }, or undefined (see below)
-      report={reported?.get(paths[index])}
-    />
-  ));
-}
-```
-
-- **Call it once per list**, not once per item: each call is one request to `POST /moderation/api/v1/cases/_exists`.
-- **No request** while `paths` is empty, or when the user does not own the workflow right (or while it is loading). Same right as for reporting, checked by the hook itself: no need for `ModerationProvider`.
-- **Refreshed after a report** made with the report modal (also on an already reported answer), for the queries of the same `module`.
-- **`data` stays `undefined` without a request** (no paths, no right): show a loader with `isFetching`, not `isPending`, or it would spin forever.
-- **Errors show no toast**: read `isError` if needed. `reason` and `createdAt` (ISO string) are `null` when `exists` is `false`.
+`useHasReported` tells whether the current user already reported some contents, e.g. to show a "you reported this content" message. See its own page: [useHasReported](?path=/docs/modules-moderation-usehasreported--docs).
 
 ## Translations
 

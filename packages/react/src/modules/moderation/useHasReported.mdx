@@ -1,0 +1,110 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks';
+import * as hasReportedStories from './useHasReported.stories';
+
+<Meta of={hasReportedStories} />
+
+# useHasReported
+
+`useHasReported` tells, for a list of contents, whether **the current user** already reported each of them: a pending report (`PENDING` or `QUARANTINE`) on the current version of the content. It does not tell whether someone else reported it.
+
+Use it to show a message on the contents the user reported. The message is up to the app.
+
+## Demo
+
+The second message is already reported. Report another one with « Signaler »: its message shows once the report is created, without reloading the list. The moderation API is mocked with MSW.
+
+<Canvas of={hasReportedStories.Default} sourceState="shown" />
+
+## Install
+
+```tsx
+import { useHasReported } from '@edifice.io/react/moderation';
+```
+
+The app must provide a `QueryClientProvider` and an `EdificeClientProvider`. `ModerationProvider` is not required: the hook checks the user's right itself. Render it anyway if the app also uses the report modal, so the hook is refreshed after a report.
+
+## Usage
+
+### On a list
+
+Call the hook **once for the whole list**, not in each item: each call is one request to `POST /moderation/api/v1/cases/_exists`.
+
+```tsx
+function MessageList({ messages }: { messages: Message[] }) {
+  const paths = messages.map(({ id }) => `/conversation/messages/${id}`);
+  const { data: reported } = useHasReported({ module: 'conversation', paths });
+
+  return messages.map((message, index) => (
+    <MessageItem
+      key={message.id}
+      message={message}
+      report={reported?.get(paths[index])}
+    />
+  ));
+}
+```
+
+### On a single content
+
+Pass a list of one path.
+
+```tsx
+function MessagePage({ message }: { message: Message }) {
+  const path = `/conversation/messages/${message.id}`;
+  const { data: reported } = useHasReported({
+    module: 'conversation',
+    paths: [path],
+  });
+
+  const report = reported?.get(path);
+
+  return report ? <ReportedNotice report={report} /> : null;
+}
+```
+
+### Show the message
+
+`reason` holds the API value: translate it with the `moderation.report.reason.<REASON>` keys, already provided for the report modal.
+
+```tsx
+function ReportedNotice({ report }: { report: ReportedContent }) {
+  const { t } = useTranslation();
+  if (!report.exists || !report.createdAt) return null;
+
+  return (
+    <p>
+      {t('conversation.reported', {
+        date: new Date(report.createdAt).toLocaleDateString(),
+        reason: t(`moderation.report.reason.${report.reason}`),
+      })}
+    </p>
+  );
+}
+```
+
+## Options
+
+| Option   | Required | Description                                                                         |
+| -------- | -------- | ----------------------------------------------------------------------------------- |
+| `module` | yes      | App answering on the bus (`moderation.{module}.*`), same value as for `openReport`. |
+| `paths`  | yes      | Paths of the contents to check, same format as the `path` given to `openReport`.    |
+
+## Result
+
+A TanStack Query result (`useQuery`). `data` is a `Map` keyed by path, with one `ReportedContent` per path:
+
+| Field       | Type                     | Description                                                            |
+| ----------- | ------------------------ | ---------------------------------------------------------------------- |
+| `exists`    | `boolean`                | `true` if the current user has a pending report on the current version |
+| `reason`    | `ReportReason` or `null` | Reason of the user's report, `null` when `exists` is `false`           |
+| `createdAt` | `string` or `null`       | ISO date of the user's report, `null` when `exists` is `false`         |
+
+Types to import: `ReportedContent`, `ReportReason` and `CasesExistPayload` (the options).
+
+## Behavior
+
+- **No request** while `paths` is empty, or when the user does not own the workflow right to report (`MODERATION_CREATE_WORKFLOW`), or while this right is loading.
+- **`data` stays `undefined` without a request**: show a loader with `isFetching`, not `isPending`, or it would spin forever for users without the right.
+- **Same paths in another order**: same query, no new request.
+- **Refreshed after a report** made with the report modal, also on an "already reported" answer, for the queries of the same `module` only.
+- **Errors show no toast** (400, 403, 502…): read `isError` if needed.
