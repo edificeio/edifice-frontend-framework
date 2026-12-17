@@ -196,6 +196,14 @@ describe('MessageFlash', () => {
       );
     });
 
+    it('renders no close button when not closable', () => {
+      render(<MessageFlash message={message()} closable={false} />);
+
+      expect(
+        screen.queryByTestId('message-flash-close-button'),
+      ).not.toBeInTheDocument();
+    });
+
     it('does not fail without a callback', async () => {
       const { user } = render(<MessageFlash message={message()} />);
 

@@ -20,9 +20,19 @@ export type MessageFlashProps = {
   message: IFlashMessageModel;
   /** Callback when the message is closed */
   onCloseMessage?: (message: IFlashMessageModel) => void;
+  /**
+   * Renders the close button. Turn it off for a read-only display, such as
+   * the messages history.
+   * @default true
+   */
+  closable?: boolean;
 };
 
-const MessageFlash = ({ message, onCloseMessage }: MessageFlashProps) => {
+const MessageFlash = ({
+  message,
+  onCloseMessage,
+  closable = true,
+}: MessageFlashProps) => {
   const { currentLanguage } = useEdificeClient();
   const [isCollapsed, setIsCollapsed] = useState(true);
   const [hasOverflow, setHasOverflow] = useState(false);
@@ -123,7 +133,7 @@ const MessageFlash = ({ message, onCloseMessage }: MessageFlashProps) => {
 
   return (
     <div className={classes}>
-      {((hasOverflow && !isCollapsed) || !hasOverflow) && (
+      {closable && ((hasOverflow && !isCollapsed) || !hasOverflow) && (
         <IconButton
           variant="ghost"
           color="tertiary"

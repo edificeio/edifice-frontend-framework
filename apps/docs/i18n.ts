@@ -389,6 +389,9 @@ i18n.use(initReactI18next).init({
         //----------------- MessageFlashList -----------------
         'homepage.messageFlash.information': 'Information',
         'homepage.messageFlash.warning': 'Avertissement',
+        'homepage.messageFlash.history.title': 'Historique des messages flash',
+        'homepage.messageFlash.history.close': "Fermer l'historique",
+        'homepage.messageFlash.history.empty': 'Aucun message à afficher',
         //------------------ Notifications -------------------------
         'homepage.notifications-list.title': 'Notifications',
         'homepage.notifications-list.loading': 'Loading notifications',
