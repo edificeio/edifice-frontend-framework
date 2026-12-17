@@ -18,6 +18,19 @@ export const createMessagesFlashService = (baseURL: string) => ({
   },
 
   /**
+   * Get every flash message of the user, read ones included, for the
+   * messages history.
+   * @returns the flash messages, read or not
+   */
+  getMessagesFlashHistory() {
+    return odeServices
+      .http()
+      .get<
+        IFlashMessageModel[]
+      >(`${baseURL}/timeline/flashmsg/listuser?includeRead=true`);
+  },
+
+  /**
    * Mark a flash message as read.
    * @param message - The flash message to mark as read
    * @returns A promise that resolves when the operation is complete

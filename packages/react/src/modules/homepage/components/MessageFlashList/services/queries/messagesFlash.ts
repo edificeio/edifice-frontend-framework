@@ -9,6 +9,7 @@ import { messageFlashService } from '../api';
 
 export const messagesFlashQueryKeys = {
   all: () => ['messagesFlash'] as const,
+  history: () => [...messagesFlashQueryKeys.all(), 'history'] as const,
 };
 
 export const messagesFlashQueryOptions = {
@@ -19,10 +20,21 @@ export const messagesFlashQueryOptions = {
         messageFlashService.getMessagesFlash(),
     });
   },
+  getMessagesFlashHistory() {
+    return queryOptions({
+      queryKey: messagesFlashQueryKeys.history(),
+      queryFn: async (): Promise<IFlashMessageModel[]> =>
+        messageFlashService.getMessagesFlashHistory(),
+    });
+  },
 };
 
 export const useMessagesFlash = () => {
   return useQuery(messagesFlashQueryOptions.getMessagesFlash());
+};
+
+export const useMessagesFlashHistory = () => {
+  return useQuery(messagesFlashQueryOptions.getMessagesFlashHistory());
 };
 
 export const useMarkAsRead = () => {
