@@ -73,7 +73,7 @@ export const createBookLoansService = () => ({
    * Fetch and parse the RSS feed listing the current books selection.
    *
    * @param feedUrl URL of the RSS feed.
-   * @returns The books of the selection.
+   * @returns The books of the selection, none when the feed URL responds without content (no feed set).
    */
   async getSelection(feedUrl: string): Promise<Book[]> {
     const http = odeServices.http();
@@ -81,7 +81,7 @@ export const createBookLoansService = () => ({
     if (http.isResponseError()) {
       throw new Error(http.latestResponse.statusText);
     }
-    return parseRssFeed(xml);
+    return xml ? parseRssFeed(xml) : [];
   },
 
   /**

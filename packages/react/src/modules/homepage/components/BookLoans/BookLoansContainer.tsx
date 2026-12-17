@@ -7,7 +7,7 @@ import { useBookLoans } from './hooks/useBookLoans';
 import { BookLoans } from './BookLoans';
 
 export interface BookLoansContainerProps {
-  /** URL of the RSS feed listing the current books selection. The section is hidden when omitted. */
+  /** URL of the RSS feed listing the current books selection, relayed by the backend. Only fetched for a student. */
   rssFeedUrl?: string;
   /** URL of the endpoint returning the books borrowed by the user. */
   loansUrl?: string;
@@ -18,21 +18,21 @@ export interface BookLoansContainerProps {
 /**
  * Fetches the library data (RSS selection + user loans) and renders the
  * Book loans widget, with an empty state when there is nothing to display.
- * Only a student gets the button opening the e-sidoc portal.
+ * Only a student gets the books selection and the button opening the e-sidoc portal.
  */
 export function BookLoansContainer({
-  rssFeedUrl,
+  rssFeedUrl = '/appregistry/esidoc/selection',
   loansUrl = '/appregistry/esidoc/loans',
   portalUrl = '/appregistry/esidoc/portal',
 }: BookLoansContainerProps = {}) {
   const { t } = useTranslation();
   const { user } = useUser();
-  const openPortal =
-    user?.type === 'ELEVE'
-      ? () => window.open(portalUrl, '_blank', 'noopener')
-      : undefined;
+  const isStudent = user?.type === 'ELEVE';
+  const openPortal = isStudent
+    ? () => window.open(portalUrl, '_blank', 'noopener')
+    : undefined;
   const { books, loans, childrenLoans, isLoading, loansError } = useBookLoans({
-    rssFeedUrl,
+    rssFeedUrl: isStudent ? rssFeedUrl : undefined,
     loansUrl,
   });
 
