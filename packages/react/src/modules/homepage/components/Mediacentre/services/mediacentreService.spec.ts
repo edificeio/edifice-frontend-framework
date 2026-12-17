@@ -86,6 +86,124 @@ describe('mediacentreService', () => {
     });
   });
 
+  describe('getPins', () => {
+    it('maps the pins of a school, preferring the pinned title and description', async () => {
+      mocks.get.mockResolvedValue([
+        {
+          _id: '1',
+          title: 'Original title',
+          pinned_title: 'Pinned title',
+          pinned_description: 'Pinned description',
+          plain_text: 'Original description',
+          link: 'https://example.com/pinned',
+          image: '',
+        },
+        {
+          _id: '2',
+          title: 'Not renamed',
+          plain_text: 'Éditions Hatier',
+          url: 'https://example.com/personal',
+        },
+      ]);
+
+      await expect(mediacentreService.getPins('school-1')).resolves.toEqual([
+        {
+          id: '1',
+          title: 'Pinned title',
+          subtitle: 'Pinned description',
+          href: 'https://example.com/pinned',
+          imageUrl: undefined,
+        },
+        {
+          id: '2',
+          title: 'Not renamed',
+          subtitle: 'Éditions Hatier',
+          href: 'https://example.com/personal',
+          imageUrl: undefined,
+        },
+      ]);
+      expect(mocks.get).toHaveBeenCalledWith(
+        '/mediacentre/structures/school-1/pins',
+      );
+    });
+
+    it('accepts pins wrapped in a status envelope', async () => {
+      mocks.get.mockResolvedValue({
+        status: 'ok',
+        data: [{ _id: '1', title: 'Pin', link: 'https://example.com' }],
+      });
+
+      await expect(mediacentreService.getPins('school-1')).resolves.toEqual([
+        expect.objectContaining({ id: '1', title: 'Pin' }),
+      ]);
+    });
+
+    it('throws when the backend answers with an error status', async () => {
+      mocks.get.mockResolvedValue({ status: 'ko', data: [] });
+
+      await expect(mediacentreService.getPins('school-1')).rejects.toThrow();
+    });
+
+    it('throws when the request fails', async () => {
+      mocks.get.mockResolvedValue(undefined);
+      mocks.isResponseError.mockReturnValue(true);
+
+      await expect(mediacentreService.getPins('school-1')).rejects.toThrow();
+    });
+  });
+
+  describe('getOrientation', () => {
+    it('returns only the signets flagged orientation', async () => {
+      mocks.get.mockResolvedValue({
+        status: 'ok',
+        data: {
+          signets: {
+            resources: [
+              {
+                id: '42',
+                title: 'Onisep',
+                image: 'https://example.com/onisep.png',
+                link: 'https://www.onisep.fr',
+                plain_text: ['métiers', 'formations'],
+                document_types: ['Orientation'],
+              },
+              {
+                id: '43',
+                title: 'Not orientation',
+                link: 'https://example.com',
+                plain_text: [],
+                document_types: ['Signet'],
+              },
+            ],
+          },
+        },
+      });
+
+      await expect(mediacentreService.getOrientation()).resolves.toEqual([
+        {
+          id: '42',
+          title: 'Onisep',
+          subtitle: 'métiers, formations',
+          href: 'https://www.onisep.fr',
+          imageUrl: 'https://example.com/onisep.png',
+        },
+      ]);
+      expect(mocks.get).toHaveBeenCalledWith('/mediacentre/signets');
+    });
+
+    it('returns an empty list when no signet is published', async () => {
+      mocks.get.mockResolvedValue({ status: 'ok', data: {} });
+
+      await expect(mediacentreService.getOrientation()).resolves.toEqual([]);
+    });
+
+    it('throws when the backend answers with an error status', async () => {
+      mocks.get.mockResolvedValue({ status: 'ko', data: {} });
+
+      await expect(mediacentreService.getOrientation()).rejects.toThrow();
+    });
+  });
+
   describe('hasUniversalis', () => {
     it('returns true when the Universalis resource exists', async () => {
       mocks.get.mockResolvedValue({ _id: 'universalis', title: 'Universalis' });

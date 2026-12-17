@@ -1,6 +1,8 @@
+import { School } from '@edifice.io/client';
 import { Meta, StoryObj } from '@storybook/react-vite';
+import { useState } from 'react';
 import Mediacentre, { MediacentreProps } from './Mediacentre';
-import { MediacentreResource } from './types';
+import { MediacentreResource, MediacentreView } from './types';
 
 const meta: Meta<typeof Mediacentre> = {
   title: 'Modules/Homepage/Mediacentre',
@@ -9,7 +11,7 @@ const meta: Meta<typeof Mediacentre> = {
     docs: {
       description: {
         component:
-          "Médiacentre widget: the user's favorite resources and the Universalis search.",
+          "Médiacentre widget: the user's favorite resources and the Universalis search. With several `views`, chips switch between the favorites, the resources pinned by the selected school and the orientation signets.",
       },
     },
   },
@@ -59,6 +61,49 @@ export const UniversalisWithoutUai: Story = {
 
 export const WithoutUniversalisAccess: Story = {
   render: renderWithProps({ resources: mockResources, uai: '0012345A' }),
+};
+
+export const WithListsAndSchools: Story = {
+  render: () => {
+    const views: MediacentreView[] = ['favorites', 'pins', 'orientation'];
+    const schools = [
+      {
+        id: 'a',
+        name: 'Lycée Montaigne',
+        UAI: '0012345A',
+        classes: [],
+        exports: null,
+      },
+      {
+        id: 'b',
+        name: 'Lycée Victor Hugo',
+        UAI: '0012346B',
+        classes: [],
+        exports: null,
+      },
+    ];
+    const StoryComponent = () => {
+      const [view, setView] = useState<MediacentreView>('pins');
+      const [school, setSchool] = useState<School>(schools[0]);
+      return (
+        <div style={{ maxWidth: 402 }}>
+          <Mediacentre
+            handleActionClick={() => {}}
+            resources={view === 'orientation' ? [] : mockResources}
+            hasUniversalis
+            uai={school.UAI}
+            views={views}
+            view={view}
+            onViewChange={setView}
+            schools={schools}
+            selectedSchool={school}
+            onSelectedSchoolChange={setSchool}
+          />
+        </div>
+      );
+    };
+    return <StoryComponent />;
+  },
 };
 
 export const Loading: Story = {

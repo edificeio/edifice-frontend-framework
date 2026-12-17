@@ -167,4 +167,121 @@ describe('Mediacentre', () => {
     expect(url.searchParams.get('uai')).toBe('0012345A');
     expect(url.searchParams.get('r')).toBe('www');
   });
+
+  describe('list selector', () => {
+    it('is hidden with a single list', () => {
+      render(<Mediacentre handleActionClick={vi.fn()} resources={[]} />);
+
+      expect(
+        screen.queryByTestId('mediacentre-view-favorites'),
+      ).not.toBeInTheDocument();
+    });
+
+    it('shows one chip per list and marks the displayed one', async () => {
+      const onViewChange = vi.fn();
+      const { user } = render(
+        <Mediacentre
+          handleActionClick={vi.fn()}
+          resources={[]}
+          views={['favorites', 'pins', 'orientation']}
+          view="favorites"
+          onViewChange={onViewChange}
+        />,
+      );
+
+      expect(screen.getByTestId('mediacentre-view-favorites')).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      );
+      expect(screen.getByTestId('mediacentre-view-pins')).toHaveAttribute(
+        'aria-pressed',
+        'false',
+      );
+
+      await user.click(screen.getByTestId('mediacentre-view-orientation'));
+
+      expect(onViewChange).toHaveBeenCalledWith('orientation');
+    });
+
+    it('shows the empty text of the displayed list', () => {
+      render(
+        <Mediacentre
+          handleActionClick={vi.fn()}
+          resources={[]}
+          views={['favorites', 'pins']}
+          view="pins"
+        />,
+      );
+
+      expect(screen.getByTestId('mediacentre-empty')).toHaveTextContent(
+        'Aucune ressource épinglée',
+      );
+    });
+  });
+
+  describe('school selector', () => {
+    const schools = [
+      { id: 'a', name: 'Lycée A', UAI: '0000001A', classes: [], exports: null },
+      { id: 'b', name: 'Lycée B', UAI: '0000002B', classes: [], exports: null },
+    ];
+
+    it('shows the selected school on the pins list and switches school', async () => {
+      const onSelectedSchoolChange = vi.fn();
+      const { user } = render(
+        <Mediacentre
+          handleActionClick={vi.fn()}
+          resources={[]}
+          views={['favorites', 'pins']}
+          view="pins"
+          schools={schools}
+          selectedSchool={schools[0]}
+          onSelectedSchoolChange={onSelectedSchoolChange}
+        />,
+      );
+
+      const selector = screen.getByTestId('mediacentre-school-selector');
+      expect(selector).toHaveTextContent('Lycée A');
+      expect(selector).toHaveAttribute('aria-expanded', 'false');
+
+      await user.click(selector);
+      expect(selector).toHaveAttribute('aria-expanded', 'true');
+      await user.click(screen.getByRole('menuitem', { name: 'Lycée B' }));
+
+      expect(onSelectedSchoolChange).toHaveBeenCalledWith(schools[1]);
+    });
+
+    it('is hidden on the other lists', () => {
+      render(
+        <Mediacentre
+          handleActionClick={vi.fn()}
+          resources={[]}
+          views={['favorites', 'pins']}
+          view="favorites"
+          schools={schools}
+          selectedSchool={schools[0]}
+        />,
+      );
+
+      expect(
+        screen.queryByTestId('mediacentre-school-selector'),
+      ).not.toBeInTheDocument();
+    });
+
+    it('is hidden when the user has a single school', () => {
+      render(
+        <Mediacentre
+          handleActionClick={vi.fn()}
+          resources={[]}
+          views={['favorites', 'pins']}
+          view="pins"
+          schools={[schools[0]]}
+          selectedSchool={schools[0]}
+        />,
+      );
+
+      expect(
+        screen.queryByTestId('mediacentre-school-selector'),
+      ).not.toBeInTheDocument();
+    });
+  });
 });
