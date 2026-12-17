@@ -13,6 +13,11 @@ export type UserSpaceProps = {
   children?: ReactNode;
   /** Renders a trigger button in the top-right corner when provided. */
   onCustomizeWidgetsClick?: () => void;
+  /**
+   * Extra actions of the platform (e.g. a button opening a panel), rendered
+   * in the top-right corner, before the customize-widgets button.
+   */
+  actions?: ReactNode;
 };
 
 export default function UserSpace({
@@ -21,6 +26,7 @@ export default function UserSpace({
   profile,
   children,
   onCustomizeWidgetsClick,
+  actions,
 }: UserSpaceProps) {
   const { t } = useTranslation();
   const links = useProfileLinks(profile);
@@ -67,15 +73,25 @@ export default function UserSpace({
             </div>
           </Flex>
         </Flex>
-        {onCustomizeWidgetsClick && (
-          <IconButton
-            className={'user-space--customize-widgets'}
-            icon={<IconAddWidget />}
-            variant="ghost"
-            color="tertiary"
-            aria-label={t('homepage.userSpace.customizeWidgets')}
-            onClick={onCustomizeWidgetsClick}
-          />
+        {(actions || onCustomizeWidgetsClick) && (
+          <Flex
+            className={'user-space--actions'}
+            align="center"
+            gap="8"
+            data-testid="user-space-actions"
+          >
+            {actions}
+            {onCustomizeWidgetsClick && (
+              <IconButton
+                className={'user-space--customize-widgets'}
+                icon={<IconAddWidget />}
+                variant="ghost"
+                color="tertiary"
+                aria-label={t('homepage.userSpace.customizeWidgets')}
+                onClick={onCustomizeWidgetsClick}
+              />
+            )}
+          </Flex>
         )}
       </Flex>
       {children && <HomeCard.Content>{children}</HomeCard.Content>}
