@@ -33,4 +33,29 @@ describe('UserSpace', () => {
 
     expect(onCustomizeWidgetsClick).toHaveBeenCalledTimes(1);
   });
+
+  it('renders no action area without actions nor customize button', () => {
+    render(<UserSpace name="Marc" profile="Teacher" avatar="/avatar.png" />);
+
+    expect(screen.queryByTestId('user-space-actions')).not.toBeInTheDocument();
+  });
+
+  it('renders the given actions before the customize-widgets button', () => {
+    render(
+      <UserSpace
+        name="Marc"
+        profile="Teacher"
+        avatar="/avatar.png"
+        onCustomizeWidgetsClick={vi.fn()}
+        actions={<button type="button">Historique</button>}
+      />,
+    );
+
+    const buttons = screen
+      .getByTestId('user-space-actions')
+      .querySelectorAll('button');
+    expect(buttons).toHaveLength(2);
+    expect(buttons[0]).toHaveTextContent('Historique');
+    expect(buttons[1]).toHaveAccessibleName('Personnaliser mes widgets');
+  });
 });

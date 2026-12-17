@@ -1,5 +1,6 @@
 import { USER_AVATAR } from '@edifice.io/config/src/msw/mocks/auth';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { ButtonBeta } from '../../../../components';
 import { default as UserSpace } from './UserSpace';
 
 const PROFILES = [
@@ -75,6 +76,31 @@ export const WithCustomizeWidgetsButton: Story = {
       description: {
         story:
           'Quand `onCustomizeWidgetsClick` est fourni, un bouton apparaît en haut à droite pour ouvrir le volet de personnalisation des widgets.',
+      },
+    },
+  },
+};
+
+export const WithActions: Story = {
+  args: {
+    name: 'Marc',
+    profile: 'Teacher',
+    avatar: USER_AVATAR,
+    actions: (
+      <ButtonBeta variant="ghost" color="default">
+        Historique des messages flash
+      </ButtonBeta>
+    ),
+    onCustomizeWidgetsClick: () => alert('Ouvre le volet de personnalisation'),
+  },
+  render: (args) => (
+    <UserSpace {...args}>On peut insérer ici d'autres widgets.</UserSpace>
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`actions` ajoute les actions de la plateforme en haut à droite, avant le bouton de personnalisation.',
       },
     },
   },

@@ -5,11 +5,14 @@ import UserSpace from './UserSpace';
 export interface UserSpaceContainerProps {
   children?: ReactNode;
   onCustomizeWidgetsClick?: () => void;
+  /** Extra actions rendered in the top-right corner (see `UserSpace`). */
+  actions?: ReactNode;
 }
 
 export function UserSpaceContainer({
   children,
   onCustomizeWidgetsClick,
+  actions,
 }: UserSpaceContainerProps) {
   const { user, avatar, userDescription } = useUser();
 
@@ -24,6 +27,7 @@ export function UserSpaceContainer({
       profile={profile}
       avatar={avatar}
       onCustomizeWidgetsClick={onCustomizeWidgetsClick}
+      actions={actions}
     >
       {children}
     </UserSpace>
