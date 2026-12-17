@@ -6,3 +6,11 @@ export interface MediacentreResource {
   href: string;
   imageUrl?: string;
 }
+
+/**
+ * The lists the widget can display:
+ * - `favorites`: the user's favorite resources;
+ * - `pins`: the resources pinned by the selected school;
+ * - `orientation`: the published signets flagged "Orientation".
+ */
+export type MediacentreView = 'favorites' | 'pins' | 'orientation';

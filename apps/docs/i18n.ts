@@ -580,6 +580,13 @@ i18n.use(initReactI18next).init({
         'homepage.widget.mediacentre.error':
           "Impossible d'établir une connexion avec Médiacentre. Si le problème persiste, ouvrez une demande d'aide sur le module Assistance ENT.",
         'homepage.widget.mediacentre.empty': 'Aucune ressource en favoris',
+        'homepage.widget.mediacentre.emptyPins': 'Aucune ressource épinglée',
+        'homepage.widget.mediacentre.emptyOrientation':
+          "Aucune ressource d'orientation",
+        'homepage.widget.mediacentre.views': 'Ressources du Médiacentre',
+        'homepage.widget.mediacentre.view.favorites': 'Mes favoris',
+        'homepage.widget.mediacentre.view.pins': 'Ressources épinglées',
+        'homepage.widget.mediacentre.view.orientation': 'Orientation',
         'homepage.widget.mediacentre.universalis.noUai': 'UAI non renseigné',
         'homepage.widget.mediacentre.universalis.search': 'Rechercher',
         //------------------ Carnet de bord ----------
