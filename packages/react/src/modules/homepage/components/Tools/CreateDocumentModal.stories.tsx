@@ -35,3 +35,7 @@ export const Default: Story = {};
 export const Spreadsheet: Story = {
   args: { defaultType: 'excel' },
 };
+
+export const Nextcloud: Story = {
+  args: { officeProvider: 'nextcloud' },
+};

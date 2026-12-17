@@ -82,3 +82,18 @@ export const OfficeOnly: Story = {
     },
   },
 };
+
+export const WithSeeAllAction: Story = {
+  args: {
+    tools: ['word', 'powerpoint', 'excel'],
+    onSeeAllClick: () => {},
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'With `onSeeAllClick`, the header opens the service holding the documents (`ToolsContainer` sets it for the Nextcloud office provider).',
+      },
+    },
+  },
+};

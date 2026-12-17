@@ -47,12 +47,17 @@ vi.mock('../../../../multimedia', () => ({
   }),
 }));
 
-function setup() {
+function setup(props: { showSuccessToast?: boolean } = {}) {
   const onClose = vi.fn();
   const onSaveSuccess = vi.fn();
 
   render(
-    <CaptationVideo isOpen onClose={onClose} onSaveSuccess={onSaveSuccess} />,
+    <CaptationVideo
+      isOpen
+      onClose={onClose}
+      onSaveSuccess={onSaveSuccess}
+      {...props}
+    />,
   );
   fireEvent.click(screen.getByRole('button', { name: 'record' }));
 
@@ -109,6 +114,20 @@ describe('CaptationVideo', () => {
     expect(onSaveSuccess).toHaveBeenCalledWith(resource);
     expect(toastSuccess).toHaveBeenCalled();
     expect(toastError).not.toHaveBeenCalled();
+  });
+
+  it('saves without a success toast when told so', async () => {
+    const resource = { _id: 'video-id' } as WorkspaceElement;
+    save.mockImplementation(async ({ onSuccess }: RecorderStubProps) =>
+      onSuccess?.([resource]),
+    );
+    const { onClose, onSaveSuccess } = setup({ showSuccessToast: false });
+
+    fireEvent.click(saveButton());
+
+    await waitFor(() => expect(onClose).toHaveBeenCalled());
+    expect(onSaveSuccess).toHaveBeenCalledWith(resource);
+    expect(toastSuccess).not.toHaveBeenCalled();
   });
 
   it('shows an error toast and stays open when the upload fails', async () => {

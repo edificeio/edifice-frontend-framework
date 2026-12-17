@@ -16,12 +16,19 @@ export interface CaptationAudioProps {
   isOpen: boolean;
   onClose: () => void;
   onSaveSuccess?: (resource: WorkspaceElement) => void;
+  /**
+   * Shows a toast once the record is saved. Turn it off when the caller tells
+   * the user about the save itself (e.g. once sent elsewhere).
+   * @default true
+   */
+  showSuccessToast?: boolean;
 }
 
 export function CaptationAudio({
   isOpen,
   onClose,
   onSaveSuccess,
+  showSuccessToast = true,
 }: CaptationAudioProps) {
   const { t } = useTranslation();
   const recorderRef = useRef<AudioRecorderRef>(null);
@@ -65,7 +72,9 @@ export function CaptationAudio({
         throw new Error('Audio record was not saved');
       }
       onSaveSuccess?.(resource);
-      toast.success(t('homepage.captationAudio.alert.sucess'));
+      if (showSuccessToast) {
+        toast.success(t('homepage.captationAudio.alert.sucess'));
+      }
       onClose();
     } catch (err) {
       toast.error(t('homepage.captationAudio.alert.error'));

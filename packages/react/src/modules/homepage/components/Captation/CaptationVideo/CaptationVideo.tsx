@@ -18,6 +18,12 @@ export interface CaptationVideoProps {
   onSaveSuccess?: (resource: WorkspaceElement) => void;
   /** Application code used to upload the video (defaults to `homepage`). */
   appCode?: string;
+  /**
+   * Shows a toast once the record is saved. Turn it off when the caller tells
+   * the user about the save itself (e.g. once sent elsewhere).
+   * @default true
+   */
+  showSuccessToast?: boolean;
 }
 
 export function CaptationVideo({
@@ -25,6 +31,7 @@ export function CaptationVideo({
   onClose,
   onSaveSuccess,
   appCode = 'homepage',
+  showSuccessToast = true,
 }: CaptationVideoProps) {
   const { t } = useTranslation();
   const recorderRef = useRef<VideoRecorderRef>(null);
@@ -61,7 +68,9 @@ export function CaptationVideo({
   };
 
   const handleSuccess = (resources: WorkspaceElement[]) => {
-    toast.success(t('homepage.captationVideo.save.success'));
+    if (showSuccessToast) {
+      toast.success(t('homepage.captationVideo.save.success'));
+    }
     if (resources[0]) onSaveSuccess?.(resources[0]);
     onClose();
   };

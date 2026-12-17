@@ -204,4 +204,59 @@ describe('NextcloudService', () => {
       );
     });
   });
+
+  describe('copyWorkspaceDocumentsToNextcloud', () => {
+    it('sends each id as a repeated query param', async () => {
+      httpMock.put.mockResolvedValue({ data: [{ status: 'ok' }] });
+
+      await service.copyWorkspaceDocumentsToNextcloud(userId, [
+        'doc 1',
+        'doc2',
+      ]);
+
+      expect(httpMock.put).toHaveBeenCalledWith(
+        `/nextcloud/files/user/${userId}/workspace/copy/cloud?id=doc%201&id=doc2`,
+        undefined,
+        { queryParams: undefined },
+      );
+    });
+
+    it('passes the destination folder', async () => {
+      httpMock.put.mockResolvedValue({ data: [] });
+
+      await service.copyWorkspaceDocumentsToNextcloud(
+        userId,
+        ['doc1'],
+        'Records',
+      );
+
+      expect(httpMock.put).toHaveBeenCalledWith(expect.any(String), undefined, {
+        queryParams: { parentName: 'Records' },
+      });
+    });
+
+    it('returns the copied documents and the ids that could not be copied', async () => {
+      httpMock.put.mockResolvedValue({
+        data: [
+          { _id: 'doc1', name: 'Record.mp3', metadata: { size: 42 } },
+          { id: 'doc2', status: 'ko', error: 'upload failed' },
+        ],
+      });
+
+      await expect(
+        service.copyWorkspaceDocumentsToNextcloud(userId, ['doc1', 'doc2']),
+      ).resolves.toEqual({
+        copied: [{ _id: 'doc1', name: 'Record.mp3', metadata: { size: 42 } }],
+        failedIds: ['doc2'],
+      });
+    });
+
+    it('propagates a failed request', async () => {
+      httpMock.put.mockRejectedValue(new Error('unauthorized'));
+
+      await expect(
+        service.copyWorkspaceDocumentsToNextcloud(userId, ['doc1']),
+      ).rejects.toThrow('unauthorized');
+    });
+  });
 });

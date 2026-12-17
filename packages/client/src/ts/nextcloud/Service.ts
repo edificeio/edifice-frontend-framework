@@ -99,6 +99,43 @@ export class NextcloudService {
   }
 
   /**
+   * Copy entcore workspace documents to a user's Nextcloud. The documents
+   * stay in the workspace.
+   * @param userId - the id of the user who owns the documents.
+   * @param ids - ids of the workspace documents to copy.
+   * @param parentName - Nextcloud folder to copy them into, relative to the
+   * user's root; root when omitted.
+   * @returns the copied workspace documents, and the ids of the documents
+   * that could not be copied.
+   */
+  async copyWorkspaceDocumentsToNextcloud(
+    userId: string,
+    ids: string[],
+    parentName?: string,
+  ): Promise<{ copied: WorkspaceElement[]; failedIds: string[] }> {
+    // Repeated bare `id=` keys, as the backend reads request.params().getAll("id")
+    const idQuery = ids.map((id) => `id=${encodeURIComponent(id)}`).join('&');
+    const res = await this.http.put<{
+      data?: ((WorkspaceElement & { id?: string; status?: string }) | null)[];
+    }>(
+      `/nextcloud/files/user/${userId}/workspace/copy/cloud?${idQuery}`,
+      undefined,
+      { queryParams: parentName ? { parentName } : undefined },
+    );
+    const results = res?.data ?? [];
+    return {
+      copied: results.filter(
+        (result): result is WorkspaceElement & { status?: string } =>
+          !!result?._id && result.status !== 'ko',
+      ),
+      failedIds: results
+        .filter((result) => result?.status === 'ko')
+        .map((result) => result?.id)
+        .filter((id): id is string => !!id),
+    };
+  }
+
+  /**
    * Create a folder in a user's Nextcloud.
    * @param userId - the id of the user who owns the Nextcloud.
    * @param path - path of the folder to create, relative to the user's Nextcloud root.
