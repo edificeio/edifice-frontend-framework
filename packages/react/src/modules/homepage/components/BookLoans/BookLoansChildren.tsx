@@ -10,8 +10,9 @@ export interface BookLoansChildrenProps {
 
 /**
  * "Prêts de mes enfants" section of the book loans widget, displayed to a
- * relative: the number of books borrowed by each child, never the books
- * themselves. Children who borrowed no book are not listed.
+ * relative: the number of books borrowed by each child and how many are
+ * overdue, never the books themselves. Children who borrowed no book are not
+ * listed.
  */
 const BookLoansChildren = ({ childrenLoans }: BookLoansChildrenProps) => {
   const { t } = useTranslation();
@@ -44,6 +45,13 @@ const BookLoansChildren = ({ childrenLoans }: BookLoansChildrenProps) => {
                       number: child.loansCount,
                     })}
               </span>
+              {child.overdueCount > 0 && (
+                <span className="book-loan-count book-loan-count--overdue">
+                  {t('homepage.book-loans.children.overdue', {
+                    number: child.overdueCount,
+                  })}
+                </span>
+              )}
             </div>
           </li>
         ))}

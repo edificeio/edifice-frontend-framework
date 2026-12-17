@@ -162,8 +162,8 @@ export const ChildrenLoans: Story = {
   args: {
     loans: [],
     childrenLoans: [
-      { id: 'child-1', firstName: 'Emma', loansCount: 2 },
-      { id: 'child-2', firstName: 'Louis', loansCount: 1 },
+      { id: 'child-1', firstName: 'Emma', loansCount: 2, overdueCount: 1 },
+      { id: 'child-2', firstName: 'Louis', loansCount: 1, overdueCount: 0 },
     ],
     books: mockBooks,
     onSeeMoreClick: () => alert('Ouvrir la bibliothèque'),

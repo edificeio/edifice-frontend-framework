@@ -123,9 +123,9 @@ describe('BookLoansList', () => {
 
 describe('BookLoansChildren', () => {
   const childrenLoans = [
-    { id: 'child-1', firstName: 'Emma', loansCount: 2 },
-    { id: 'child-2', firstName: 'Louis', loansCount: 1 },
-    { id: 'child-3', firstName: 'Jade', loansCount: 0 },
+    { id: 'child-1', firstName: 'Emma', loansCount: 2, overdueCount: 1 },
+    { id: 'child-2', firstName: 'Louis', loansCount: 1, overdueCount: 0 },
+    { id: 'child-3', firstName: 'Jade', loansCount: 0, overdueCount: 0 },
   ] satisfies Array<ChildBookLoans>;
 
   it('renders the number of books borrowed by each child', () => {
@@ -154,7 +154,9 @@ describe('BookLoansChildren', () => {
     render(
       <BookLoans
         loans={[]}
-        childrenLoans={[{ id: 'child-3', firstName: 'Jade', loansCount: 0 }]}
+        childrenLoans={[
+          { id: 'child-3', firstName: 'Jade', loansCount: 0, overdueCount: 0 },
+        ]}
         books={books}
       />,
     );

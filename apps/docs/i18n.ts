@@ -385,6 +385,7 @@ i18n.use(initReactI18next).init({
         'homepage.book-loans.children.title': 'Prêts de mes enfants',
         'homepage.book-loans.children.loan': '[[number]] livre emprunté',
         'homepage.book-loans.children.loans': '[[number]] livres empruntés',
+        'homepage.book-loans.children.overdue': '[[number]] en retard',
         'homepage.book-loans.selection.title': 'Sélection du moment',
         'homepage.book-loans.selection.previous': 'Précédent',
         'homepage.book-loans.selection.next': 'Suivant',

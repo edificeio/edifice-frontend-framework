@@ -41,6 +41,8 @@ export interface ChildBookLoans {
   firstName: string;
   /** Number of books currently borrowed by the child. */
   loansCount: number;
+  /** Number of those books the child should already have returned. */
+  overdueCount: number;
 }
 
 /**
