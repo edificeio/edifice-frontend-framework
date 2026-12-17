@@ -50,3 +50,5 @@ pnpm-lock.yaml
 
 # Playwright MCP screenshots
 .playwright-mcp
+# Archives packed once and published to every registry (scripts/publish.sh pack)
+.archives/

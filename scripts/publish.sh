@@ -105,7 +105,7 @@ pack () {
 push () {
   set_publish_context
 
-  if ! ls .archives/*.tgz > /dev/null 2>&1; then
+  if [ ! -s .archives/order.txt ]; then
     echo "[publish] No archive in .archives: run pack first"
     return 1
   fi
