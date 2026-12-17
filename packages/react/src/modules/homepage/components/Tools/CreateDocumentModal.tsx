@@ -9,13 +9,18 @@ import {
   ModalBeta as Modal,
   RadioCard,
 } from '../../../../components';
-import { OfficeToolType } from './Tools';
+import { OfficeProvider, OfficeToolType } from './Tools';
 
 const OFFICE_TOOLS: OfficeToolType[] = ['word', 'powerpoint', 'excel'];
 
 export interface CreateDocumentModalProps {
   /** Document type selected when the modal opens. */
   defaultType: OfficeToolType;
+  /**
+   * Service creating the document, named in the introduction.
+   * @default 'lool'
+   */
+  officeProvider?: OfficeProvider;
   onClose: () => void;
   /**
    * Called on submit with the chosen type and trimmed name.
@@ -26,6 +31,7 @@ export interface CreateDocumentModalProps {
 
 export function CreateDocumentModal({
   defaultType,
+  officeProvider = 'lool',
   onClose,
   onCreate,
 }: CreateDocumentModalProps) {
@@ -55,7 +61,11 @@ export function CreateDocumentModal({
         >
           <div>
             <p className="tools-modal-intro">
-              {t('homepage.tools.modal.intro')}
+              {t(
+                officeProvider === 'nextcloud'
+                  ? 'homepage.tools.modal.intro.nextcloud'
+                  : 'homepage.tools.modal.intro',
+              )}
             </p>
             <div className="tools-modal-types">
               {OFFICE_TOOLS.map((tool) => (

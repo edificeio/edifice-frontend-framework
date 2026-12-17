@@ -323,6 +323,16 @@ i18n.use(initReactI18next).init({
         'homepage.tools.excel': 'Créer un tableur',
         'homepage.tools.video': 'Enregistrer une vidéo',
         'homepage.tools.audio': 'Enregistrer un audio',
+        'homepage.tools.seeAll': 'Voir tout',
+        'homepage.tools.nextcloud.login.title': 'Enregistrer dans Nextcloud',
+        'homepage.tools.nextcloud.login.description':
+          'Vos enregistrements vidéo et audio sont rangés dans Nextcloud. Connectez-vous pour enregistrer.',
+        'homepage.tools.nextcloud.sent':
+          'Votre enregistrement a été envoyé dans Nextcloud.',
+        'homepage.tools.nextcloud.sendError':
+          "L'enregistrement n'a pas pu être envoyé dans Nextcloud. Il reste disponible dans vos documents.",
+        'homepage.tools.nextcloud.unavailable':
+          'Nextcloud est indisponible pour le moment. Réessayez plus tard.',
         'homepage.tools.tooltip.word': 'Créer un fichier texte (Word)',
         'homepage.tools.tooltip.powerpoint':
           'Créer une présentation (PowerPoint)',
@@ -332,6 +342,8 @@ i18n.use(initReactI18next).init({
         'homepage.tools.modal.title': 'Créer un document',
         'homepage.tools.modal.intro':
           'Avec OnlyOffice, vous pouvez créer différents types de fichiers :',
+        'homepage.tools.modal.intro.nextcloud':
+          'Avec Nextcloud, vous pouvez créer différents types de fichiers :',
         'homepage.tools.modal.type.word': 'Document texte',
         'homepage.tools.modal.type.powerpoint': 'Présentation',
         'homepage.tools.modal.type.excel': 'Tableur',

@@ -9,6 +9,7 @@ import iconStudioAudio from '@edifice.io/bootstrap/dist/images/homepage/tools/st
 import iconStudioVideo from '@edifice.io/bootstrap/dist/images/homepage/tools/studio-video.svg';
 import iconWord from '@edifice.io/bootstrap/dist/images/homepage/tools/word.svg';
 import { Flex, Tooltip } from '../../../../components';
+import { IconExternalLink } from '../../../icons/components';
 import { CaptationAudio } from '../Captation/CaptationAudio/CaptationAudio';
 import { CaptationVideo } from '../Captation/CaptationVideo/CaptationVideo';
 import HomeCard from '../HomeCard/HomeCard';
@@ -16,6 +17,8 @@ import HomeCard from '../HomeCard/HomeCard';
 export type OfficeToolType = 'word' | 'powerpoint' | 'excel';
 export type CaptationToolType = 'video' | 'audio';
 export type ToolType = OfficeToolType | CaptationToolType;
+/** Service creating the office documents. */
+export type OfficeProvider = 'lool' | 'nextcloud';
 
 const TOOL_ICONS: Record<ToolType, string> = {
   word: iconWord,
@@ -49,12 +52,31 @@ export interface ToolsProps {
     tool: CaptationToolType,
     resource: WorkspaceElement,
   ) => void;
+  /**
+   * Opens the service holding the created documents. The header shows a
+   * "see all" action only when it is given.
+   */
+  onSeeAllClick?: () => void;
+  /**
+   * Called on a video or audio click instead of opening its recording modal:
+   * call `open` to open it (possibly later, e.g. once the user is connected
+   * to the service storing the records).
+   */
+  onCaptationToolClick?: (tool: CaptationToolType, open: () => void) => void;
+  /**
+   * Shows the recording modals' toast once a record is saved.
+   * @default true
+   */
+  showCaptationSuccessToast?: boolean;
 }
 
 export function Tools({
   tools = DEFAULT_TOOLS,
   onOfficeToolClick,
   onCaptationSaveSuccess,
+  onSeeAllClick,
+  onCaptationToolClick,
+  showCaptationSuccessToast = true,
 }: ToolsProps) {
   const { t } = useTranslation();
   const [openedCaptation, setOpenedCaptation] =
@@ -62,7 +84,12 @@ export function Tools({
 
   const handleToolClick = (tool: ToolType) => {
     if (isCaptationTool(tool)) {
-      setOpenedCaptation(tool);
+      const open = () => setOpenedCaptation(tool);
+      if (onCaptationToolClick) {
+        onCaptationToolClick(tool, open);
+      } else {
+        open();
+      }
     } else {
       onOfficeToolClick?.(tool);
     }
@@ -75,7 +102,17 @@ export function Tools({
   return (
     <>
       <HomeCard variant="secondary">
-        <HomeCard.Header title={t('homepage.tools.title')} />
+        <HomeCard.Header
+          title={t('homepage.tools.title')}
+          {...(onSeeAllClick
+            ? {
+                actionLabel: t('homepage.tools.seeAll'),
+                actionRightIcon: <IconExternalLink />,
+                onActionClick: onSeeAllClick,
+                actionProps: { 'data-testid': 'homepage-tools-see-all-button' },
+              }
+            : {})}
+        />
         <HomeCard.Content>
           <div className="tools-content">
             <Flex wrap="wrap" gap="12">
@@ -112,6 +149,7 @@ export function Tools({
         <CaptationVideo
           isOpen
           onClose={handleCaptationClose}
+          showSuccessToast={showCaptationSuccessToast}
           onSaveSuccess={(resource) =>
             onCaptationSaveSuccess?.('video', resource)
           }
@@ -121,6 +159,7 @@ export function Tools({
         <CaptationAudio
           isOpen
           onClose={handleCaptationClose}
+          showSuccessToast={showCaptationSuccessToast}
           onSaveSuccess={(resource) =>
             onCaptationSaveSuccess?.('audio', resource)
           }

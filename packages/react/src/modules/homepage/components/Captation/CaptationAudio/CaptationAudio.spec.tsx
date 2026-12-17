@@ -37,12 +37,17 @@ vi.mock('../../../../multimedia', () => ({
   ),
 }));
 
-function setup() {
+function setup(props: { showSuccessToast?: boolean } = {}) {
   const onClose = vi.fn();
   const onSaveSuccess = vi.fn();
 
   render(
-    <CaptationAudio isOpen onClose={onClose} onSaveSuccess={onSaveSuccess} />,
+    <CaptationAudio
+      isOpen
+      onClose={onClose}
+      onSaveSuccess={onSaveSuccess}
+      {...props}
+    />,
   );
   fireEvent.click(screen.getByRole('button', { name: 'record' }));
 
@@ -97,6 +102,18 @@ describe('CaptationAudio', () => {
     expect(onSaveSuccess).toHaveBeenCalledWith(resource);
     expect(toastSuccess).toHaveBeenCalled();
     expect(toastError).not.toHaveBeenCalled();
+  });
+
+  it('saves without a success toast when told so', async () => {
+    const resource = { _id: 'audio-id' } as WorkspaceElement;
+    save.mockResolvedValue(resource);
+    const { onClose, onSaveSuccess } = setup({ showSuccessToast: false });
+
+    fireEvent.click(saveButton());
+
+    await waitFor(() => expect(onClose).toHaveBeenCalled());
+    expect(onSaveSuccess).toHaveBeenCalledWith(resource);
+    expect(toastSuccess).not.toHaveBeenCalled();
   });
 
   it('shows an error toast and stays open when nothing was saved', async () => {

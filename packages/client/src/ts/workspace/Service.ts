@@ -149,6 +149,28 @@ export class WorkspaceService {
     return res;
   }
 
+  /**
+   * Get the name of a workspace document.
+   * @param id - the id of the document.
+   */
+  async getDocumentProperties(
+    id: string,
+  ): Promise<{ _id: string; name: string }> {
+    return this.http.get<{ _id: string; name: string }>(
+      `/workspace/document/properties/${id}`,
+    );
+  }
+
+  /**
+   * Rename a workspace document. The name is stored as given: keep its
+   * extension.
+   * @param id - the id of the document.
+   * @param name - the new name, extension included.
+   */
+  async renameDocument(id: string, name: string): Promise<void> {
+    await this.http.putJson(`/workspace/rename/${id}`, { name });
+  }
+
   async deleteFile(elements: WorkspaceElement[]) {
     const ids = elements.map((element) => element._id);
     if (ids.length == 0) {
