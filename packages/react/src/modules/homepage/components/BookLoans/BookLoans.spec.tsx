@@ -41,20 +41,24 @@ describe('BookLoans', () => {
     ).toBeInTheDocument();
   });
 
-  it('renders the "see more" button and calls the callback when clicked', async () => {
-    const onSeeMoreClick = vi.fn();
+  it('renders the "open e-sidoc" button and calls the callback when clicked', async () => {
+    const onOpenPortalClick = vi.fn();
     const { user } = render(
-      <BookLoans loans={loans} books={books} onSeeMoreClick={onSeeMoreClick} />,
+      <BookLoans
+        loans={loans}
+        books={books}
+        onOpenPortalClick={onOpenPortalClick}
+      />,
     );
 
     const button = screen.getByTestId('home-card-header-action');
-    expect(button).toHaveTextContent('Voir plus');
+    expect(button).toHaveTextContent('Accéder à e-sidoc');
 
     await user.click(button);
-    expect(onSeeMoreClick).toHaveBeenCalledTimes(1);
+    expect(onOpenPortalClick).toHaveBeenCalledTimes(1);
   });
 
-  it('does not render the "see more" button when no callback is provided', () => {
+  it('does not render the "open e-sidoc" button when no callback is provided', () => {
     render(<BookLoans loans={loans} books={books} />);
 
     expect(

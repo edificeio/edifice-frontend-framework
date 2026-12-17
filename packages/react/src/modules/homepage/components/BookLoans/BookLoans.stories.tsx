@@ -91,7 +91,7 @@ export const Default: Story = {
   args: {
     loans: mockLoans,
     books: mockBooks,
-    onSeeMoreClick: () => alert('Ouvrir la bibliothèque'),
+    onOpenPortalClick: () => alert('Ouvrir e-sidoc'),
   },
   parameters: {
     docs: {
@@ -107,7 +107,7 @@ export const WithoutLoans: Story = {
   args: {
     loans: [],
     books: mockBooks,
-    onSeeMoreClick: () => alert('Ouvrir la bibliothèque'),
+    onOpenPortalClick: () => alert('Ouvrir e-sidoc'),
   },
   parameters: {
     docs: {
@@ -123,7 +123,7 @@ export const WithoutSelection: Story = {
   args: {
     loans: mockLoans,
     books: [],
-    onSeeMoreClick: () => alert('Ouvrir la bibliothèque'),
+    onOpenPortalClick: () => alert('Ouvrir e-sidoc'),
   },
   parameters: {
     docs: {
@@ -147,7 +147,7 @@ export const OverdueLoan: Story = {
       },
     ],
     books: mockBooks,
-    onSeeMoreClick: () => alert('Ouvrir la bibliothèque'),
+    onOpenPortalClick: () => alert('Ouvrir e-sidoc'),
   },
   parameters: {
     docs: {
@@ -166,7 +166,7 @@ export const ChildrenLoans: Story = {
       { id: 'child-2', firstName: 'Louis', loansCount: 1, overdueCount: 0 },
     ],
     books: mockBooks,
-    onSeeMoreClick: () => alert('Ouvrir la bibliothèque'),
+    onOpenPortalClick: () => alert('Ouvrir e-sidoc'),
   },
   parameters: {
     docs: {
@@ -188,7 +188,7 @@ export const WithoutCovers: Story = {
       },
     ],
     books: mockBooks.map(({ cover: _cover, ...book }) => book),
-    onSeeMoreClick: () => alert('Ouvrir la bibliothèque'),
+    onOpenPortalClick: () => alert('Ouvrir e-sidoc'),
   },
   parameters: {
     docs: {

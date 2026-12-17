@@ -376,7 +376,7 @@ i18n.use(initReactI18next).init({
         'homepage.last-infos-list.title': 'Dernières actualités',
         //----------------- BookLoans -----------------
         'homepage.book-loans.title': 'Bibliothèque',
-        'homepage.book-loans.see.more': 'Voir plus',
+        'homepage.book-loans.open-portal': 'Accéder à e-sidoc',
         'homepage.book-loans.empty': 'Aucun prêt en cours.',
         'homepage.book-loans.error':
           'Vos prêts sont indisponibles pour le moment.',

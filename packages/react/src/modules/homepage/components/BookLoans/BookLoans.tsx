@@ -16,8 +16,8 @@ export interface BookLoansProps {
   books: Book[];
   /** Whether the loans could not be fetched, to tell it apart from having no loan. */
   hasLoansError?: boolean;
-  /** Handle a click on the "See more" button. When omitted, the button is hidden. */
-  onSeeMoreClick?: () => void;
+  /** Handle a click on the button opening the e-sidoc portal. When omitted, the button is hidden. */
+  onOpenPortalClick?: () => void;
 }
 
 /**
@@ -33,7 +33,7 @@ export function BookLoans({
   childrenLoans = [],
   books,
   hasLoansError = false,
-  onSeeMoreClick,
+  onOpenPortalClick,
 }: BookLoansProps) {
   const { t } = useTranslation();
   const isEmpty =
@@ -45,8 +45,8 @@ export function BookLoans({
     <HomeCard variant="primary" className="book-loans-card">
       <HomeCard.Header
         title={t('homepage.book-loans.title')}
-        actionLabel={t('homepage.book-loans.see.more')}
-        onActionClick={onSeeMoreClick}
+        actionLabel={t('homepage.book-loans.open-portal')}
+        onActionClick={onOpenPortalClick}
         actionRightIcon={<IconExternalLink />}
       />
       <HomeCard.Content className="book-loans-card-content">
