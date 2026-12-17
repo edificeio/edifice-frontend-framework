@@ -1,5 +1,6 @@
 export * from './Agenda';
 export * from './AlloRegion';
+export * from './Avantages';
 export * from './Communities';
 export * from './BriefMe';
 export * from './Cantine';

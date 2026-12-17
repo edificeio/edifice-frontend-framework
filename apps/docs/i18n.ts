@@ -589,6 +589,24 @@ i18n.use(initReactI18next).init({
         'homepage.widget.mediacentre.view.orientation': 'Orientation',
         'homepage.widget.mediacentre.universalis.noUai': 'UAI non renseigné',
         'homepage.widget.mediacentre.universalis.search': 'Rechercher',
+        //------------------ Avantages ----------
+        'homepage.widget.avantages.title': 'Mes avantages',
+        'homepage.widget.avantages.seeMore': 'Voir plus',
+        'homepage.widget.avantages.textbooks': 'Manuels scolaires gratuits',
+        'homepage.widget.avantages.textbooksDescription':
+          'Fourniture gratuite pour tous les lycéens',
+        'homepage.widget.avantages.transport': 'Transport scolaire',
+        'homepage.widget.avantages.transportDescription':
+          'Transports gratuits ou réduits pour les élèves',
+        'homepage.widget.avantages.tutoring': 'Soutien scolaire gratuit',
+        'homepage.widget.avantages.tutoringDescription':
+          'Aide aux devoirs et accompagnement scolaire',
+        'homepage.widget.avantages.drivingLicence': 'Aide au permis B',
+        'homepage.widget.avantages.drivingLicenceDescription':
+          'Subvention pour le passage du permis de conduire',
+        'homepage.widget.avantages.ter': 'TER à prix réduits',
+        'homepage.widget.avantages.terDescription':
+          'Se déplacer en train régional à tarif réduit',
         //------------------ Carnet de bord ----------
         'homepage.widget.carnetDeBord.title': 'Carnet de bord',
         'homepage.widget.carnetDeBord.open': 'Voir plus',
