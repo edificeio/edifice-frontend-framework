@@ -5,15 +5,15 @@ import { HomeCard } from '../HomeCard';
 import { AvantagesItem } from './types';
 
 export interface AvantagesProps {
-  /** Opens the page listing every benefit. */
-  handleActionClick: () => void;
+  /** Opens the page listing every benefit; the header shows no action without it. */
+  handleActionClick?: () => void;
   /** The benefits to display. */
   items: AvantagesItem[];
 }
 
 /**
- * "Mes avantages" widget: links to the benefits a region offers its pupils
- * (free textbooks, transport, driving licence…).
+ * "Mes avantages" widget: links to the benefits offered to the users (free
+ * textbooks, transport, driving licence…), configured by the super admins.
  */
 export default function Avantages({
   handleActionClick,
