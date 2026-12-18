@@ -1,4 +1,5 @@
 import { NotificationModel } from '@edifice.io/client';
+import { useHeaderTheme } from '../../../../hooks';
 import NotificationOptionsMenu from './components/NotificationOptionsMenu';
 import SystemNotificationItem from './components/SystemNotificationItem';
 import UserMoodNotificationItem from './components/UserMoodNotificationItem';
@@ -28,7 +29,7 @@ export type NotificationProps = {
   canManage?: boolean;
   /**
    * CSS theme (`data-product`) applied to the portaled report modal, which
-   * cannot inherit it from the page (default: `edifice2d`, like
+   * cannot inherit it from the page (default: `useHeaderTheme()`, like
    * `NotificationList`).
    */
   dataProduct?: string;
@@ -47,8 +48,9 @@ export type NotificationProps = {
 const NotificationItem = ({
   notification,
   canManage = true,
-  dataProduct = 'edifice2d',
+  dataProduct,
 }: NotificationProps) => {
+  const headerTheme = useHeaderTheme();
   const notif = notificationAdapter(notification);
   const { canReport, canDelete } = getNotificationActions(
     notif,
@@ -61,7 +63,7 @@ const NotificationItem = ({
         notificationId={notification._id}
         canReport={canReport}
         canDelete={canDelete}
-        dataProduct={dataProduct}
+        dataProduct={dataProduct ?? headerTheme}
       />
     ) : undefined;
   return (

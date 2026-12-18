@@ -8,6 +8,7 @@ import {
   Flex,
   useInfiniteScroll,
 } from '../../../..';
+import { useHeaderTheme } from '../../../../hooks';
 import { IconClose } from '../../../icons/components';
 import NotificationFilterMenu from './components/NotificationFilterMenu';
 import NotificationItem from './NotificationItem';
@@ -42,10 +43,10 @@ export type NotificationListProps = {
   canManageNotifications?: boolean;
 
   /**
-   * CSS theme (`data-product`) applied to the modals portaled out of the
-   * list's subtree (filter and report), which cannot inherit its theme.
-   * Defaults to `edifice2d`, the theme the new header and its notifications
-   * panel render in.
+   * CSS theme (`data-product`) of the list and of the modals portaled out of
+   * its subtree (filter and report), which cannot inherit its theme.
+   * Defaults to `useHeaderTheme()`, the theme of the header v2, so a list
+   * mounted by an app (e.g. inside `PageLayout`) matches the header.
    */
   dataProduct?: string;
 };
@@ -60,9 +61,11 @@ const NotificationList = ({
   hasNextPage,
   isLoading,
   canManageNotifications = true,
-  dataProduct = 'edifice2d',
+  dataProduct,
 }: NotificationListProps) => {
   const { t } = useTranslation();
+  const headerTheme = useHeaderTheme();
+  const theme = dataProduct ?? headerTheme;
 
   const loadNextRef = useInfiniteScroll({
     callback: () => onLoadNextPage?.(),
@@ -77,7 +80,7 @@ const NotificationList = ({
   };
 
   return (
-    <section role="region" className="notification-list">
+    <section role="region" className="notification-list" data-product={theme}>
       <Flex direction="column" className="notification-list-body">
         <Flex
           justify="between"
@@ -94,7 +97,7 @@ const NotificationList = ({
                 notificationTypes={notificationTypes}
                 selectedTypes={selectedTypes}
                 onFilterChange={handleFilterChange}
-                dataProduct={dataProduct}
+                dataProduct={theme}
               />
             )}
           </Flex>
@@ -129,7 +132,7 @@ const NotificationList = ({
                   <NotificationItem
                     notification={notification}
                     canManage={canManageNotifications}
-                    dataProduct={dataProduct}
+                    dataProduct={theme}
                   />
                   <Divider className="border-grey-300 my-0" />
                 </li>
