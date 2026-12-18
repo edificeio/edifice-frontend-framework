@@ -105,11 +105,17 @@ const DropdownItem = ({
       tabIndex={isFocused === id ? 0 : -1}
       className={dropdownItem}
       aria-current={isFocused === id}
+      aria-disabled={disabled || undefined}
       onClick={handleOnClick}
       onMouseEnter={onMenuItemMouseEnter}
-      // Like a click, Enter only closes the menu for an action item.
+      // Like a click, Enter only closes the menu for an enabled action item,
+      // and does nothing on a disabled one.
       onKeyDown={(event) =>
-        onMenuItemKeyDown(event, onClick, type === 'action')
+        onMenuItemKeyDown(
+          event,
+          disabled ? undefined : onClick,
+          !disabled && type === 'action',
+        )
       }
       {...restProps}
     >

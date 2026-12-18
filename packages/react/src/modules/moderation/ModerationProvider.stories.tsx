@@ -1,37 +1,20 @@
-import { authHandlers, userInfo } from '@edifice.io/config';
+import { authHandlers } from '@edifice.io/config';
 import { Meta, StoryObj } from '@storybook/react-vite';
 import { http, HttpResponse } from 'msw';
 import { Toaster } from 'react-hot-toast';
 import { getI18n } from 'react-i18next';
 
 import { ButtonBeta as Button } from '../../components';
-import { MODERATION_CREATE_WORKFLOW } from './constants';
+import { CASES_URL, userWithReportRight } from './testing/handlers';
 import { ModerationProvider } from './provider';
 import { useReportModal } from './context/ModerationContext';
 import type { OpenReportOptions } from './types';
-
-const CASES_URL = '/moderation/api/v1/cases';
 
 const createdHandler = http.post(CASES_URL, () =>
   HttpResponse.json(
     { id: 'da78af90-4e75-49db-b9b8-ef5c423fd596' },
     { status: 201 },
   ),
-);
-
-/** Mocked user owning the report workflow right. */
-const userWithReportRight = http.get('/auth/oauth2/userinfo', () =>
-  HttpResponse.json({
-    ...userInfo,
-    authorizedActions: [
-      ...userInfo.authorizedActions,
-      {
-        name: MODERATION_CREATE_WORKFLOW,
-        displayName: MODERATION_CREATE_WORKFLOW,
-        type: 'SECURED_ACTION_WORKFLOW',
-      },
-    ],
-  }),
 );
 
 /** Report button of a consumer app, shown only to users allowed to report. */

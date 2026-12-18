@@ -105,6 +105,35 @@ describe('Dropdown.Item', () => {
     expect(item('Delete')).toHaveClass('text-gray-600');
   });
 
+  it('ignores Enter on a disabled item and keeps the menu open', async () => {
+    const onClick = vi.fn();
+    const { user } = openMenu(
+      <Dropdown.Item disabled onClick={onClick}>
+        Delete
+      </Dropdown.Item>,
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Actions' }));
+    await user.keyboard('{Enter}');
+
+    expect(onClick).not.toHaveBeenCalled();
+    expect(item('Delete')).toBeInTheDocument();
+  });
+
+  it('announces a disabled item to assistive technologies', async () => {
+    const { user } = openMenu(
+      <>
+        <Dropdown.Item disabled>Delete</Dropdown.Item>
+        <Dropdown.Item>Rename</Dropdown.Item>
+      </>,
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Actions' }));
+
+    expect(item('Delete')).toHaveAttribute('aria-disabled', 'true');
+    expect(item('Rename')).not.toHaveAttribute('aria-disabled');
+  });
+
   it('applies a minimum width and the custom classes', async () => {
     const { user } = openMenu(
       <Dropdown.Item minWidth={240} className="my-item">
