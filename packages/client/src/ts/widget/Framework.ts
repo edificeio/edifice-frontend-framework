@@ -53,6 +53,7 @@ const defaultWidgetPosition: { [name in WidgetName]: WidgetPosition } = {
   'universalis-widget': WIDGET_POSITION.RIGHT,
   'briefme-widget': WIDGET_POSITION.LEFT,
   'school-widget': WIDGET_POSITION.LEFT,
+  'cantine-widget': WIDGET_POSITION.LEFT,
 };
 
 // Default sort order for widgets, then overriden by user preferences, if any.
@@ -61,6 +62,7 @@ const defaultWidgetOrder: { [name in WidgetName]: number } = {
   'my-apps': 10,
   'record-me': 15,
   'last-infos-widget': 20, // Actualités
+  'cantine-widget': 25,
   'qwant': 30,
   'qwant-junior': 30,
   'universalis-widget': 35,
