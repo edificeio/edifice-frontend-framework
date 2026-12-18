@@ -1,7 +1,7 @@
-import imgTextbooks from '@edifice.io/bootstrap/dist/images/homepage/avantages/books.jpg';
-import imgDrivingLicence from '@edifice.io/bootstrap/dist/images/homepage/avantages/permis.jpg';
-import imgTer from '@edifice.io/bootstrap/dist/images/homepage/avantages/train.jpg';
-import imgTransport from '@edifice.io/bootstrap/dist/images/homepage/avantages/transport.jpg';
+import imgCommunities from '@edifice.io/bootstrap/dist/images/homepage/illu-communities.svg';
+import imgEdumalin from '@edifice.io/bootstrap/dist/images/homepage/illu-edumalin.png';
+import imgQwant from '@edifice.io/bootstrap/dist/images/homepage/illu-qwant.png';
+import imgUniversalis from '@edifice.io/bootstrap/dist/images/homepage/illu-universalis.png';
 import { Meta, StoryObj } from '@storybook/react-vite';
 import Avantages from './Avantages';
 import { AvantagesItem } from './types';
@@ -13,7 +13,7 @@ const meta: Meta<typeof Avantages> = {
     docs: {
       description: {
         component:
-          '"Mes avantages" widget: links to the benefits a region offers its pupils. `AvantagesContainer` fills it with the Nouvelle-Aquitaine benefits.',
+          '"Mes avantages" widget: links to the benefits offered to the users. `AvantagesContainer` shows the benefits the super admins configured in the admin console, for the platform or the tenant of the user, and nothing without any.',
       },
     },
   },
@@ -28,28 +28,28 @@ const items: AvantagesItem[] = [
     title: 'Manuels scolaires gratuits',
     subtitle: 'Fourniture gratuite pour tous les lycéens',
     href: '#',
-    imageUrl: imgTextbooks,
+    imageUrl: imgUniversalis,
   },
   {
     id: 'transport',
     title: 'Transport scolaire',
     subtitle: 'Transports gratuits ou réduits pour les élèves',
     href: '#',
-    imageUrl: imgTransport,
+    imageUrl: imgQwant,
   },
   {
     id: 'drivingLicence',
     title: 'Aide au permis B',
     subtitle: 'Subvention pour le passage du permis de conduire',
     href: '#',
-    imageUrl: imgDrivingLicence,
+    imageUrl: imgEdumalin,
   },
   {
     id: 'ter',
     title: 'TER à prix réduits',
     subtitle: 'Se déplacer en train régional à tarif réduit',
     href: '#',
-    imageUrl: imgTer,
+    imageUrl: imgCommunities,
   },
 ];
 
@@ -68,6 +68,14 @@ export const WithoutImages: Story = {
         handleActionClick={() => {}}
         items={items.map(({ imageUrl: _imageUrl, ...item }) => item)}
       />
+    </div>
+  ),
+};
+
+export const WithoutSeeMore: Story = {
+  render: () => (
+    <div style={{ maxWidth: 402 }}>
+      <Avantages items={items} />
     </div>
   ),
 };

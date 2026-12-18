@@ -52,4 +52,12 @@ describe('Avantages', () => {
       screen.getByTestId('avantages-ter-link').querySelector('img'),
     ).toBeNull();
   });
+
+  it('has no "see more" action without callback', () => {
+    render(<Avantages items={items} />);
+
+    expect(
+      screen.queryByTestId('avantages-see-more-button'),
+    ).not.toBeInTheDocument();
+  });
 });
