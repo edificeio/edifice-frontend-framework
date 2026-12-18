@@ -77,9 +77,7 @@ describe('BookLoansList', () => {
   it('renders the loans with their formatted due date', () => {
     render(<BookLoans loans={loans} books={books} />);
 
-    expect(
-      screen.getByRole('heading', { name: 'Mes prêts' }),
-    ).toBeInTheDocument();
+    expect(screen.getByText('Mes prêts')).toBeInTheDocument();
     expect(
       screen.getByText("Journal d'un dégonflé - Tome 3"),
     ).toBeInTheDocument();
@@ -145,9 +143,7 @@ describe('BookLoansList', () => {
   it('hides the section when there is no loan', () => {
     render(<BookLoans loans={[]} books={books} />);
 
-    expect(
-      screen.queryByRole('heading', { name: 'Mes prêts' }),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByText('Mes prêts')).not.toBeInTheDocument();
   });
 });
 
@@ -163,9 +159,7 @@ describe('BookLoansChildren', () => {
       <BookLoans loans={[]} childrenLoans={childrenLoans} books={books} />,
     );
 
-    expect(
-      screen.getByRole('heading', { name: 'Prêts de mes enfants' }),
-    ).toBeInTheDocument();
+    expect(screen.getByText('Prêts de mes enfants')).toBeInTheDocument();
     expect(screen.getByText('Emma')).toBeInTheDocument();
     expect(screen.getByText('2 livres empruntés')).toBeInTheDocument();
     expect(screen.getByText('Louis')).toBeInTheDocument();
@@ -191,9 +185,7 @@ describe('BookLoansChildren', () => {
       />,
     );
 
-    expect(
-      screen.queryByRole('heading', { name: 'Prêts de mes enfants' }),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByText('Prêts de mes enfants')).not.toBeInTheDocument();
   });
 });
 
@@ -201,9 +193,7 @@ describe('BookLoansSelection', () => {
   it('renders the books with title and author', () => {
     render(<BookLoans loans={loans} books={books} />);
 
-    expect(
-      screen.getByRole('heading', { name: 'Sélection du moment' }),
-    ).toBeInTheDocument();
+    expect(screen.getByText('Sélection du moment')).toBeInTheDocument();
     expect(screen.getByText('1984')).toBeInTheDocument();
     expect(screen.getByText('George Orwell')).toBeInTheDocument();
     expect(screen.getByText('Le Meilleur des mondes')).toBeInTheDocument();
@@ -225,9 +215,7 @@ describe('BookLoansSelection', () => {
   it('hides the section when there is no book', () => {
     render(<BookLoans loans={loans} books={[]} />);
 
-    expect(
-      screen.queryByRole('heading', { name: 'Sélection du moment' }),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByText('Sélection du moment')).not.toBeInTheDocument();
   });
 
   it('disables the previous button when the carousel is at the beginning', () => {

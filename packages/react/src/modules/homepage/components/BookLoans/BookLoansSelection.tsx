@@ -60,9 +60,9 @@ const BookLoansSelection = ({ books }: BookLoansSelectionProps) => {
         gap="8"
         className="book-loans__selection-header"
       >
-        <h4 className="book-loans__heading">
+        <div className="book-loans__heading">
           {t('homepage.book-loans.selection.title')}
-        </h4>
+        </div>
         <Flex align="center" gap="4">
           <IconButton
             aria-label={t('homepage.book-loans.selection.previous')}

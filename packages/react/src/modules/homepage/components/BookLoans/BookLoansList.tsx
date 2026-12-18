@@ -22,9 +22,9 @@ const BookLoansList = ({ loans }: BookLoansListProps) => {
 
   return (
     <section className="book-loans__section">
-      <h4 className="book-loans__heading">
+      <div className="book-loans__heading">
         {t('homepage.book-loans.loans.title')}
-      </h4>
+      </div>
       <ul className="book-loans__section-list">
         {loans.map((loan) => {
           // formatDate returns '' for an unparsable date; null is checked

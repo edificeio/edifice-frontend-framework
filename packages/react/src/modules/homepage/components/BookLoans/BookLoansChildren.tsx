@@ -22,9 +22,9 @@ const BookLoansChildren = ({ childrenLoans }: BookLoansChildrenProps) => {
 
   return (
     <section className="book-loans__section">
-      <h4 className="book-loans__heading">
+      <div className="book-loans__heading">
         {t('homepage.book-loans.children.title')}
-      </h4>
+      </div>
       <ul className="book-loans__section-list">
         {borrowers.map((child) => (
           <li key={child.id} className="book-loan">
