@@ -1,5 +1,6 @@
 import { mockNotifications } from '@edifice.io/config';
 import { render, screen } from '~/setup';
+import { EdificeThemeContext } from '../../../../providers/EdificeThemeProvider/EdificeThemeProvider.context';
 import NotificationList from './NotificationList';
 
 const { useNotificationRights } = vi.hoisted(() => ({
@@ -79,5 +80,27 @@ describe('NotificationList', () => {
     const modal = await screen.findByRole('dialog');
     expect(modal.closest('.notification-list')).toBeNull();
     expect(modal).toHaveAttribute('data-product', 'crna');
+  });
+
+  it('follows the platform theme when mounted on its own, like the header', async () => {
+    const { user } = render(
+      <EdificeThemeContext.Provider
+        value={{ theme: { is1d: false, designSystemTheme: 'ent77' } as any }}
+      >
+        <NotificationList notifications={mockNotifications.slice(0, 1)} />
+      </EdificeThemeContext.Provider>,
+    );
+
+    expect(screen.getByRole('region')).toHaveAttribute('data-product', 'ent77');
+
+    await user.click(screen.getByTestId('notification-item-options-button'));
+    await user.click(
+      await screen.findByRole('menuitem', { name: /signaler/i }),
+    );
+
+    expect(await screen.findByRole('dialog')).toHaveAttribute(
+      'data-product',
+      'ent77',
+    );
   });
 });

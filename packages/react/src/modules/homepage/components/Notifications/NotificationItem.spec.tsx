@@ -160,7 +160,7 @@ describe('Notification Item', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('portals the report modal in edifice2d when rendered on its own', async () => {
+  it('portals the report modal in the default edifice2d theme when rendered on its own', async () => {
     const { user } = render(
       <div data-product="crna">
         <NotificationItem notification={userNotificationCollaborativeWall} />
