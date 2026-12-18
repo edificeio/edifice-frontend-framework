@@ -3,4 +3,10 @@ export { useReportModal } from './context/ModerationContext';
 export type { ModerationContextValue } from './context/ModerationContext';
 export { ModerationProvider } from './provider';
 export type { ModerationProviderProps } from './provider';
-export type { OpenReportOptions, ReportReason } from './types';
+export { useHasReported } from './services/queries';
+export type {
+  CasesExistPayload,
+  OpenReportOptions,
+  ReportedContent,
+  ReportReason,
+} from './types';

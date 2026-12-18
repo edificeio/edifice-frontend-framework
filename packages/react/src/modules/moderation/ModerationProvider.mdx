@@ -17,6 +17,7 @@ The `moderation` module lets any React app report a content to the moderation AP
 ```tsx
 import {
   ModerationProvider,
+  useHasReported,
   useReportModal,
 } from '@edifice.io/react/moderation';
 ```
@@ -78,6 +79,10 @@ function ReportButton({ message }: { message: Message }) {
 ## Rights
 
 `useReportModal().canReport` tells whether the user owns the workflow right to report (`MODERATION_CREATE_WORKFLOW` in `constants.ts`, the only place to change it). `ModerationProvider` checks it once for the whole app, and it is `false` until the rights are loaded. The modal does not check the right itself: hide your report button with `canReport`.
+
+## Know which contents were reported
+
+`useHasReported` tells whether the current user already reported some contents, e.g. to show a "you reported this content" message. See its own page: [useHasReported](?path=/docs/modules-moderation-usehasreported--docs).
 
 ## Translations
 
