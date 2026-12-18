@@ -15,6 +15,12 @@ L'outil ne touche que les 7 fichiers de
 - `_one.scss`, `_neo.scss`, `_crna.scss`, `_edifice1d.scss`, `_edifice2d.scss`
   (maps SCSS imbriquées, une par thème)
 
+`_ent77.scss` se déclare « synchronised from Figma (mode "ENT77") by
+tools/figma-sync », mais l'outil ne le gère pas encore : le mode `ENT77`
+n'est pas dans `THEME_MODE_TO_FILE` (`src/semantic/resolve-semantic-token.ts`).
+Ce fichier est donc à mettre à jour à la main tant que ce mapping n'est pas
+complété.
+
 Il ne modifie **jamais** les lignes `@use`/`@forward` en tête de ces fichiers
 (voir "Cas particulier : primitives-legacy namespacé" plus bas — c'est un choix
 délibéré, pas un oubli), ni aucun fichier en dehors de `themes/configs/`.
@@ -38,8 +44,12 @@ le navigateur (confirmé, y compris via la doc officielle Figma).
 ```bash
 cd tools/figma-sync
 pnpm install   # une seule fois
-pnpm sync --primitives <chemin/primitives.json> --semantic <chemin/semantic.json>
+pnpm sync --repo-root ../.. --primitives <chemin/primitives.json> --semantic <chemin/semantic.json>
 ```
+
+`--repo-root` vaut par défaut le dossier courant (`process.cwd()`) : lancé
+depuis `tools/figma-sync`, il faut donc pointer vers la racine du repo
+(`../..`), sinon l'outil cherche `tools/figma-sync/packages/bootstrap`.
 
 Options (`tsx src/cli.ts --help` n'existe pas, mais voici les flags) :
 

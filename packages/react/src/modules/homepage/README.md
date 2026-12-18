@@ -1,6 +1,6 @@
 # Homepage Module
 
-The Homepage module provides React components for displaying flash messages and other homepage-related UI elements.
+The Homepage module provides the React components of the homepage : flash messages, and about 25 homepage widgets and blocks (Agenda, Cantine, CarnetDeBord, Communities, LastInfos, Mediacentre, Rss, ScreenTime, UserSpace, WidgetsPersonalizationPanel…, see `components/`). This README documents `MessageFlashList` only.
 
 ## Overview
 
@@ -45,14 +45,15 @@ function Homepage() {
 For cases where you need to handle loading states externally or add custom loading UI:
 
 ```tsx
-import {
-  useMessageFlashList,
-  MessageFlashList,
-} from '@edifice.io/react/homepage';
+import { MessageFlashList } from '@edifice.io/react/homepage';
+// useMessageFlashListContainer is not exported by the package (internal hook,
+// components/MessageFlashList/hooks/useMessageFlashList.ts): this pattern only
+// works inside packages/react.
+import { useMessageFlashListContainer } from './components/MessageFlashList/hooks/useMessageFlashList';
 
 function Homepage() {
   const { messages, isLoading, error, handleMarkAsRead } =
-    useMessageFlashList();
+    useMessageFlashListContainer();
 
   if (isLoading) {
     return (
@@ -91,11 +92,11 @@ function Homepage() {
 
 No props required - handles its own data fetching and state. Returns `null` if no messages are available or if an error occurs.
 
-##### useMessageFlashList Hook
+##### useMessageFlashListContainer Hook (internal)
 
-Custom hook that exposes loading states and data management externally.
+Custom hook used by `MessageFlashListContainer`. It is not exported by `@edifice.io/react/homepage`.
 
-**Returns:** `UseMessageFlashListReturn`
+**Returns:** `UseMessageFlashListContainerReturn`
 
 | Property           | Type                                    | Description                                     |
 | ------------------ | --------------------------------------- | ----------------------------------------------- |
@@ -124,7 +125,7 @@ The module includes several React Query hooks and custom hooks for data manageme
 
 - **useMessagesFlash** - Fetches flash messages from the API
 - **useMarkAsRead** - Mutation hook for marking messages as read
-- **useMessageFlashList** - High-level hook that combines data fetching and handlers with exposed loading states
+- **useMessageFlashListContainer** (`hooks/useMessageFlashList.ts`, internal) - High-level hook that combines data fetching and handlers with exposed loading states
 
 ## API Integration
 
@@ -171,10 +172,11 @@ components/
 │   ├── MessageFlashList.tsx          # List component
 │   ├── MessageFlash.tsx              # Individual message component
 │   ├── *.stories.tsx                 # Storybook stories
+│   ├── hooks/                        # useMessageFlashListContainer
 │   └── services/                     # API hooks and queries
-│       ├── index.ts
 │       ├── api/
 │       └── queries/
+├── ...                               # Other homepage widgets (Agenda, Rss, ...)
 └── index.tsx                         # Module exports
 ```
 
@@ -215,14 +217,15 @@ function App() {
 ### External Loading State Management
 
 ```tsx
-import {
-  useMessageFlashList,
-  MessageFlashList,
-} from '@edifice.io/react/homepage';
+import { MessageFlashList } from '@edifice.io/react/homepage';
+// useMessageFlashListContainer is not exported by the package (internal hook,
+// components/MessageFlashList/hooks/useMessageFlashList.ts): this pattern only
+// works inside packages/react.
+import { useMessageFlashListContainer } from './components/MessageFlashList/hooks/useMessageFlashList';
 
 function CustomHomepage() {
   const { messages, isLoading, error, handleMarkAsRead } =
-    useMessageFlashList();
+    useMessageFlashListContainer();
 
   return (
     <main>
@@ -279,6 +282,6 @@ function CustomMessageHandler() {
 
 ## Related
 
-- [@edifice.io/client](../../../client) - Client library with API types
+- [@edifice.io/client](../../../../client) - Client library with API types
 - [Bootstrap Components](../../components) - Base UI components
-- [Icons](../../icons) - Icon components used in messages
+- [Icons](../icons) - Icon components used in messages

@@ -8,15 +8,15 @@
 
 [How To Write Stories](https://storybook.js.org/docs/react/writing-stories/introduction)
 
-Storybook will search for `*.stories.tsx` files inside each package.
+Storybook searches for `*.stories.(js|jsx|ts|tsx)` and `*.mdx` files in `packages/react/src/` and `apps/docs/src/stories/` (`.storybook/main.ts`).
 
 ### MDX Pages
 
 [How To Write MDX](https://storybook.js.org/docs/react/writing-docs/mdx)
 
-For specific MDX documentation, you must write them inside `stories` folder from Storybook
+For specific MDX documentation, write `*.mdx` files (Storybook 7+ format) inside `apps/docs/src/stories/`
 
-`E.g: storybook/src/stories/Introduction.stories.mdx`
+`E.g: apps/docs/src/stories/edifice-design-system/01-introduction.mdx`
 
 ### Dev
 
@@ -40,4 +40,4 @@ pnpm run docs:build
 pnpm run docs:preview
 ```
 
-⚠️ Don't change output folder. This is used to deploy to Vercel.
+⚠️ Don't change output folder : `apps/docs/dist/` is deployed to GitHub Pages (`.github/workflows/deploy-storybook.yml`) ; Chromatic also runs on the stories (`.github/workflows/chromatic.yml`).

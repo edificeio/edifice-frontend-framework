@@ -38,14 +38,18 @@ pnpm run format
 - Folder name always in PascalCase: `Button`
 - Component file in PascalCase: `Button.tsx`
 - Export types & interfaces inside Component file
-- Stories file in PascalCase + `*.stories.tsx` : `Button.stories.tsx`
+- Stories in a `stories/` subfolder, file in PascalCase + `*.stories.tsx` : `stories/Button.stories.tsx`
+- Unit tests next to the component : `Button.spec.tsx`
 
 ```bash
 src
-  -- ComponentFolder
-    -- Component.tsx
-    -- Component.stories.tsx
-    -- index.ts
+  -- components
+    -- ComponentFolder
+      -- Component.tsx
+      -- Component.spec.tsx
+      -- index.ts
+      -- stories
+        -- Component.stories.tsx
 ```
 
 - Re-export the Component inside his own `index` file: `index.ts`
@@ -96,10 +100,10 @@ export interface ButtonProps {
 }
 ```
 
-### Index file inside `src` folder
+### Index files
 
-- Entry point of this React Library.
-- Import your component inside `index.ts` file.
+- `src/index.ts` is the entry point of this React Library ; it re-exports `./components`, `./hooks`, etc.
+- Export your component from `src/components/index.ts` :
 
 ```jsx
 export * from './Button';
@@ -111,5 +115,5 @@ https://edifice-community.atlassian.net/wiki/spaces/ODE/pages/4371611649/Overvie
 
 ## Dev
 
-You can build your component using `Storybook`. See [README](../../docs//README.md)
+You can build your component using `Storybook`. See [README](../../apps/docs/README.md)
 

@@ -1,12 +1,12 @@
 # Edifice TS Client
 
-Edifice TS Client exposes frameworks for interacting with [entcore-based servers APIs](https://github.com/opendigitaleducation/entcore).
-It is written in typescript, with minimal dependencies (rxjs and axios at the moment).
+Edifice TS Client exposes frameworks for interacting with [entcore-based servers APIs](https://github.com/edificeio/entcore).
+It is written in typescript, with minimal dependencies (`axios`, `core-js`, `ua-parser-js` and `@edifice.io/utilities`).
 
 ## Prerequisites
 
-- `pnpm: >= 7 | 8`
-- `node: >= 16 | 18`
+- `pnpm: 9` (`packageManager: pnpm@9.12.2` at the monorepo root)
+- `node: >=20.19.0 <21 || >=22.12.0 <23`
 
 ## Getting Started
 
@@ -25,13 +25,13 @@ pnpm run build
 As rule of thumb, **@edifice.io/client never uses any browser-related technology** (no HTMLElement, Document, navigator...).
 It focus exclusively on data exchange with the servers.
 
-- [IConfigurationFramework](docs/interfaces/iconfigurationframework.md) is composed of 3 layers
+- [IConfigurationFramework](src/ts/configure/interfaces.ts) is composed of 3 layers
 
   - Platform (apps, theme, analytics, i18n...)
   - School
   - User (preferences)
 
-- [ISession](docs/interfaces/isession.md) of the connected user
+- [ISession](src/ts/session/interfaces.ts) of the connected user
 
   - user
   - description
@@ -42,7 +42,7 @@ It focus exclusively on data exchange with the servers.
   - hasWorkflow
   - hasRight
 
-- [INotifyFramework](docs/interfaces/inotifyframework.md) for async messages
+- [INotifyFramework](src/ts/notify/interfaces.ts) for async messages
 
   - onLangReady
   - onSessionReady
@@ -51,31 +51,28 @@ It focus exclusively on data exchange with the servers.
   - promisify (generic for creating/resolving/rejecting a Promise)
   - events (a publish/subscribe event broker)
 
-- [ITransportFramework](docs/interfaces/itransportframework.md) wraps the HTTP protocol
+- [ITransportFramework](src/ts/transport/interfaces.ts) wraps the HTTP protocol
 
-- [IExplorerFramework](docs/interfaces/iexplorerframework.md) to look for resources
-
-- [IWidgetFramework](docs/interfaces/iwidgetframework.md) dedicated to widgets conf/prefs
+- [IWidgetFramework](src/ts/widget/interfaces.ts) dedicated to widgets conf/prefs
 
 - and specific app frameworks for modeling their data
-  - [ITimelineApp](docs/interfaces/itimelineapp.md)
+  - [ITimelineApp](src/ts/apps/timeline/interfaces.ts)
   - ...
 
-[Browse the full API documentation here](docs/modules.md)
+The API documentation is not versioned : generate it in `docs/` with `pnpm run docs` (Typedoc).
 
 ## Additional developers notes
 
-4 additional libs are installed by the `pnpm install` command.
+The following dev tools are installed by the `pnpm install` command :
 
 - [ViteJS](https://vitejs.dev/) as a Bundler
 - [Typedoc](https://typedoc.org/guides/doccomments/) to generate the markdown documentation, in **/docs**, from the Typescript comments in source code.
-- [husky](https://github.com/typicode/husky) to install a local [git pre-commit hook](https://git-scm.com/book/en/v2/Customizing-Git-Git-Hooks#_client_side_hooks), in order to run the unit-tests and update /docs before every commit.
-  => **/docs will always be up-to-date on the git server**.
+- [husky](https://github.com/typicode/husky) runs the monorepo `.husky/pre-commit` hook : an icons check when SVG icons change, then `pnpm pre-commit` (lint and format). It does not run the unit tests nor regenerate `/docs`.
 
 The `pnpm run build` command will populate the **/dist** directory
 
-- **/dist/ts** contains the JS code and associated _.d.ts_ and _.js.map_ files, later packaged in NPM (done by our CI).
-- **/dist/bundle** contains the production-ready code/map.
+- **/dist/index.js** (ES module) and **/dist/index.cjs** (CommonJS)
+- **/dist/index.d.ts** : type definitions
 
 So, **you'll just have to write nice documented code, and unit tests** where needed !
 

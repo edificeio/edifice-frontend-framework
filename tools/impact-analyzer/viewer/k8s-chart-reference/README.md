@@ -36,7 +36,10 @@ dans notre Dockerfile. Un ignore scopé et daté a été ajouté :
 (pas d'ETA annoncée par Google ; vérifier en relançant le workflow
 périodiquement).
 
-## Procédure restante (résumé du guide de livraison)
+## Procédure de mise en place (résumé du guide de livraison, déjà réalisée)
+
+Toutes ces étapes sont faites (voir « État d'avancement ») ; elles restent
+utiles pour reconstruire le déploiement.
 
 1. Copier `Chart.yaml.example` → `Chart.yaml` et `values.yaml.example` →
    `values.yaml` dans le dépôt `chart-impact-analyzer-viewer`.
