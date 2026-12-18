@@ -213,7 +213,7 @@ describe('BookLoansSelection', () => {
   it('renders a book as an external link when it provides one', () => {
     render(<BookLoans loans={loans} books={books} />);
 
-    const link = screen.getByTestId('book-loans-book-link');
+    const link = screen.getByTestId('book-loans-link-book-1');
     expect(link).toHaveAccessibleName('1984 George Orwell');
     expect(link).toHaveAttribute(
       'href',

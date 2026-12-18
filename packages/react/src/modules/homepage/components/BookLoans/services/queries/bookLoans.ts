@@ -3,6 +3,8 @@ import { queryOptions, useQuery } from '@tanstack/react-query';
 import { BookLoansSelectionItem, BookLoansResponse } from '../../models';
 import { bookLoansService } from '../api';
 
+const STALE_TIME = 5 * 60 * 1000;
+
 export const bookLoansQueryKeys = {
   all: () => ['bookLoans'] as const,
   selection: (feedUrl: string) =>
@@ -17,6 +19,9 @@ export const bookLoansQueryOptions = {
       queryKey: bookLoansQueryKeys.selection(feedUrl),
       queryFn: (): Promise<BookLoansSelectionItem[]> =>
         bookLoansService.getSelection(feedUrl),
+      staleTime: STALE_TIME,
+      // A malformed feed won't be fixed by retrying.
+      retry: false,
     });
   },
 

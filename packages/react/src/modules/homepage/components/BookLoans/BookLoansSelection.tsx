@@ -33,8 +33,13 @@ const BookLoansSelection = ({ books }: BookLoansSelectionProps) => {
 
   useEffect(() => {
     updateScrollState();
-    window.addEventListener('resize', updateScrollState);
-    return () => window.removeEventListener('resize', updateScrollState);
+    const scroller = scrollerRef.current;
+    if (!scroller || typeof ResizeObserver === 'undefined') return;
+    // Track the scroller itself: the card can resize without the window
+    // (personalization panel, grid layout).
+    const observer = new ResizeObserver(updateScrollState);
+    observer.observe(scroller);
+    return () => observer.disconnect();
   }, [books, updateScrollState]);
 
   const handleScrollBy = (direction: 1 | -1) => {

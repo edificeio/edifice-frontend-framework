@@ -1,5 +1,4 @@
 import clsx from 'clsx';
-import dayjs from 'dayjs';
 import { useTranslation } from 'react-i18next';
 
 import { useDate } from '../../../../hooks';
@@ -17,7 +16,7 @@ export interface BookLoansListProps {
  */
 const BookLoansList = ({ loans }: BookLoansListProps) => {
   const { t } = useTranslation();
-  const { formatDate } = useDate();
+  const { formatDate, dateIsSameOrAfter } = useDate();
 
   if (loans.length === 0) return null;
 
@@ -34,7 +33,9 @@ const BookLoansList = ({ loans }: BookLoansListProps) => {
           // Compared by local day: a book due today is not overdue yet.
           const isOverdue =
             loan.overdue ??
-            (!!dueDate && dayjs(loan.dueDate).isBefore(dayjs(), 'day'));
+            (!!loan.dueDate &&
+              !!dueDate &&
+              !dateIsSameOrAfter(loan.dueDate, new Date()));
 
           return (
             <li key={loan.id} className="book-loan">

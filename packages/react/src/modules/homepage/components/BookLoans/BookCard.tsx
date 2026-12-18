@@ -39,7 +39,7 @@ const BookCard = ({ book }: BookCardProps) => {
         href={book.link}
         target="_blank"
         rel="noopener noreferrer"
-        data-testid="book-loans-book-link"
+        data-testid={`book-loans-link-${book.id}`}
       >
         {content}
       </a>

@@ -30,7 +30,8 @@ export interface BookLoansProps {
  * Displays the user's current loans, or the number of books borrowed by each
  * child for a relative, and the books selection provided by the library RSS
  * feed. Each section is hidden when it has no content; a message replaces
- * them when they are all empty.
+ * them when they are all empty. A failed loans request is always reported,
+ * even when the selection is displayed.
  */
 export function BookLoans({
   loans,
@@ -55,21 +56,23 @@ export function BookLoans({
         actionProps={{ 'data-testid': 'book-loans-button-open-portal' }}
       />
       <HomeCard.Content className="book-loans-card-content">
+        {hasLoansError && (
+          <p
+            className="book-loans-card-empty"
+            data-testid="book-loans-label-error"
+          >
+            {t('homepage.book-loans.error')}
+          </p>
+        )}
         <BookLoansList loans={loans} />
         <BookLoansChildren childrenLoans={childrenLoans} />
         <BookLoansSelection books={books} />
-        {isEmpty && (
+        {isEmpty && !hasLoansError && (
           <p
             className="book-loans-card-empty"
-            data-testid={
-              hasLoansError ? 'book-loans-error' : 'book-loans-empty'
-            }
+            data-testid="book-loans-label-empty"
           >
-            {t(
-              hasLoansError
-                ? 'homepage.book-loans.error'
-                : 'homepage.book-loans.empty',
-            )}
+            {t('homepage.book-loans.empty')}
           </p>
         )}
       </HomeCard.Content>

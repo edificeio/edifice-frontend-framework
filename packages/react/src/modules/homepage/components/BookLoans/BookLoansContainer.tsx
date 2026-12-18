@@ -42,7 +42,7 @@ export function BookLoansContainer({
         <HomeCard.Header title={t('homepage.book-loans.title')} />
         <HomeCard.Content
           className="book-loans-card-content"
-          data-testid="book-loans-loading"
+          data-testid="book-loans-label-loading"
         >
           <TextSkeleton size="lg" />
           <TextSkeleton size="lg" />
