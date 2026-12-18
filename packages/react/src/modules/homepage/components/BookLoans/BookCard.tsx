@@ -4,13 +4,15 @@ import { BookLoansSelectionItem } from './models';
 export interface BookCardProps {
   /** Book to display. */
   book: BookLoansSelectionItem;
+  /** Position of the book in the selection, used for a short and stable test id. */
+  index: number;
 }
 
 /**
  * A book of the library selection: cover, title and author.
  * Rendered as an external link when the book provides one.
  */
-const BookCard = ({ book }: BookCardProps) => {
+const BookCard = ({ book, index }: BookCardProps) => {
   const content = (
     <>
       <div className="book-card-cover">
@@ -39,7 +41,7 @@ const BookCard = ({ book }: BookCardProps) => {
         href={book.link}
         target="_blank"
         rel="noopener noreferrer"
-        data-testid={`book-loans-link-${book.id}`}
+        data-testid={`book-loans-link-${index}`}
       >
         {content}
       </a>

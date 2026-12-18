@@ -30,6 +30,9 @@ export const bookLoansQueryOptions = {
       queryKey: bookLoansQueryKeys.loans(loansUrl),
       queryFn: (): Promise<BookLoansResponse> =>
         bookLoansService.getLoans(loansUrl),
+      // The widget shows a skeleton while retrying: keep it short when the
+      // library backend is down.
+      retry: 1,
     });
   },
 };

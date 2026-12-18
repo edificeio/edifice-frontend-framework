@@ -90,9 +90,9 @@ const BookLoansSelection = ({ books }: BookLoansSelectionProps) => {
         className="book-loans-selection-scroller"
         onScroll={updateScrollState}
       >
-        {books.map((book) => (
+        {books.map((book, index) => (
           <li key={book.id} className="book-loans-selection-item">
-            <BookCard book={book} />
+            <BookCard book={book} index={index} />
           </li>
         ))}
       </ul>
