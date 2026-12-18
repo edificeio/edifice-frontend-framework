@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
-import { TextSkeleton } from '../../../../components';
+import { Skeleton } from '../../../../components';
 import { useUser } from '../../../../hooks';
 import HomeCard from '../HomeCard/HomeCard';
 import { useBookLoans } from './hooks/useBookLoans';
@@ -44,9 +44,9 @@ export function BookLoansContainer({
           className="book-loans__content"
           data-testid="book-loans-label-loading"
         >
-          <TextSkeleton size="lg" />
-          <TextSkeleton size="lg" />
-          <TextSkeleton size="lg" />
+          <Skeleton />
+          <Skeleton />
+          <Skeleton />
         </HomeCard.Content>
       </HomeCard>
     );

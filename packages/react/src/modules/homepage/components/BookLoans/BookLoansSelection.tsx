@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { useTranslation } from 'react-i18next';
 
-import { Flex, IconButton } from '../../../../components';
+import { ButtonBeta as Button, Flex } from '../../../../components';
 import { IconRafterLeft, IconRafterRight } from '../../../icons/components';
 import BookCard from './BookCard';
 import { BookLoansSelectionItem } from './models';
@@ -64,20 +64,20 @@ const BookLoansSelection = ({ books }: BookLoansSelectionProps) => {
           {t('homepage.book-loans.selection.title')}
         </div>
         <Flex align="center" gap="4">
-          <IconButton
+          <Button
             aria-label={t('homepage.book-loans.selection.previous')}
             color="tertiary"
             variant="ghost"
-            icon={<IconRafterLeft />}
+            leftIcon={<IconRafterLeft />}
             disabled={!canScrollPrev}
             data-testid="book-loans-button-previous"
             onClick={() => handleScrollBy(-1)}
           />
-          <IconButton
+          <Button
             aria-label={t('homepage.book-loans.selection.next')}
             color="tertiary"
             variant="ghost"
-            icon={<IconRafterRight />}
+            leftIcon={<IconRafterRight />}
             disabled={!canScrollNext}
             data-testid="book-loans-button-next"
             onClick={() => handleScrollBy(1)}
