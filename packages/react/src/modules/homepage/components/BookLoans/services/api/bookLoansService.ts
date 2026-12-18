@@ -1,6 +1,15 @@
 import { odeServices } from '@edifice.io/client';
 
-import { Book, BookLoansResponse } from '../../models';
+import { isValidHttpUrl } from '../../../../utils/url';
+import { BookLoansSelectionItem, BookLoansResponse } from '../../models';
+
+/**
+ * Keep only absolute http(s) URLs: the feed is external, so a `javascript:`
+ * link or cover must never reach an `href` or `src`.
+ */
+function toSafeUrl(value: string | null | undefined): string | undefined {
+  return value && isValidHttpUrl(value) ? value.trim() : undefined;
+}
 
 /**
  * Resolve the cover URL of an RSS `<item>`, looking successively at the
@@ -38,7 +47,7 @@ function findItemCover(item: Element): string | undefined {
  * @param xml Raw XML content of the RSS feed.
  * @returns The books described by the feed items.
  */
-export function parseRssFeed(xml: string): Book[] {
+export function parseRssFeed(xml: string): BookLoansSelectionItem[] {
   const doc = new DOMParser().parseFromString(xml, 'application/xml');
   if (doc.querySelector('parsererror')) {
     throw new Error('Invalid RSS feed');
@@ -56,8 +65,8 @@ export function parseRssFeed(xml: string): Book[] {
       id: guid || link || `book-${index}`,
       title: item.querySelector('title')?.textContent?.trim() ?? '',
       author,
-      cover: findItemCover(item),
-      link: link || undefined,
+      cover: toSafeUrl(findItemCover(item)),
+      link: toSafeUrl(link),
     };
   });
 }
@@ -75,7 +84,7 @@ export const createBookLoansService = () => ({
    * @param feedUrl URL of the RSS feed.
    * @returns The books of the selection, none when the feed URL responds without content (no feed set).
    */
-  async getSelection(feedUrl: string): Promise<Book[]> {
+  async getSelection(feedUrl: string): Promise<BookLoansSelectionItem[]> {
     const http = odeServices.http();
     const xml = await http.get<string>(feedUrl, { responseType: 'text' });
     if (http.isResponseError()) {

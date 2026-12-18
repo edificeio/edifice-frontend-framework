@@ -5,15 +5,19 @@ import HomeCard from '../HomeCard/HomeCard';
 import BookLoansChildren from './BookLoansChildren';
 import BookLoansList from './BookLoansList';
 import BookLoansSelection from './BookLoansSelection';
-import { Book, ChildBookLoans, BookLoan } from './models';
+import {
+  BookLoansSelectionItem,
+  BookLoansChild,
+  BookLoansItem,
+} from './models';
 
 export interface BookLoansProps {
   /** Books currently borrowed by the user, displayed in the "Mes prêts" section. */
-  loans: BookLoan[];
+  loans: BookLoansItem[];
   /** Number of books borrowed by each child of a relative, displayed in the "Prêts de mes enfants" section. */
-  childrenLoans?: ChildBookLoans[];
+  childrenLoans?: BookLoansChild[];
   /** Books selection coming from the library RSS feed, displayed in the carousel. */
-  books: Book[];
+  books: BookLoansSelectionItem[];
   /** Whether the loans could not be fetched, to tell it apart from having no loan. */
   hasLoansError?: boolean;
   /** Handle a click on the button opening the e-sidoc portal. When omitted, the button is hidden. */
@@ -48,13 +52,19 @@ export function BookLoans({
         actionLabel={t('homepage.book-loans.open-portal')}
         onActionClick={onOpenPortalClick}
         actionRightIcon={<IconExternalLink />}
+        actionProps={{ 'data-testid': 'book-loans-button-open-portal' }}
       />
       <HomeCard.Content className="book-loans-card-content">
         <BookLoansList loans={loans} />
         <BookLoansChildren childrenLoans={childrenLoans} />
         <BookLoansSelection books={books} />
         {isEmpty && (
-          <p className="book-loans-card-empty">
+          <p
+            className="book-loans-card-empty"
+            data-testid={
+              hasLoansError ? 'book-loans-error' : 'book-loans-empty'
+            }
+          >
             {t(
               hasLoansError
                 ? 'homepage.book-loans.error'

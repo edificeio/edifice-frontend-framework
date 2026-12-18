@@ -1,7 +1,7 @@
 /**
  * A book from the library selection RSS feed.
  */
-export interface Book {
+export interface BookLoansSelectionItem {
   /** Unique identifier of the book (RSS `guid`, `link` or generated). */
   id: string;
   /** Title of the book. */
@@ -17,15 +17,15 @@ export interface Book {
 /**
  * A book currently borrowed by the user.
  */
-export interface BookLoan {
+export interface BookLoansItem {
   /** Unique identifier of the loan. */
   id: string;
   /** Title of the borrowed book. */
   title: string;
   /** URL of the book cover image. */
   cover?: string;
-  /** Date the book must be returned, in ISO format. i.e. "2026-04-30" */
-  dueDate: string;
+  /** Date the book must be returned, in ISO format. i.e. "2026-04-30". The due date line is hidden when missing or unparsable. */
+  dueDate?: string | null;
   /** Whether the book is overdue, as stated by the library. Computed from the due date when omitted. */
   overdue?: boolean;
 }
@@ -34,7 +34,7 @@ export interface BookLoan {
  * Number of books borrowed by a child, displayed to a relative instead of the
  * detail of the child's loans.
  */
-export interface ChildBookLoans {
+export interface BookLoansChild {
   /** Unique identifier of the child. */
   id: string;
   /** First name of the child. */
@@ -51,7 +51,7 @@ export interface ChildBookLoans {
  */
 export interface BookLoansResponse {
   /** Books currently borrowed by the user. */
-  loans: BookLoan[];
+  loans: BookLoansItem[];
   /** Number of books borrowed by each child of the user. */
-  children: ChildBookLoans[];
+  children: BookLoansChild[];
 }

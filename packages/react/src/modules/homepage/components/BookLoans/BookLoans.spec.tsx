@@ -1,6 +1,12 @@
+import dayjs from 'dayjs';
+
 import { render, screen } from '~/setup';
 import { BookLoans } from './BookLoans';
-import { Book, ChildBookLoans, BookLoan } from './models';
+import {
+  BookLoansSelectionItem,
+  BookLoansChild,
+  BookLoansItem,
+} from './models';
 import { parseRssFeed } from './services/api';
 
 const books = [
@@ -16,7 +22,7 @@ const books = [
     title: 'Le Meilleur des mondes',
     author: 'Aldous Huxley',
   },
-] satisfies Array<Book>;
+] satisfies Array<BookLoansSelectionItem>;
 
 const loans = [
   {
@@ -25,7 +31,7 @@ const loans = [
     cover: 'https://library.example.com/covers/loan.jpg',
     dueDate: '2099-04-30',
   },
-] satisfies Array<BookLoan>;
+] satisfies Array<BookLoansItem>;
 
 const mockScrollMetrics = () => {
   vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockReturnValue(600);
@@ -51,7 +57,7 @@ describe('BookLoans', () => {
       />,
     );
 
-    const button = screen.getByTestId('home-card-header-action');
+    const button = screen.getByTestId('book-loans-button-open-portal');
     expect(button).toHaveTextContent('Accéder à e-sidoc');
 
     await user.click(button);
@@ -62,7 +68,7 @@ describe('BookLoans', () => {
     render(<BookLoans loans={loans} books={books} />);
 
     expect(
-      screen.queryByTestId('home-card-header-action'),
+      screen.queryByTestId('book-loans-button-open-portal'),
     ).not.toBeInTheDocument();
   });
 });
@@ -101,6 +107,26 @@ describe('BookLoansList', () => {
     );
   });
 
+  it('does not highlight a loan due today', () => {
+    const today = dayjs();
+    render(
+      <BookLoans
+        loans={[
+          {
+            id: 'loan-4',
+            title: '1984',
+            dueDate: today.format('YYYY-MM-DD'),
+          },
+        ]}
+        books={books}
+      />,
+    );
+
+    expect(
+      screen.getByText(`À rendre avant le ${today.format('DD/MM')}`),
+    ).not.toHaveClass('book-loan-due--overdue');
+  });
+
   it('highlights a loan the library states as overdue', () => {
     render(
       <BookLoans
@@ -130,7 +156,7 @@ describe('BookLoansChildren', () => {
     { id: 'child-1', firstName: 'Emma', loansCount: 2, overdueCount: 1 },
     { id: 'child-2', firstName: 'Louis', loansCount: 1, overdueCount: 0 },
     { id: 'child-3', firstName: 'Jade', loansCount: 0, overdueCount: 0 },
-  ] satisfies Array<ChildBookLoans>;
+  ] satisfies Array<BookLoansChild>;
 
   it('renders the number of books borrowed by each child', () => {
     render(
@@ -187,7 +213,8 @@ describe('BookLoansSelection', () => {
   it('renders a book as an external link when it provides one', () => {
     render(<BookLoans loans={loans} books={books} />);
 
-    const link = screen.getByRole('link', { name: '1984' });
+    const link = screen.getByTestId('book-loans-book-link');
+    expect(link).toHaveAccessibleName('1984 George Orwell');
     expect(link).toHaveAttribute(
       'href',
       'https://library.example.com/books/1984',
@@ -207,8 +234,8 @@ describe('BookLoansSelection', () => {
     mockScrollMetrics();
     render(<BookLoans loans={loans} books={books} />);
 
-    expect(screen.getByRole('button', { name: 'Précédent' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Suivant' })).toBeEnabled();
+    expect(screen.getByTestId('book-loans-button-previous')).toBeDisabled();
+    expect(screen.getByTestId('book-loans-button-next')).toBeEnabled();
   });
 
   it('scrolls the carousel by one page when clicking the next button', async () => {
@@ -219,7 +246,7 @@ describe('BookLoansSelection', () => {
 
     const { user } = render(<BookLoans loans={loans} books={books} />);
 
-    await user.click(screen.getByRole('button', { name: 'Suivant' }));
+    await user.click(screen.getByTestId('book-loans-button-next'));
 
     expect(scrollBySpy).toHaveBeenCalledWith({
       left: 300,
@@ -289,6 +316,21 @@ describe('parseRssFeed', () => {
       cover: 'https://library.example.com/covers/fahrenheit-451.jpg',
       link: undefined,
     });
+  });
+
+  it('drops a link or a cover that is not an http(s) URL', () => {
+    const [parsedBook] = parseRssFeed(`<rss version="2.0">
+      <channel>
+        <item>
+          <title>1984</title>
+          <link>javascript:alert(document.cookie)</link>
+          <enclosure url="javascript:alert(1)" type="image/jpeg"/>
+        </item>
+      </channel>
+    </rss>`);
+
+    expect(parsedBook.link).toBeUndefined();
+    expect(parsedBook.cover).toBeUndefined();
   });
 
   it('throws on an invalid feed', () => {

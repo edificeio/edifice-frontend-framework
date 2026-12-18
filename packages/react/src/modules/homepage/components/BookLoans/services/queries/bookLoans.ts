@@ -1,6 +1,6 @@
 import { queryOptions, useQuery } from '@tanstack/react-query';
 
-import { Book, BookLoansResponse } from '../../models';
+import { BookLoansSelectionItem, BookLoansResponse } from '../../models';
 import { bookLoansService } from '../api';
 
 export const bookLoansQueryKeys = {
@@ -15,7 +15,8 @@ export const bookLoansQueryOptions = {
   getSelection(feedUrl: string) {
     return queryOptions({
       queryKey: bookLoansQueryKeys.selection(feedUrl),
-      queryFn: (): Promise<Book[]> => bookLoansService.getSelection(feedUrl),
+      queryFn: (): Promise<BookLoansSelectionItem[]> =>
+        bookLoansService.getSelection(feedUrl),
     });
   },
 

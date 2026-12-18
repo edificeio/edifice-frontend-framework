@@ -1,12 +1,7 @@
 export * from './BookLoans';
 export * from './BookLoansContainer';
-export { default as BookLoansList } from './BookLoansList';
-export * from './BookLoansList';
-export { default as BookLoansChildren } from './BookLoansChildren';
-export * from './BookLoansChildren';
-export { default as BookLoansSelection } from './BookLoansSelection';
-export * from './BookLoansSelection';
-export { default as BookCard } from './BookCard';
-export * from './BookCard';
-export * from './hooks/useBookLoans';
-export * from './models';
+export type {
+  BookLoansSelectionItem,
+  BookLoansChild,
+  BookLoansItem,
+} from './models';

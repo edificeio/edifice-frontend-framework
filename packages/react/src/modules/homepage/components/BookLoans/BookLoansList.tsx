@@ -1,13 +1,14 @@
 import clsx from 'clsx';
+import dayjs from 'dayjs';
 import { useTranslation } from 'react-i18next';
 
 import { useDate } from '../../../../hooks';
 import { IconLibrary } from '../../../icons/components';
-import { BookLoan } from './models';
+import { BookLoansItem } from './models';
 
 export interface BookLoansListProps {
   /** Books currently borrowed by the user. */
-  loans: BookLoan[];
+  loans: BookLoansItem[];
 }
 
 /**
@@ -20,8 +21,6 @@ const BookLoansList = ({ loans }: BookLoansListProps) => {
 
   if (loans.length === 0) return null;
 
-  const now = Date.now();
-
   return (
     <section className="book-loans-section">
       <h4 className="book-loans-section-title">
@@ -29,8 +28,13 @@ const BookLoansList = ({ loans }: BookLoansListProps) => {
       </h4>
       <ul className="book-loans-section-list">
         {loans.map((loan) => {
+          // formatDate returns '' for an unparsable date; null is checked
+          // first because formatDate would format it as today.
+          const dueDate = loan.dueDate ? formatDate(loan.dueDate, 'DD/MM') : '';
+          // Compared by local day: a book due today is not overdue yet.
           const isOverdue =
-            loan.overdue ?? new Date(loan.dueDate).getTime() < now;
+            loan.overdue ??
+            (!!dueDate && dayjs(loan.dueDate).isBefore(dayjs(), 'day'));
 
           return (
             <li key={loan.id} className="book-loan">
@@ -53,15 +57,15 @@ const BookLoansList = ({ loans }: BookLoansListProps) => {
               )}
               <div className="book-loan-infos">
                 <span className="book-loan-title">{loan.title}</span>
-                <span
-                  className={clsx('book-loan-due', {
-                    'book-loan-due--overdue': isOverdue,
-                  })}
-                >
-                  {t('homepage.book-loans.loans.due-date', {
-                    date: formatDate(loan.dueDate, 'DD/MM'),
-                  })}
-                </span>
+                {dueDate && (
+                  <span
+                    className={clsx('book-loan-due', {
+                      'book-loan-due--overdue': isOverdue,
+                    })}
+                  >
+                    {t('homepage.book-loans.loans.due-date', { date: dueDate })}
+                  </span>
+                )}
               </div>
             </li>
           );

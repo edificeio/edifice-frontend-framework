@@ -1,4 +1,8 @@
-import { Book, ChildBookLoans, BookLoan } from '../models';
+import {
+  BookLoansSelectionItem,
+  BookLoansChild,
+  BookLoansItem,
+} from '../models';
 import {
   useBookLoansQuery,
   useBookLoansSelection,
@@ -13,15 +17,13 @@ export interface UseBookLoansProps {
 
 export interface UseBookLoansReturn {
   /** Books of the current selection. */
-  books: Book[];
+  books: BookLoansSelectionItem[];
   /** Books currently borrowed by the user. */
-  loans: BookLoan[];
+  loans: BookLoansItem[];
   /** Number of books borrowed by each child, when the user is a relative. */
-  childrenLoans: ChildBookLoans[];
+  childrenLoans: BookLoansChild[];
   /** Loading state of the selection and loans queries. */
   isLoading: boolean;
-  /** Error state of the selection query. */
-  selectionError: Error | null;
   /** Error state of the loans query. */
   loansError: Error | null;
 }
@@ -48,7 +50,6 @@ export const useBookLoans = ({
     loans: loansQuery.data?.loans ?? [],
     childrenLoans: loansQuery.data?.children ?? [],
     isLoading: selectionQuery.isLoading || loansQuery.isLoading,
-    selectionError: selectionQuery.error,
     loansError: loansQuery.error,
   };
 };

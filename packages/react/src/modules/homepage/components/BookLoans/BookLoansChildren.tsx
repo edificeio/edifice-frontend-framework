@@ -1,11 +1,11 @@
 import { useTranslation } from 'react-i18next';
 
 import { IconLibrary } from '../../../icons/components';
-import { ChildBookLoans } from './models';
+import { BookLoansChild } from './models';
 
 export interface BookLoansChildrenProps {
   /** Number of books borrowed by each child of the user. */
-  childrenLoans: ChildBookLoans[];
+  childrenLoans: BookLoansChild[];
 }
 
 /**

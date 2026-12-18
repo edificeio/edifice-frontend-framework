@@ -5,11 +5,11 @@ import { useTranslation } from 'react-i18next';
 import { Flex, IconButton } from '../../../../components';
 import { IconRafterLeft, IconRafterRight } from '../../../icons/components';
 import BookCard from './BookCard';
-import { Book } from './models';
+import { BookLoansSelectionItem } from './models';
 
 export interface BookLoansSelectionProps {
   /** Books of the current selection. */
-  books: Book[];
+  books: BookLoansSelectionItem[];
 }
 
 /**
@@ -65,6 +65,7 @@ const BookLoansSelection = ({ books }: BookLoansSelectionProps) => {
             variant="ghost"
             icon={<IconRafterLeft />}
             disabled={!canScrollPrev}
+            data-testid="book-loans-button-previous"
             onClick={() => handleScrollBy(-1)}
           />
           <IconButton
@@ -73,6 +74,7 @@ const BookLoansSelection = ({ books }: BookLoansSelectionProps) => {
             variant="ghost"
             icon={<IconRafterRight />}
             disabled={!canScrollNext}
+            data-testid="book-loans-button-next"
             onClick={() => handleScrollBy(1)}
           />
         </Flex>

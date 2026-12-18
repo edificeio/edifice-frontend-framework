@@ -1,9 +1,9 @@
 import { IconLibrary } from '../../../icons/components';
-import { Book } from './models';
+import { BookLoansSelectionItem } from './models';
 
 export interface BookCardProps {
   /** Book to display. */
-  book: Book;
+  book: BookLoansSelectionItem;
 }
 
 /**
@@ -39,7 +39,7 @@ const BookCard = ({ book }: BookCardProps) => {
         href={book.link}
         target="_blank"
         rel="noopener noreferrer"
-        aria-label={book.title}
+        data-testid="book-loans-book-link"
       >
         {content}
       </a>

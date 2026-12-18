@@ -40,7 +40,10 @@ export function BookLoansContainer({
     return (
       <HomeCard variant="primary" className="book-loans-card">
         <HomeCard.Header title={t('homepage.book-loans.title')} />
-        <HomeCard.Content className="book-loans-card-content">
+        <HomeCard.Content
+          className="book-loans-card-content"
+          data-testid="book-loans-loading"
+        >
           <TextSkeleton size="lg" />
           <TextSkeleton size="lg" />
           <TextSkeleton size="lg" />
