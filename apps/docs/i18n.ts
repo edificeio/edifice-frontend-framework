@@ -374,6 +374,22 @@ i18n.use(initReactI18next).init({
           'Retrouvez bientôt les dernières actualités liées à votre établissement içi.',
         'homepage.last-infos-list.see.more': 'Voir plus',
         'homepage.last-infos-list.title': 'Dernières actualités',
+        //----------------- BookLoans -----------------
+        'homepage.book-loans.title': 'Bibliothèque',
+        'homepage.book-loans.open-portal': 'Accéder à e-sidoc',
+        'homepage.book-loans.empty': 'Aucun prêt en cours.',
+        'homepage.book-loans.error':
+          'Vos prêts sont indisponibles pour le moment.',
+        'homepage.book-loans.loans.title': 'Mes prêts',
+        'homepage.book-loans.loans.due-date': 'À rendre avant le [[date]]',
+        'homepage.book-loans.children.title': 'Prêts de mes enfants',
+        'homepage.book-loans.children.loan': '[[number]] livre emprunté',
+        'homepage.book-loans.children.loans': '[[number]] livres empruntés',
+        'homepage.book-loans.children.overdue': '[[number]] en retard',
+        'homepage.book-loans.selection.title': 'Sélection du moment',
+        'homepage.book-loans.selection.previous': 'Précédent',
+        'homepage.book-loans.selection.next': 'Suivant',
+        //------------------------------------------------------
         //----------------- MessageFlashList -----------------
         'homepage.messageFlash.information': 'Information',
         'homepage.messageFlash.warning': 'Avertissement',
