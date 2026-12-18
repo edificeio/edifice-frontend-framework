@@ -106,5 +106,6 @@ Types to import: `ReportedContent`, `ReportReason` and `CasesExistPayload` (the 
 - **No request** while `paths` is empty, or when the user does not own the workflow right to report (`MODERATION_CREATE_WORKFLOW`), or while this right is loading.
 - **`data` stays `undefined` without a request**: show a loader with `isFetching`, not `isPending`, or it would spin forever for users without the right.
 - **Same paths in another order**: same query, no new request.
+- **When the list changes** (pagination, infinite scroll, new message), `data` keeps the previous answer until the new one arrives, so the contents already known stay marked as reported. Meanwhile `isPlaceholderData` is `true` and the new paths are missing from the `Map`.
 - **Refreshed after a report** made with the report modal, also on an "already reported" answer, for the queries of the same `module` only.
 - **Errors show no toast** (400, 403, 502…): read `isError` if needed.

@@ -152,6 +152,19 @@ describe('useHasReported', () => {
     expect(casesExist).toHaveBeenCalledTimes(1);
   });
 
+  it('keeps the previous answer while a grown list is loading', async () => {
+    const { result, rerender } = check(['/a']);
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    casesExist.mockReturnValue(new Promise(() => {}));
+
+    rerender({ paths: ['/a', '/c'] });
+
+    await waitFor(() => expect(casesExist).toHaveBeenCalledTimes(2));
+    expect(result.current.isPlaceholderData).toBe(true);
+    expect(result.current.data?.get('/a')?.exists).toBe(true);
+    expect(result.current.data?.get('/c')).toBeUndefined();
+  });
+
   it('exposes the error without a toast', async () => {
     casesExist.mockRejectedValue(new ModerationApiError(502));
 

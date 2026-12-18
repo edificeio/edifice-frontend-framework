@@ -1,4 +1,9 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useHasWorkflow, useToast } from '../../../../hooks';
 import { MODERATION_CREATE_WORKFLOW } from '../../constants';
@@ -18,6 +23,9 @@ export const moderationQueryKeys = {
  * Call it once per list: each call is one request. No request while the
  * list is empty or the user is not allowed to report. Refreshed after a
  * report made with the report modal. Errors show no toast.
+ * When the list changes (pagination, new message), the previous answer stays
+ * in `data` until the new one arrives (`isPlaceholderData` is then true):
+ * new paths are missing from it meanwhile.
  */
 export const useHasReported = ({ module, paths }: CasesExistPayload) => {
   const canReport = useHasWorkflow(MODERATION_CREATE_WORKFLOW) === true;
@@ -26,6 +34,8 @@ export const useHasReported = ({ module, paths }: CasesExistPayload) => {
     queryKey: moderationQueryKeys.exists(module, paths),
     queryFn: () => moderationService.casesExist({ module, paths }),
     enabled: canReport && paths.length > 0,
+    // A grown list keeps showing what is already known while it loads.
+    placeholderData: keepPreviousData,
     retry: false,
   });
 };
