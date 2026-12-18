@@ -15,21 +15,23 @@ export interface BookCardProps {
 const BookCard = ({ book, index }: BookCardProps) => {
   const content = (
     <>
-      <div className="book-card-cover">
+      <div className="book-card__cover">
         {book.cover ? (
           <img
             src={book.cover}
             alt=""
             loading="lazy"
-            className="book-card-cover-image"
+            className="book-card__cover-image"
           />
         ) : (
           <IconLibrary width={32} height={32} aria-hidden="true" />
         )}
       </div>
-      <div className="book-card-caption">
-        <span className="book-card-title">{book.title}</span>
-        {book.author && <span className="book-card-author">{book.author}</span>}
+      <div className="book-card__caption">
+        <span className="book-card__title">{book.title}</span>
+        {book.author && (
+          <span className="book-card__author">{book.author}</span>
+        )}
       </div>
     </>
   );

@@ -90,7 +90,7 @@ describe('BookLoansList', () => {
     render(<BookLoans loans={loans} books={books} />);
 
     expect(screen.getByText('À rendre avant le 30/04')).not.toHaveClass(
-      'book-loan-due--overdue',
+      'book-loan__due--overdue',
     );
   });
 
@@ -103,7 +103,7 @@ describe('BookLoansList', () => {
     );
 
     expect(screen.getByText('À rendre avant le 15/01')).toHaveClass(
-      'book-loan-due--overdue',
+      'book-loan__due--overdue',
     );
   });
 
@@ -124,7 +124,7 @@ describe('BookLoansList', () => {
 
     expect(
       screen.getByText(`À rendre avant le ${today.format('DD/MM')}`),
-    ).not.toHaveClass('book-loan-due--overdue');
+    ).not.toHaveClass('book-loan__due--overdue');
   });
 
   it('highlights a loan the library states as overdue', () => {
@@ -138,7 +138,7 @@ describe('BookLoansList', () => {
     );
 
     expect(screen.getByText('À rendre avant le 15/01')).toHaveClass(
-      'book-loan-due--overdue',
+      'book-loan__due--overdue',
     );
   });
 

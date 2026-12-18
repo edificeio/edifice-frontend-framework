@@ -21,11 +21,11 @@ const BookLoansList = ({ loans }: BookLoansListProps) => {
   if (loans.length === 0) return null;
 
   return (
-    <section className="book-loans-section">
-      <h4 className="book-loans-section-title">
+    <section className="book-loans__section">
+      <h4 className="book-loans__heading">
         {t('homepage.book-loans.loans.title')}
       </h4>
-      <ul className="book-loans-section-list">
+      <ul className="book-loans__section-list">
         {loans.map((loan) => {
           // formatDate returns '' for an unparsable date; null is checked
           // first because formatDate would format it as today.
@@ -46,22 +46,22 @@ const BookLoansList = ({ loans }: BookLoansListProps) => {
                   width={40}
                   height={40}
                   loading="lazy"
-                  className="book-loan-cover"
+                  className="book-loan__cover"
                 />
               ) : (
                 <div
-                  className="book-loan-cover book-loan-cover--placeholder"
+                  className="book-loan__cover book-loan__cover--placeholder"
                   aria-hidden="true"
                 >
                   <IconLibrary width={20} height={20} />
                 </div>
               )}
-              <div className="book-loan-infos">
-                <span className="book-loan-title">{loan.title}</span>
+              <div className="book-loan__infos">
+                <span className="book-loan__title">{loan.title}</span>
                 {dueDate && (
                   <span
-                    className={clsx('book-loan-due', {
-                      'book-loan-due--overdue': isOverdue,
+                    className={clsx('book-loan__due', {
+                      'book-loan__due--overdue': isOverdue,
                     })}
                   >
                     {t('homepage.book-loans.loans.due-date', { date: dueDate })}

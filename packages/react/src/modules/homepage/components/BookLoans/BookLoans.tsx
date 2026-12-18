@@ -47,7 +47,7 @@ export function BookLoans({
     !childrenLoans.some((child) => child.loansCount > 0);
 
   return (
-    <HomeCard variant="primary" className="book-loans-card">
+    <HomeCard variant="primary" className="book-loans">
       <HomeCard.Header
         title={t('homepage.book-loans.title')}
         actionLabel={t('homepage.book-loans.open-portal')}
@@ -55,12 +55,9 @@ export function BookLoans({
         actionRightIcon={<IconExternalLink />}
         actionProps={{ 'data-testid': 'book-loans-button-open-portal' }}
       />
-      <HomeCard.Content className="book-loans-card-content">
+      <HomeCard.Content className="book-loans__content">
         {hasLoansError && (
-          <p
-            className="book-loans-card-empty"
-            data-testid="book-loans-label-error"
-          >
+          <p className="book-loans__empty" data-testid="book-loans-label-error">
             {t('homepage.book-loans.error')}
           </p>
         )}
@@ -68,10 +65,7 @@ export function BookLoans({
         <BookLoansChildren childrenLoans={childrenLoans} />
         <BookLoansSelection books={books} />
         {isEmpty && !hasLoansError && (
-          <p
-            className="book-loans-card-empty"
-            data-testid="book-loans-label-empty"
-          >
+          <p className="book-loans__empty" data-testid="book-loans-label-empty">
             {t('homepage.book-loans.empty')}
           </p>
         )}

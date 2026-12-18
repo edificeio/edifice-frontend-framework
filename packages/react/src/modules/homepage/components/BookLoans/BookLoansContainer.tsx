@@ -38,10 +38,10 @@ export function BookLoansContainer({
 
   if (isLoading) {
     return (
-      <HomeCard variant="primary" className="book-loans-card">
+      <HomeCard variant="primary" className="book-loans">
         <HomeCard.Header title={t('homepage.book-loans.title')} />
         <HomeCard.Content
-          className="book-loans-card-content"
+          className="book-loans__content"
           data-testid="book-loans-label-loading"
         >
           <TextSkeleton size="lg" />

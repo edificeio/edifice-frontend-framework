@@ -21,22 +21,22 @@ const BookLoansChildren = ({ childrenLoans }: BookLoansChildrenProps) => {
   if (borrowers.length === 0) return null;
 
   return (
-    <section className="book-loans-section">
-      <h4 className="book-loans-section-title">
+    <section className="book-loans__section">
+      <h4 className="book-loans__heading">
         {t('homepage.book-loans.children.title')}
       </h4>
-      <ul className="book-loans-section-list">
+      <ul className="book-loans__section-list">
         {borrowers.map((child) => (
           <li key={child.id} className="book-loan">
             <div
-              className="book-loan-cover book-loan-cover--placeholder"
+              className="book-loan__cover book-loan__cover--placeholder"
               aria-hidden="true"
             >
               <IconLibrary width={20} height={20} />
             </div>
-            <div className="book-loan-infos">
-              <span className="book-loan-title">{child.firstName}</span>
-              <span className="book-loan-count">
+            <div className="book-loan__infos">
+              <span className="book-loan__title">{child.firstName}</span>
+              <span className="book-loan__count">
                 {child.loansCount > 1
                   ? t('homepage.book-loans.children.loans', {
                       number: child.loansCount,
@@ -46,7 +46,7 @@ const BookLoansChildren = ({ childrenLoans }: BookLoansChildrenProps) => {
                     })}
               </span>
               {child.overdueCount > 0 && (
-                <span className="book-loan-count book-loan-count--overdue">
+                <span className="book-loan__count book-loan__count--overdue">
                   {t('homepage.book-loans.children.overdue', {
                     number: child.overdueCount,
                   })}

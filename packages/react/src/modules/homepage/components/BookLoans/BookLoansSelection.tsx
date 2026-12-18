@@ -53,14 +53,14 @@ const BookLoansSelection = ({ books }: BookLoansSelectionProps) => {
   if (books.length === 0) return null;
 
   return (
-    <section className="book-loans-selection">
+    <section className="book-loans__selection">
       <Flex
         align="center"
         justify="between"
         gap="8"
-        className="book-loans-selection-header"
+        className="book-loans__selection-header"
       >
-        <h4 className="book-loans-selection-title">
+        <h4 className="book-loans__heading">
           {t('homepage.book-loans.selection.title')}
         </h4>
         <Flex align="center" gap="4">
@@ -87,11 +87,11 @@ const BookLoansSelection = ({ books }: BookLoansSelectionProps) => {
 
       <ul
         ref={scrollerRef}
-        className="book-loans-selection-scroller"
+        className="book-loans__selection-scroller"
         onScroll={updateScrollState}
       >
         {books.map((book, index) => (
-          <li key={book.id} className="book-loans-selection-item">
+          <li key={book.id} className="book-loans__selection-item">
             <BookCard book={book} index={index} />
           </li>
         ))}
