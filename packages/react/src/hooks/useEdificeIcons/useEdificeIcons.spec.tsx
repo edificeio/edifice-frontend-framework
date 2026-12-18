@@ -116,5 +116,17 @@ describe('useEdificeIcons', () => {
         'ic-widget-calendar',
       );
     });
+
+    it('maps the cantine widget to its ode-bootstrap icon', () => {
+      const { result } = renderHook(() => useEdificeIcons());
+
+      const widget = {
+        platformConf: { name: 'cantine-widget' },
+      } as unknown as IWidget;
+
+      expect(result.current.getWidgetIconClass(widget)).toBe(
+        'ic-widget-cantine',
+      );
+    });
   });
 });
