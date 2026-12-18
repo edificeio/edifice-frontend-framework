@@ -1,7 +1,7 @@
 @use '../themes/configs/primitives' as *;
 @use '../themes/configs/breakpoints' as medias;
 // ==========================================================================
-// PageLayout — Page layout with optional sidebars, breadcrumb & overlay
+// PageLayout — Page layout with optional sidebars, app header & overlay
 // ==========================================================================
 .pagelayout {
   --pagelayout-headerheight: 5.8rem;
@@ -24,8 +24,22 @@
 
   // --- Grid area assignments ---
 
-  &-breadcrumb {
-    grid-area: breadcrumb;
+  &__appheader {
+    grid-area: appheader;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--primitive-spacer-12) var(--primitive-spacer-24);
+    padding: var(--primitive-spacer-16);
+    border-bottom: 1px solid var(--primitive-grey-300);
+    background: $white;
+  }
+
+  &__appheader-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--primitive-spacer-12);
+    margin-inline-start: auto;
   }
 
   &-sidebarleft {
@@ -223,11 +237,11 @@
 // ==========================================================================
 // Variant: centered (default)
 // Sidebars + content centered within a max-width container.
-// Breadcrumb is outside mainarea → full container width.
+// App header is outside mainarea → full container width.
 // ==========================================================================
 
 .pagelayout-centered {
-  .pagelayout-breadcrumb,
+  .pagelayout__appheader,
   .pagelayout-mainarea {
     max-width: 136rem;
     margin-inline: auto;
@@ -238,22 +252,22 @@
 // ==========================================================================
 // Variant: fullpage
 // Sidebars extend to screen edges, content centered.
-// Breadcrumb is inside mainarea → scoped to content column.
+// App header is inside mainarea → scoped to content column.
 // ==========================================================================
 
 .pagelayout-fullpage .pagelayout-mainarea {
   transition: grid-template-columns 0.3s ease-in-out;
 
-  // Override grid-template to include breadcrumb row
+  // Override grid-template to include app header row
 
   grid-template-areas:
-    'breadcrumb'
+    'appheader'
     'content';
 
   &.has-both-sidebars {
     grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr);
     grid-template-areas:
-      'breadcrumb  breadcrumb breadcrumb  '
+      'appheader   appheader  appheader   '
       'sidebarLeft content    sidebarRight';
   }
 
@@ -261,13 +275,13 @@
   &.has-left-sidebar-only {
     grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 0fr);
     grid-template-areas:
-      'breadcrumb  breadcrumb breadcrumb  '
+      'appheader   appheader  appheader   '
       'sidebarLeft content    sidebarRight';
   }
 
   &.has-right-sidebar-only {
     grid-template-areas:
-      'breadcrumb .            '
+      'appheader  .           '
       'content    sidebarRight';
   }
 
@@ -285,13 +299,13 @@
   }
 }
 
-// In fullpage + columns mode: breadcrumb row auto, content row fills remaining height
+// In fullpage + columns mode: app header row auto, content row fills remaining height
 .pagelayout-fullpage.pagelayout-scroll-columns .pagelayout-mainarea {
   grid-template-rows: auto 1fr;
 }
 
 // ==========================================================================
-// Scroll mode: page — normal page scroll, breadcrumb becomes sticky
+// Scroll mode: page — normal page scroll, app header becomes sticky
 // ==========================================================================
 
 .pagelayout-scroll-page {
@@ -303,17 +317,16 @@
     display: none;
   }
 
-  .pagelayout-breadcrumb {
+  .pagelayout__appheader {
     position: sticky;
     top: 0;
     z-index: 200;
-    background: $white;
   }
 }
 
 // ==========================================================================
 // Responsive — single-column stack below md (768px)
-// Order: header · breadcrumb · sidebarLeft · content · sidebarRight
+// Order: header · app header · sidebarLeft · content · sidebarRight
 // ==========================================================================
 
 @include medias.respond-below('tablet') {
@@ -328,6 +341,17 @@
 
   .pagelayout-content {
     --pagelayout-content-padding-x: var(--primitive-spacer-16);
+  }
+
+  .pagelayout__appheader {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--primitive-spacer-12);
+    padding-block: var(--primitive-spacer-8);
+  }
+
+  .pagelayout__appheader-actions {
+    justify-content: flex-end;
   }
 
   .pagelayout-overlay,
@@ -383,7 +407,7 @@
   .pagelayout-fullpage.pagelayout-scroll-columns .pagelayout-mainarea {
     grid-template: 1fr / minmax(0, 1fr);
     grid-template-areas:
-      'breadcrumb'
+      'appheader'
       'sidebarLeft'
       'content'
       'sidebarRight';

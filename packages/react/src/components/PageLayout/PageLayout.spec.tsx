@@ -250,11 +250,11 @@ describe('PageLayout', () => {
     });
   });
 
-  describe('breadcrumb placement', () => {
+  describe('app header placement', () => {
     it('sits outside the main area in centered mode', () => {
       render(
         <PageLayout>
-          <PageLayout.Breadcrumb>crumbs</PageLayout.Breadcrumb>
+          <PageLayout.AppHeader>crumbs</PageLayout.AppHeader>
           <PageLayout.Content>content</PageLayout.Content>
         </PageLayout>,
       );
@@ -266,12 +266,40 @@ describe('PageLayout', () => {
     it('sits inside the main area in fullpage mode', () => {
       render(
         <PageLayout variant="fullpage">
-          <PageLayout.Breadcrumb>crumbs</PageLayout.Breadcrumb>
+          <PageLayout.AppHeader>crumbs</PageLayout.AppHeader>
           <PageLayout.Content>content</PageLayout.Content>
         </PageLayout>,
       );
 
       expect(mainArea()).toContainElement(screen.getByText('crumbs'));
+    });
+  });
+
+  describe('app header actions', () => {
+    it('renders the actions returned by render', () => {
+      render(
+        <PageLayout>
+          <PageLayout.AppHeader render={() => <button>action</button>}>
+            crumbs
+          </PageLayout.AppHeader>
+        </PageLayout>,
+      );
+
+      expect(
+        screen.getByRole('button', { name: 'action' }),
+      ).toBeInTheDocument();
+    });
+
+    it('renders no actions container without render', () => {
+      const { container } = render(
+        <PageLayout>
+          <PageLayout.AppHeader>crumbs</PageLayout.AppHeader>
+        </PageLayout>,
+      );
+
+      expect(
+        container.querySelector('.pagelayout__appheader-actions'),
+      ).not.toBeInTheDocument();
     });
   });
 

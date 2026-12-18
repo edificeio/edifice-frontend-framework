@@ -17,7 +17,7 @@ import { useCantoo } from '../../hooks/useCantoo';
 import { useCookiesConsent } from '../../hooks/useCookiesConsent';
 import { useToast } from '../../hooks/useToast';
 import { ButtonBeta as Button } from '../ButtonBeta';
-import PageLayoutBreadcrumb from './components/PageLayoutBreadcrumb';
+import PageLayoutAppHeader from './components/PageLayoutAppHeader';
 import PageLayoutContent from './components/PageLayoutContent';
 import PageLayoutHeader from './components/PageLayoutHeader';
 import PageLayoutHelpZone from './components/PageLayoutHelpZone';
@@ -39,7 +39,7 @@ export interface PageLayoutProps extends ComponentPropsWithoutRef<'div'> {
   /** Add a gap between sidebars and content */
   withGap?: boolean;
   /** Scroll mode: "columns" — each column scrolls independently (header not fixed),
-   * "page" — normal page scroll with sticky breadcrumb (header not fixed) */
+   * "page" — normal page scroll with sticky app header (header not fixed) */
   scrollMode?: PageLayoutScrollMode;
   /** Disable padding on specific columns */
   noPadding?: NoPaddingConfig;
@@ -69,7 +69,7 @@ function flattenFragments(children: ReactNode, keyPrefix = ''): ReactNode[] {
 function analyzeChildren(children: ReactNode) {
   let hasLeftSidebar = false;
   let hasRightSidebar = false;
-  let breadcrumb: ReactNode = null;
+  let appHeader: ReactNode = null;
   let overlay: ReactNode = null;
   let helpZone: ReactNode = null;
   const headerChildren: ReactNode[] = [];
@@ -82,8 +82,8 @@ function analyzeChildren(children: ReactNode) {
       case PageLayoutHeader:
         headerChildren.push(child);
         break;
-      case PageLayoutBreadcrumb:
-        breadcrumb = child;
+      case PageLayoutAppHeader:
+        appHeader = child;
         break;
       case PageLayoutOverlay:
         overlay = child;
@@ -111,7 +111,7 @@ function analyzeChildren(children: ReactNode) {
   return {
     hasLeftSidebar,
     hasRightSidebar,
-    breadcrumb,
+    appHeader,
     overlay,
     helpZone,
     headerChildren,
@@ -148,7 +148,7 @@ const Root = ({
   const {
     hasLeftSidebar,
     hasRightSidebar,
-    breadcrumb,
+    appHeader,
     overlay,
     helpZone,
     headerChildren,
@@ -182,12 +182,12 @@ const Root = ({
           <div className="pagelayout-headerspacer" />
         )}
 
-        {/* In centered mode, breadcrumb is outside main-area (full container width) */}
-        {!isFullpage && breadcrumb}
+        {/* In centered mode, app header is outside main-area (full container width) */}
+        {!isFullpage && appHeader}
 
         <div className={mainAreaClasses}>
-          {/* In fullpage mode, breadcrumb is inside main-area (content column width) */}
-          {isFullpage && breadcrumb}
+          {/* In fullpage mode, app header is inside main-area (content column width) */}
+          {isFullpage && appHeader}
           {mainChildren}
         </div>
 
@@ -220,7 +220,7 @@ Root.displayName = 'PageLayout';
 
 const PageLayout = Object.assign(Root, {
   Header: PageLayoutHeader,
-  Breadcrumb: PageLayoutBreadcrumb,
+  AppHeader: PageLayoutAppHeader,
   SidebarLeft: PageLayoutSidebarLeft,
   Content: PageLayoutContent,
   SidebarRight: PageLayoutSidebarRight,
