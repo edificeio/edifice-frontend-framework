@@ -2,11 +2,12 @@ import React, { useState } from 'react';
 
 import { Meta, StoryObj } from '@storybook/react-vite';
 
+import { IconOptions } from '../../modules/icons/components';
 import { LastInfosList } from '../../modules/homepage/components/LastInfos';
 import type { LastInfosProps } from '../../modules/homepage/components/LastInfos/LastInfos';
-import AppHeader from '../AppHeader/AppHeader';
 import Breadcrumb from '../Breadcrumb/Breadcrumb';
 import { Button } from '../Button';
+import { ButtonBeta } from '../ButtonBeta';
 import { useOverlay } from './hook/useOverlay';
 import PageLayout from './PageLayout';
 
@@ -62,11 +63,21 @@ export default meta;
 type Story = StoryObj<typeof PageLayout>;
 
 const appHeaderExample = (
-  <div style={{ overflow: 'hidden' }}>
-    <AppHeader render={() => <Button>Action</Button>}>
-      <Breadcrumb app={blogApp} name="Mon article" />
-    </AppHeader>
-  </div>
+  <PageLayout.AppHeader
+    render={() => (
+      <>
+        <ButtonBeta variant="outline">Secondaire</ButtonBeta>
+        <ButtonBeta>Principale</ButtonBeta>
+        <ButtonBeta
+          variant="outline"
+          leftIcon={<IconOptions title="Options" />}
+          aria-label="Options"
+        />
+      </>
+    )}
+  >
+    <Breadcrumb app={blogApp} name="Mon article" />
+  </PageLayout.AppHeader>
 );
 
 // ==========================================================================
@@ -135,11 +146,11 @@ export const BaseWithHelpZone: Story = {
   ),
 };
 
-export const WithBreadcrumb: Story = {
+export const WithAppHeader: Story = {
   render: (args) => (
     <PageLayout {...args}>
       <PageLayout.Header />
-      <PageLayout.Breadcrumb>{appHeaderExample}</PageLayout.Breadcrumb>
+      {appHeaderExample}
       <PageLayout.Content style={colStyle('content')}>
         <div style={innerStyle('content')}>Content with breadcrumb</div>
       </PageLayout.Content>
@@ -151,7 +162,7 @@ export const WithLeftSidebarOnly: Story = {
   render: (args) => (
     <PageLayout {...args}>
       <PageLayout.Header />
-      <PageLayout.Breadcrumb>{appHeaderExample}</PageLayout.Breadcrumb>
+      {appHeaderExample}
       <PageLayout.SidebarLeft style={colStyle('sidebarLeft')}>
         <div style={innerStyle('sidebarLeft')}>Sidebar Left (33%)</div>
       </PageLayout.SidebarLeft>
@@ -166,7 +177,7 @@ export const WithRightSidebarOnly: Story = {
   render: (args) => (
     <PageLayout {...args}>
       <PageLayout.Header />
-      <PageLayout.Breadcrumb>{appHeaderExample}</PageLayout.Breadcrumb>
+      {appHeaderExample}
       <PageLayout.Content style={colStyle('content')}>
         <div style={innerStyle('content')}>Content (66%)</div>
       </PageLayout.Content>
@@ -181,7 +192,7 @@ export const WithBothSidebars: Story = {
   render: (args) => (
     <PageLayout {...args}>
       <PageLayout.Header />
-      <PageLayout.Breadcrumb>{appHeaderExample}</PageLayout.Breadcrumb>
+      {appHeaderExample}
       <PageLayout.SidebarLeft style={colStyle('sidebarLeft')}>
         <div style={innerStyle('sidebarLeft')}>Sidebar Left (25%)</div>
       </PageLayout.SidebarLeft>
@@ -207,7 +218,7 @@ export const NoPaddingContent: Story = {
   render: (args) => (
     <PageLayout noPadding={{ content: true }} {...args}>
       <PageLayout.Header />
-      <PageLayout.Breadcrumb>{appHeaderExample}</PageLayout.Breadcrumb>
+      {appHeaderExample}
       <PageLayout.SidebarLeft style={colStyle('sidebarLeft')}>
         <div style={innerStyle('sidebarLeft')}>
           sidebar-left · padding: 2.4rem
@@ -235,7 +246,7 @@ export const NoPaddingAll: Story = {
       {...args}
     >
       <PageLayout.Header />
-      <PageLayout.Breadcrumb>{appHeaderExample}</PageLayout.Breadcrumb>
+      {appHeaderExample}
       <PageLayout.SidebarLeft style={colStyle('sidebarLeft')}>
         <div style={innerStyle('sidebarLeft')}>sidebar-left · noPadding</div>
       </PageLayout.SidebarLeft>
@@ -253,7 +264,7 @@ export const WithGap: Story = {
   render: (args) => (
     <PageLayout withGap {...args}>
       <PageLayout.Header />
-      <PageLayout.Breadcrumb>{appHeaderExample}</PageLayout.Breadcrumb>
+      {appHeaderExample}
       <PageLayout.SidebarLeft style={colStyle('sidebarLeft')}>
         <div style={innerStyle('sidebarLeft')}>Sidebar Left</div>
       </PageLayout.SidebarLeft>
@@ -275,7 +286,7 @@ export const FullpageWithBothSidebars: Story = {
   render: () => (
     <PageLayout variant="fullpage">
       <PageLayout.Header />
-      <PageLayout.Breadcrumb>{appHeaderExample}</PageLayout.Breadcrumb>
+      {appHeaderExample}
       <PageLayout.SidebarLeft style={colStyle('sidebarLeft')}>
         <div style={innerStyle('sidebarLeft')}>Sidebar Left (edge-to-edge)</div>
       </PageLayout.SidebarLeft>
@@ -295,7 +306,7 @@ export const FullpageWithLeftSidebarOnly: Story = {
   render: () => (
     <PageLayout variant="fullpage">
       <PageLayout.Header />
-      <PageLayout.Breadcrumb>{appHeaderExample}</PageLayout.Breadcrumb>
+      {appHeaderExample}
       <PageLayout.SidebarLeft style={colStyle('sidebarLeft')}>
         <div style={innerStyle('sidebarLeft')}>Sidebar Left (edge-to-edge)</div>
       </PageLayout.SidebarLeft>
@@ -317,7 +328,7 @@ export const FullpageDynamicRightSidebar: Story = {
     return (
       <PageLayout variant="fullpage">
         <PageLayout.Header />
-        <PageLayout.Breadcrumb>{appHeaderExample}</PageLayout.Breadcrumb>
+        {appHeaderExample}
         <PageLayout.SidebarLeft style={colStyle('sidebarLeft')}>
           <div style={innerStyle('sidebarLeft')}>Sidebar Left</div>
         </PageLayout.SidebarLeft>
@@ -350,7 +361,7 @@ export const OverlayWithoutBackdrop: Story = {
     return (
       <PageLayout {...args}>
         <PageLayout.Header />
-        <PageLayout.Breadcrumb>{appHeaderExample}</PageLayout.Breadcrumb>
+        {appHeaderExample}
         <PageLayout.SidebarLeft style={colStyle('sidebarLeft')}>
           <div style={innerStyle('sidebarLeft')}>Sidebar Left</div>
         </PageLayout.SidebarLeft>
@@ -385,7 +396,7 @@ export const OverlayWithBackdrop: Story = {
     return (
       <PageLayout {...args}>
         <PageLayout.Header />
-        <PageLayout.Breadcrumb>{appHeaderExample}</PageLayout.Breadcrumb>
+        {appHeaderExample}
         <PageLayout.SidebarLeft style={colStyle('sidebarLeft')}>
           <div style={innerStyle('sidebarLeft')}>Sidebar Left</div>
         </PageLayout.SidebarLeft>
@@ -420,7 +431,7 @@ export const OverlayWithCloseButton: Story = {
     return (
       <PageLayout {...args}>
         <PageLayout.Header />
-        <PageLayout.Breadcrumb>{appHeaderExample}</PageLayout.Breadcrumb>
+        {appHeaderExample}
         <PageLayout.SidebarLeft style={colStyle('sidebarLeft')}>
           <div style={innerStyle('sidebarLeft')}>Sidebar Left</div>
         </PageLayout.SidebarLeft>
@@ -467,7 +478,7 @@ export const ScrollModeColumns: Story = {
   render: (args) => (
     <PageLayout {...args} scrollMode="columns">
       <PageLayout.Header />
-      <PageLayout.Breadcrumb>{appHeaderExample}</PageLayout.Breadcrumb>
+      {appHeaderExample}
       <PageLayout.SidebarLeft style={colStyle('sidebarLeft')}>
         <div style={innerStyle('sidebarLeft', { minHeight: '150vh' })}>
           Sidebar Left — scroll indépendant
@@ -491,7 +502,7 @@ export const ScrollModePage: Story = {
   render: (args) => (
     <PageLayout {...args} scrollMode="page">
       <PageLayout.Header />
-      <PageLayout.Breadcrumb>{appHeaderExample}</PageLayout.Breadcrumb>
+      {appHeaderExample}
       <PageLayout.SidebarLeft style={colStyle('sidebarLeft')}>
         <div style={innerStyle('sidebarLeft')}>Sidebar Left</div>
       </PageLayout.SidebarLeft>
@@ -567,7 +578,7 @@ export const RegressionSidebarCarouselOverflowMobile: Story = {
   render: (args) => (
     <PageLayout {...args}>
       <PageLayout.Header />
-      <PageLayout.Breadcrumb>{appHeaderExample}</PageLayout.Breadcrumb>
+      {appHeaderExample}
       <PageLayout.SidebarLeft>
         <LastInfosList infos={mockLastInfos} />
       </PageLayout.SidebarLeft>
