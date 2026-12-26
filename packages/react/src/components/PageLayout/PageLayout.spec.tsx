@@ -2,10 +2,19 @@ import { act, render, screen } from '~/setup';
 import PageLayout from './PageLayout';
 import { useOverlayStore } from './store/overlayStore';
 
-const { HelpZoneContainer, useCantoo } = vi.hoisted(() => ({
-  HelpZoneContainer: vi.fn(() => null),
-  useCantoo: vi.fn(() => null),
-}));
+const { HelpZone, useCantoo, useUiOverride, useZendeskGuide } = vi.hoisted(
+  () => ({
+    HelpZone: vi.fn(() => null),
+    useCantoo: vi.fn(() => null),
+    useUiOverride: vi.fn<(key: string) => { variant: string } | undefined>(),
+    useZendeskGuide: vi.fn(() => ({
+      isReady: true,
+      isOpen: false,
+      open: vi.fn(),
+      close: vi.fn(),
+    })),
+  }),
+);
 
 vi.mock('../../hooks/useCantoo', () => ({ useCantoo }));
 
@@ -20,11 +29,11 @@ vi.mock('../../modules/homepage/components/Header/Header', () => ({
   default: () => <div data-testid="default-header" />,
 }));
 
-// HelpZoneContainer pulls in useZendeskGuide (network call, several
-// providers); the layout itself is what is under test here.
-vi.mock('../../modules/HelpZone/HelpZoneContainer', () => ({
-  HelpZoneContainer,
-}));
+// useZendeskGuide makes a network call and needs several providers; the
+// layout itself is what is under test here.
+vi.mock('../../hooks/useZendeskGuide', () => ({ useZendeskGuide }));
+vi.mock('../../hooks/useUiOverride', () => ({ useUiOverride }));
+vi.mock('../../modules/HelpZone/HelpZone', () => ({ default: HelpZone }));
 
 const root = () => document.querySelector('.pagelayout');
 const mainArea = () => document.querySelector('.pagelayout-mainarea');
@@ -465,9 +474,9 @@ describe('PageLayout', () => {
 
   describe('HelpZone slot', () => {
     it('renders nothing and does not crash without EdificeClientProvider when opted out', () => {
-      // No mock for useEdificeClient/useUser in this file: if HelpZoneContainer
-      // were rendered unconditionally, this would throw ("Cannot be used
-      // outside of EdificeClientProvider").
+      // No mock for useEdificeClient/useUser in this file: if the slot were
+      // rendered unconditionally, the support widget would throw ("Cannot be
+      // used outside of EdificeClientProvider").
       render(
         <PageLayout>
           <PageLayout.Content>content</PageLayout.Content>
@@ -475,10 +484,12 @@ describe('PageLayout', () => {
       );
 
       expect(root()).toBeInTheDocument();
-      expect(HelpZoneContainer).not.toHaveBeenCalled();
+      expect(useZendeskGuide).not.toHaveBeenCalled();
+      expect(HelpZone).not.toHaveBeenCalled();
     });
 
-    it('renders the help zone when opted in via PageLayout.HelpZone', () => {
+    it('renders the help zone where the platform opts in to it', () => {
+      useUiOverride.mockReturnValue({ variant: 'edifice-in-product' });
       render(
         <PageLayout>
           <PageLayout.Content>content</PageLayout.Content>
@@ -486,7 +497,21 @@ describe('PageLayout', () => {
         </PageLayout>,
       );
 
-      expect(HelpZoneContainer).toHaveBeenCalled();
+      expect(useUiOverride).toHaveBeenCalledWith('layout.helpzone');
+      expect(HelpZone).toHaveBeenCalled();
+    });
+
+    it('keeps the support widget launcher where the platform does not opt in', () => {
+      useUiOverride.mockReturnValue(undefined);
+      render(
+        <PageLayout>
+          <PageLayout.Content>content</PageLayout.Content>
+          <PageLayout.HelpZone />
+        </PageLayout>,
+      );
+
+      expect(useZendeskGuide).toHaveBeenCalled();
+      expect(HelpZone).not.toHaveBeenCalled();
     });
   });
 });

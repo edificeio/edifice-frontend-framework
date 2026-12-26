@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 
 import { Meta, StoryObj } from '@storybook/react-vite';
+import { http, HttpResponse } from 'msw';
 
 import { LastInfosList } from '../../modules/homepage/components/LastInfos';
 import type { LastInfosProps } from '../../modules/homepage/components/LastInfos/LastInfos';
@@ -123,7 +124,45 @@ export const Base: Story = {
   ),
 };
 
+/**
+ * `PageLayout.HelpZone` shows the Edifice help zone only where the platform
+ * theme-conf registers `uiOverrides: { 'layout.helpzone': 'edifice-in-product' }`,
+ * like `Layout`: elsewhere it only loads the support widget launcher. Both
+ * `/theme` routes are repeated, the merge replacing the whole `theme` key
+ * (see `Layout.stories.tsx`).
+ */
 export const BaseWithHelpZone: Story = {
+  parameters: {
+    msw: {
+      handlers: {
+        theme: [
+          http.get('/theme', () =>
+            HttpResponse.json({
+              template: '/public/template/portal.html',
+              logoutCallback: '',
+              skin: '/assets/skins/default/',
+              themeName: 'cg77',
+              skinName: 'default',
+            }),
+          ),
+          http.get('/assets/theme-conf.js', () =>
+            HttpResponse.json({
+              overriding: [
+                {
+                  parent: 'theme-open-ent',
+                  child: 'cg77',
+                  skins: ['default', 'dyslexic'],
+                  help: '/help-2d',
+                  bootstrapVersion: 'ode-bootstrap-one',
+                  uiOverrides: { 'layout.helpzone': 'edifice-in-product' },
+                },
+              ],
+            }),
+          ),
+        ],
+      },
+    },
+  },
   render: (args) => (
     <PageLayout {...args}>
       <PageLayout.Header />
