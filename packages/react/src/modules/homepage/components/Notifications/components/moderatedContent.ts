@@ -6,12 +6,18 @@ import { getAppCodeAndI18nKey } from './notificationAdapter';
  * itself. Reporting one of their notifications sends the user to the content
  * instead of reporting the notification.
  *
+ * Each app comes with the prefix of its links, because several apps may send the
+ * same notification type: the Zimbra connector also sends `MESSAGERIE` ones, but
+ * its mails cannot be reported from Conversation.
+ *
  * To support another app:
- * 1. add its `appCode` here (see `getAppCodeAndI18nKey`);
+ * 1. add its `appCode` (see `getAppCodeAndI18nKey`) and link prefix here;
  * 2. optionally add its own texts, `default` being used otherwise:
  *    `homepage.notifications.moderation-modal.{title,body,confirm}.<appCode>`.
  */
-const MODERATED_APP_CODES: readonly string[] = ['conversation'];
+const MODERATED_APPS: Readonly<Record<string, string | undefined>> = {
+  conversation: '/conversation/',
+};
 
 /** Content to report from its own app, rather than from its notification. */
 export type ModeratedContent = {
@@ -33,7 +39,8 @@ export const getModeratedContent = ({
   // Not the uri of the adapted notification: without a `resourceUri`, it falls
   // back to the profile of the sender.
   const uri = params.resourceUri;
-  return uri && MODERATED_APP_CODES.includes(appCode)
+  const uriPrefix = MODERATED_APPS[appCode];
+  return uri && uriPrefix && uri.startsWith(uriPrefix)
     ? { appCode, uri }
     : undefined;
 };

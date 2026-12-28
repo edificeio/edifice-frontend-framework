@@ -261,6 +261,19 @@ describe('Notification Item', () => {
       expect(modal).toHaveTextContent(LEGACY_TITLE);
     });
 
+    // The Zimbra connector sends the same notification type as Conversation.
+    it('reports the notification itself for a message of another messaging app', async () => {
+      const { modal } = await openReportModal({
+        ...messageNotification,
+        params: {
+          ...messageNotification.params,
+          resourceUri: '/zimbra/zimbra#/read-mail/42',
+        },
+      });
+
+      expect(modal).toHaveTextContent(LEGACY_TITLE);
+    });
+
     it('reports the notification itself when it has no link to the content', async () => {
       const { modal } = await openReportModal({
         ...messageNotification,
