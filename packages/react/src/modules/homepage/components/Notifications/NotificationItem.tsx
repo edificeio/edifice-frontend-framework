@@ -1,5 +1,6 @@
 import { NotificationModel } from '@edifice.io/client';
 import { useHeaderTheme } from '../../../../hooks';
+import { getModeratedContent } from './components/moderatedContent';
 import NotificationOptionsMenu from './components/NotificationOptionsMenu';
 import SystemNotificationItem from './components/SystemNotificationItem';
 import UserMoodNotificationItem from './components/UserMoodNotificationItem';
@@ -52,10 +53,8 @@ const NotificationItem = ({
 }: NotificationProps) => {
   const headerTheme = useHeaderTheme();
   const notif = notificationAdapter(notification);
-  const { canReport, canDelete } = getNotificationActions(
-    notif,
-    useNotificationRights(),
-  );
+  const rights = useNotificationRights();
+  const { canReport, canDelete } = getNotificationActions(notif, rights);
   // Without any available action, the options menu would be empty.
   const menu =
     canManage && (canReport || canDelete) ? (
@@ -63,6 +62,11 @@ const NotificationItem = ({
         notificationId={notification._id}
         canReport={canReport}
         canDelete={canDelete}
+        // Without the moderation right, the user could not report the content
+        // once redirected: the notification itself is reported instead.
+        moderatedContent={
+          rights.canModerate ? getModeratedContent(notification) : undefined
+        }
         dataProduct={dataProduct ?? headerTheme}
       />
     ) : undefined;

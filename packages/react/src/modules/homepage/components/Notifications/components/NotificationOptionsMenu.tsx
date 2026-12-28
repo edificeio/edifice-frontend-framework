@@ -10,6 +10,8 @@ import {
   useDeleteNotification,
   useReportNotification,
 } from '../services/queries/notification';
+import type { ModeratedContent } from './moderatedContent';
+import ModeratedContentModal from './ModeratedContentModal';
 import ReportNotificationModal from './ReportNotificationModal';
 
 export type NotificationOptionsMenuProps = {
@@ -18,6 +20,11 @@ export type NotificationOptionsMenuProps = {
   canReport?: boolean;
   /** Shows the delete action (default: true) */
   canDelete?: boolean;
+  /**
+   * Content to report through the moderation: the report action then invites
+   * the user to open it, instead of reporting the notification.
+   */
+  moderatedContent?: ModeratedContent;
   /** CSS theme (`data-product`) applied to the portaled report modal */
   dataProduct?: string;
 };
@@ -30,6 +37,7 @@ const NotificationOptionsMenu = ({
   notificationId,
   canReport = true,
   canDelete = true,
+  moderatedContent,
   dataProduct,
 }: NotificationOptionsMenuProps) => {
   const { t } = useTranslation();
@@ -77,14 +85,22 @@ const NotificationOptionsMenu = ({
           </>
         )}
       </Dropdown>
-      {isReportModalOpen && (
-        <ReportNotificationModal
-          isOpen={isReportModalOpen}
-          onCancel={() => setIsReportModalOpen(false)}
-          onConfirm={handleConfirmReport}
-          dataProduct={dataProduct}
-        />
-      )}
+      {isReportModalOpen &&
+        (moderatedContent ? (
+          <ModeratedContentModal
+            isOpen={isReportModalOpen}
+            content={moderatedContent}
+            onClose={() => setIsReportModalOpen(false)}
+            dataProduct={dataProduct}
+          />
+        ) : (
+          <ReportNotificationModal
+            isOpen={isReportModalOpen}
+            onCancel={() => setIsReportModalOpen(false)}
+            onConfirm={handleConfirmReport}
+            dataProduct={dataProduct}
+          />
+        ))}
     </>
   );
 };
