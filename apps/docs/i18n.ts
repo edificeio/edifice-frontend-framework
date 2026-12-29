@@ -402,6 +402,18 @@ i18n.use(initReactI18next).init({
           "Attention ! Vous souhaitez signaler une notification inappropriée ou qui ne respecte pas les conditions d'utilisation de ONE. L'heure et l'origine de ce signalement seront enregistrées et transmises à un administrateur pour traitement.",
         'homepage.notifications.report-modal.confirm':
           'Signaler la notification',
+        'homepage.notifications.moderation-modal.title.default':
+          'Signaler un contenu',
+        'homepage.notifications.moderation-modal.title.conversation':
+          'Signaler un message',
+        'homepage.notifications.moderation-modal.body.default':
+          "Pour signaler ce contenu, ouvrez-le dans son application et cliquez sur le bouton d'options.",
+        'homepage.notifications.moderation-modal.body.conversation':
+          "Pour signaler ce message, ouvrez-le dans la Messagerie et cliquez sur le bouton d'options.",
+        'homepage.notifications.moderation-modal.confirm.default':
+          'Afficher le contenu',
+        'homepage.notifications.moderation-modal.confirm.conversation':
+          'Afficher le message',
         'homepage.notifications.filter-modal.trigger':
           'Filtrer les notifications',
         'homepage.notifications.filter-modal.title':

@@ -1,4 +1,5 @@
 import {
+  messageNotification,
   supportNotification,
   systemNotificationElea,
   userMoodNotificationLoison,
@@ -9,6 +10,7 @@ import type { Decorator, Meta, StoryObj } from '@storybook/react-vite';
 import { http, HttpResponse } from 'msw';
 import { Toaster } from 'react-hot-toast';
 import NotificationItem from './NotificationItem';
+import { getModeratedContent } from './components/moderatedContent';
 import NotificationOptionsMenu from './components/NotificationOptionsMenu';
 import SystemNotificationItem from './components/SystemNotificationItem';
 import UserMoodNotificationItem from './components/UserMoodNotificationItem';
@@ -16,10 +18,11 @@ import UserNotificationItem from './components/UserNotificationItem';
 import {
   isMoodNotification,
   notificationAdapter,
+  type UserWebNotification,
 } from './components/notificationAdapter';
 import {
   getNotificationActions,
-  type NotificationRights,
+  type NotificationActions,
 } from './hooks/useNotificationRights';
 
 const meta = {
@@ -108,7 +111,7 @@ export const ExternalSystemNotification: Story = {
  * between stories displayed together on the docs page.
  */
 const renderWithRights =
-  (rights: NotificationRights): Story['render'] =>
+  (rights: NotificationActions): Story['render'] =>
   ({ notification }) => {
     const notif = notificationAdapter(notification);
     const { canReport, canDelete } = getNotificationActions(notif, rights);
@@ -192,6 +195,40 @@ export const SystemNotificationCannotBeReported: Story = {
       description: {
         story:
           'A system notification has no sender, so there is nobody to report: even with both workflow rights, the options menu only offers to delete it.',
+      },
+    },
+  },
+};
+
+export const ModeratedContentNotification: Story = {
+  // Kept out of the docs page: its modal, opened on load, would cover it.
+  tags: ['!autodocs'],
+  args: {
+    notification: messageNotification,
+  },
+  render: ({ notification }) => (
+    <UserNotificationItem
+      notification={notificationAdapter(notification) as UserWebNotification}
+      menu={
+        <NotificationOptionsMenu
+          notificationId={notification._id}
+          moderatedContent={getModeratedContent(notification)}
+          dataProduct="edifice2d"
+        />
+      }
+    />
+  ),
+  play: async (context) => {
+    await openOptionsMenu(context);
+    await context.userEvent.click(
+      await context.canvas.findByRole('menuitem', { name: 'Signaler' }),
+    );
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'The contents of some apps (the messages here) are reported through the moderation, from the app itself: the report action invites the user to open the content. It requires the `admin.moderation.report` workflow right, the notification itself being reported otherwise. The apps are listed in `moderatedContent.ts`.',
       },
     },
   },

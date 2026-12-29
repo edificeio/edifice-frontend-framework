@@ -1,4 +1,5 @@
 import { useHasWorkflow } from '../../../../../hooks';
+import { MODERATION_CREATE_WORKFLOW } from '../../../../moderation/constants';
 import type { WebNotification } from '../components/notificationAdapter';
 
 /** Workflow right required to report a notification (`PUT /timeline/:id/report`). */
@@ -19,6 +20,7 @@ export const DISCARD_NOTIFICATION_WORKFLOW =
 const NOTIFICATION_WORKFLOWS = [
   REPORT_NOTIFICATION_WORKFLOW,
   DISCARD_NOTIFICATION_WORKFLOW,
+  MODERATION_CREATE_WORKFLOW,
 ];
 
 export interface NotificationRights {
@@ -26,11 +28,19 @@ export interface NotificationRights {
   canReport: boolean;
   /** The user owns the workflow right to delete (discard) a notification */
   canDelete: boolean;
+  /** The user owns the workflow right to report a content to the moderation */
+  canModerate: boolean;
 }
+
+/** Actions available on a given notification. */
+export type NotificationActions = Pick<
+  NotificationRights,
+  'canReport' | 'canDelete'
+>;
 
 /**
  * Reads the current user's workflow rights on notification actions.
- * Both rights are `false` until the rights are loaded.
+ * All rights are `false` until the rights are loaded.
  */
 export const useNotificationRights = (): NotificationRights => {
   const rights = useHasWorkflow(NOTIFICATION_WORKFLOWS) as
@@ -40,6 +50,7 @@ export const useNotificationRights = (): NotificationRights => {
   return {
     canReport: !!rights?.[REPORT_NOTIFICATION_WORKFLOW],
     canDelete: !!rights?.[DISCARD_NOTIFICATION_WORKFLOW],
+    canModerate: !!rights?.[MODERATION_CREATE_WORKFLOW],
   };
 };
 
@@ -50,8 +61,8 @@ export const useNotificationRights = (): NotificationRights => {
  */
 export const getNotificationActions = (
   notification: WebNotification,
-  { canReport, canDelete }: NotificationRights,
-): NotificationRights => ({
+  { canReport, canDelete }: NotificationActions,
+): NotificationActions => ({
   canReport: canReport && notification.type === 'user',
   canDelete,
 });

@@ -8,6 +8,7 @@ import {
 } from '@edifice.io/config';
 import { render, screen } from '~/setup';
 import NotificationItem from './NotificationItem';
+import { notificationService } from './services/api';
 
 const { useNotificationRights } = vi.hoisted(() => ({
   useNotificationRights: vi.fn(),
@@ -175,5 +176,111 @@ describe('Notification Item', () => {
     const modal = await screen.findByRole('dialog');
     expect(modal.closest('[data-product="crna"]')).toBeNull();
     expect(modal).toHaveAttribute('data-product', 'edifice2d');
+  });
+
+  describe('when reporting a content handled by the moderation', () => {
+    const LEGACY_TITLE = 'Signaler une notification';
+
+    const openReportModal = async (notification: NotificationModel) => {
+      const { user } = render(<NotificationItem notification={notification} />);
+      await user.click(screen.getByTestId('notification-item-options-button'));
+      await user.click(
+        await screen.findByRole('menuitem', { name: /signaler/i }),
+      );
+      return { user, modal: await screen.findByRole('dialog') };
+    };
+
+    beforeEach(() => {
+      useNotificationRights.mockReturnValue({
+        canReport: true,
+        canDelete: true,
+        canModerate: true,
+      });
+    });
+
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    it('invites the user to report a message from the messaging app', async () => {
+      const { modal } = await openReportModal(messageNotification);
+
+      expect(modal).toHaveTextContent('Signaler un message');
+      expect(modal).toHaveTextContent(
+        "Pour signaler ce message, ouvrez-le dans la Messagerie et cliquez sur le bouton d'options.",
+      );
+      expect(modal).toHaveAttribute('data-product', 'edifice2d');
+    });
+
+    it('opens the message without reporting the notification', async () => {
+      const open = vi.spyOn(window, 'open').mockReturnValue(null);
+      const report = vi.spyOn(notificationService, 'reportNotification');
+      const { user } = await openReportModal(messageNotification);
+
+      await user.click(
+        screen.getByRole('button', { name: 'Afficher le message' }),
+      );
+
+      expect(open).toHaveBeenCalledWith(
+        '/conversation/conversation#/read-mail/90311e61-32a0-44c5-9cc1-3ea96057d29e',
+        '_self',
+      );
+      expect(report).not.toHaveBeenCalled();
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+
+    it('stays on the page when cancelled', async () => {
+      const open = vi.spyOn(window, 'open').mockReturnValue(null);
+      const { user } = await openReportModal(messageNotification);
+
+      await user.click(
+        screen.getByTestId('notification-moderation-button-cancel'),
+      );
+
+      expect(open).not.toHaveBeenCalled();
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+
+    it('reports the notification itself without the moderation right', async () => {
+      useNotificationRights.mockReturnValue({
+        canReport: true,
+        canDelete: true,
+        canModerate: false,
+      });
+
+      const { modal } = await openReportModal(messageNotification);
+
+      expect(modal).toHaveTextContent(LEGACY_TITLE);
+    });
+
+    it('reports the notification itself for an app without moderation', async () => {
+      const { modal } = await openReportModal(
+        userNotificationCollaborativeWall,
+      );
+
+      expect(modal).toHaveTextContent(LEGACY_TITLE);
+    });
+
+    // The Zimbra connector sends the same notification type as Conversation.
+    it('reports the notification itself for a message of another messaging app', async () => {
+      const { modal } = await openReportModal({
+        ...messageNotification,
+        params: {
+          ...messageNotification.params,
+          resourceUri: '/zimbra/zimbra#/read-mail/42',
+        },
+      });
+
+      expect(modal).toHaveTextContent(LEGACY_TITLE);
+    });
+
+    it('reports the notification itself when it has no link to the content', async () => {
+      const { modal } = await openReportModal({
+        ...messageNotification,
+        params: { ...messageNotification.params, resourceUri: undefined },
+      });
+
+      expect(modal).toHaveTextContent(LEGACY_TITLE);
+    });
   });
 });

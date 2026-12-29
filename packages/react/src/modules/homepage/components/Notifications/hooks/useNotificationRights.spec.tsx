@@ -9,6 +9,7 @@ import {
   getNotificationActions,
   useNotificationRights,
 } from './useNotificationRights';
+import { MODERATION_CREATE_WORKFLOW as MODERATE } from '../../../../moderation/constants';
 
 // Literal backend names, on purpose: they pin the contract with entcore's
 // TimelineController (`<controller class>|<java method>`), so a wrong name
@@ -34,25 +35,33 @@ describe('useNotificationRights', () => {
 
     const { result } = renderHook(() => useNotificationRights());
 
-    expect(result.current).toEqual({ canReport: false, canDelete: false });
+    expect(result.current).toEqual({
+      canReport: false,
+      canDelete: false,
+      canModerate: false,
+    });
   });
 
-  it('checks the report and discard workflow rights of the backend', () => {
+  it('checks the report, discard and moderation workflow rights of the backend', () => {
     const spy = mockRights(() => new Promise(() => {}));
 
     renderHook(() => useNotificationRights());
 
-    expect(spy).toHaveBeenCalledWith([REPORT, DISCARD]);
+    expect(spy).toHaveBeenCalledWith([REPORT, DISCARD, MODERATE]);
   });
 
   it.each([
     [
-      { [REPORT]: true, [DISCARD]: false },
-      { canReport: true, canDelete: false },
+      { [REPORT]: true, [DISCARD]: false, [MODERATE]: false },
+      { canReport: true, canDelete: false, canModerate: false },
     ],
     [
-      { [REPORT]: false, [DISCARD]: true },
-      { canReport: false, canDelete: true },
+      { [REPORT]: false, [DISCARD]: true, [MODERATE]: false },
+      { canReport: false, canDelete: true, canModerate: false },
+    ],
+    [
+      { [REPORT]: false, [DISCARD]: false, [MODERATE]: true },
+      { canReport: false, canDelete: false, canModerate: true },
     ],
   ])('maps the rights %j to %j', async (rights, expected) => {
     mockRights(() => Promise.resolve(rights));
@@ -64,12 +73,15 @@ describe('useNotificationRights', () => {
 });
 
 describe('getNotificationActions', () => {
-  const allRights = { canReport: true, canDelete: true };
+  const allRights = { canReport: true, canDelete: true, canModerate: true };
 
   it('keeps both actions on a notification sent by a user', () => {
     const notification = notificationAdapter(userNotificationCollaborativeWall);
 
-    expect(getNotificationActions(notification, allRights)).toEqual(allRights);
+    expect(getNotificationActions(notification, allRights)).toEqual({
+      canReport: true,
+      canDelete: true,
+    });
   });
 
   it('removes the report action on a system notification', () => {
