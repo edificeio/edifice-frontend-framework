@@ -3,6 +3,7 @@ import clsx from 'clsx';
 import dayjs, { Dayjs } from 'dayjs';
 import {
   forwardRef,
+  KeyboardEvent,
   ReactNode,
   useEffect,
   useImperativeHandle,
@@ -37,7 +38,8 @@ export interface TimePickerProps extends Omit<
   value?: string;
 
   /**
-   * Callback called when time changes.
+   * Callback called when time changes, also while it is typed: with each valid
+   * time the field displays (e.g. '09:01', then '09:15').
    * Receives a 24-hour 'HH:mm' string, or undefined when the value is cleared.
    */
   onChange?: (value?: string) => void;
@@ -135,7 +137,15 @@ const TimePanelWrapper = ({ children }: { children: ReactNode }) => {
  */
 const TimePicker = forwardRef<HTMLElement, TimePickerProps>(
   (
-    { value, onChange, minuteStep = 1, disabled, className, ...htmlProps },
+    {
+      value,
+      onChange,
+      onKeyDown,
+      minuteStep = 1,
+      disabled,
+      className,
+      ...htmlProps
+    },
     ref,
   ) => {
     const pickerRef = useRef<GetRef<typeof AntTimePicker>>(null);
@@ -159,13 +169,34 @@ const TimePicker = forwardRef<HTMLElement, TimePickerProps>(
       return () => root.removeEventListener('click', handleClick);
     }, []);
 
+    // Ant Design's onChange waits for the field to be left. onCalendarChange is
+    // called with each valid time displayed, typed or picked: it gives the times,
+    // and onChange is only used when the value is cleared.
+    const handleCalendarChange = (time: Dayjs | Dayjs[] | null) => {
+      if (time && !Array.isArray(time)) onChange?.(time.format(VALUE_FORMAT));
+    };
     const handleChange = (time: Dayjs | null) => {
-      onChange?.(time ? time.format(VALUE_FORMAT) : undefined);
+      if (!time) onChange?.(undefined);
+    };
+
+    const isOpenRef = useRef(false);
+    const handleOpenChange = (isOpen: boolean) => {
+      isOpenRef.current = isOpen;
+    };
+
+    // Escape closes the popup only, not also the modal the field may be in,
+    // which listens to the key on the window.
+    const handleKeyDown = (event: KeyboardEvent<HTMLElement>) => {
+      if (event.key === 'Escape' && isOpenRef.current) event.stopPropagation();
+      onKeyDown?.(event);
     };
 
     const antProps = {
       value: toDayjs(value),
       onChange: handleChange,
+      onCalendarChange: handleCalendarChange,
+      onOpenChange: handleOpenChange,
+      onKeyDown: handleKeyDown,
       // Mask mode: the ":" separator is inserted automatically, users only type digits.
       format: { format: VALUE_FORMAT, type: 'mask' as const },
       minuteStep: minuteStep as any, // Cast necessary because Ant Design types minuteStep as a union of divisors of 60.

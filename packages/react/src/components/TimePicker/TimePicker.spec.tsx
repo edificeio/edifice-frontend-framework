@@ -1,4 +1,6 @@
-import { fireEvent, render, screen } from '~/setup';
+import { useState } from 'react';
+
+import { fireEvent, render, screen, waitFor } from '~/setup';
 import TimePicker from './TimePicker';
 
 describe('TimePicker', () => {
@@ -89,8 +91,7 @@ describe('TimePicker', () => {
     await user.keyboard('1045{Enter}');
 
     expect(input).toHaveValue('10:45');
-    expect(onChange).toHaveBeenCalledTimes(1);
-    expect(onChange).toHaveBeenCalledWith('10:45');
+    expect(onChange).toHaveBeenLastCalledWith('10:45');
   });
 
   it('also accepts the ":" separator when typed', async () => {
@@ -104,6 +105,77 @@ describe('TimePicker', () => {
     await user.keyboard('10:45{Enter}');
 
     expect(onChange).toHaveBeenCalledWith('10:45');
+  });
+
+  it('calls onChange while typing, with each valid time displayed', async () => {
+    const onChange = vi.fn();
+    const { user } = render(
+      <TimePicker onChange={onChange} data-testid="time-picker" />,
+    );
+
+    const input = screen.getByTestId('time-picker');
+    await user.click(input);
+    await user.keyboard('09');
+    expect(onChange).not.toHaveBeenCalled();
+    await user.keyboard('1');
+    expect(input).toHaveValue('09:01');
+    await user.keyboard('5');
+
+    expect(input).toHaveFocus();
+    expect(onChange.mock.calls).toStrictEqual([['09:01'], ['09:15']]);
+
+    // Nothing more to tell once the field is left
+    await user.tab();
+    expect(onChange).toHaveBeenCalledTimes(2);
+  });
+
+  it('replaces the time when controlled', async () => {
+    const Controlled = () => {
+      const [time, setTime] = useState<string | undefined>('09:15');
+      return (
+        <>
+          <TimePicker
+            value={time}
+            onChange={setTime}
+            data-testid="time-picker"
+          />
+          <output>{time}</output>
+        </>
+      );
+    };
+    const { user } = render(<Controlled />);
+
+    // With the keyboard: a click would select the minutes
+    await user.tab();
+    await user.keyboard('1420');
+
+    expect(screen.getByTestId('time-picker')).toHaveValue('14:20');
+    expect(screen.getByRole('status')).toHaveTextContent('14:20');
+  });
+
+  it('closes its popup only on Escape, then lets the key through', async () => {
+    const onWindowKeyDown = vi.fn();
+    const onKeyDown = vi.fn();
+    window.addEventListener('keydown', onWindowKeyDown);
+    const { user } = render(
+      <TimePicker onKeyDown={onKeyDown} data-testid="time-picker" />,
+    );
+
+    await user.click(screen.getByTestId('time-picker'));
+    await user.keyboard('{Escape}');
+    expect(onKeyDown).toHaveBeenCalledTimes(1);
+    expect(onWindowKeyDown).not.toHaveBeenCalled();
+    await waitFor(() =>
+      expect(
+        document.querySelector(
+          '.ant-picker-dropdown:not(.ant-picker-dropdown-hidden)',
+        ),
+      ).toBeNull(),
+    );
+
+    await user.keyboard('{Escape}');
+    expect(onWindowKeyDown).toHaveBeenCalledTimes(1);
+    window.removeEventListener('keydown', onWindowKeyDown);
   });
 
   it.each([
